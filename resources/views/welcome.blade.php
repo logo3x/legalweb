@@ -86,6 +86,8 @@
         section[id] { scroll-margin-top: 84px; }
         a { text-decoration: none; color: inherit; }
         .container { max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+        /* Los adornos del hero no deben crear desplazamiento lateral en el celular. */
+        html, body { overflow-x: clip; }
 
         .lw-gradient-text {
             color: var(--brand-blue);
@@ -155,7 +157,7 @@
         /* Hero */
         .hero-grid {
             display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center;
-            padding: 72px 0 84px;
+            padding: 72px 24px 84px;
         }
         .hero-grid h1 {
             font-family: var(--font-display); font-weight: 800;
@@ -311,33 +313,27 @@
         .feat-card p { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.6; margin: 0; }
 
         /* Dolores y soluciones */
-        .pain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-        .pain-card {
-            position: relative; display: flex; flex-direction: column; gap: 14px;
-            background: var(--white); border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-xl); padding: 26px;
-            transition: transform .25s ease, box-shadow .25s ease;
+        /* Problemas del abogado: acordeon (uno abierto a la vez) para no alargar la pagina. */
+        .pain-list { max-width: 880px; margin: 0 auto; border-top: 1px solid var(--border-default); }
+        .pain-item { border-bottom: 1px solid var(--border-default); }
+        .pain-item summary { display: flex; align-items: center; gap: 16px; padding: 18px 4px; cursor: pointer; list-style: none; }
+        .pain-item summary::-webkit-details-marker { display: none; }
+        .pain-item summary:focus-visible { outline: 3px solid rgba(58, 134, 255, .45); outline-offset: 2px; border-radius: 8px; }
+        .pain-item .pain-q { flex: 1; margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--brand-navy); }
+        .pain-item .pain-tag { flex-shrink: 0; font-size: 13.5px; font-weight: 600; color: #047857; white-space: nowrap; }
+        .pain-item .pain-chevron { flex-shrink: 0; color: #64748B; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+        .pain-item[open] .pain-chevron { transform: rotate(180deg); }
+        .pain-item .pain-body { padding: 0 4px 20px; max-width: 72ch; }
+        .pain-item .pain-fix { margin: 0 0 10px; font-size: 15.5px; line-height: 1.6; color: #334155; }
+        .pain-item .pain-fix strong { color: #0F172A; }
+        .pain-item .pain-example { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--surface-sunken, #F1F5F9); font-size: 14.5px; line-height: 1.55; color: #334155; }
+        .pain-item .pain-example b { color: #0F172A; }
+        @media (max-width: 640px) {
+            .pain-item summary { flex-wrap: wrap; gap: 6px 12px; }
+            .pain-item .pain-q { flex-basis: calc(100% - 34px); }
+            .pain-item .pain-tag { order: 3; }
         }
-        .pain-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-        .pain-card .pain-q {
-            font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 1.35;
-            color: var(--brand-navy); margin: 0;
-        }
-        .pain-card .pain-why { font-size: 13.5px; color: var(--text-muted); line-height: 1.55; margin: 0; }
-        .pain-card .pain-fix { font-size: var(--text-sm); color: var(--text-body); line-height: 1.6; margin: 0; }
-        .pain-card .pain-fix strong { color: var(--green-700); }
-        .pain-card .pain-example {
-            margin-top: auto; background: var(--surface-sunken); border: 1px dashed var(--border-default);
-            border-radius: var(--radius-lg); padding: 12px 14px; font-size: 13px; color: var(--text-body); line-height: 1.55;
-        }
-        .pain-card .pain-example b { display: block; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 4px; }
-        .new-badge {
-            position: absolute; top: 18px; right: 18px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em;
-            text-transform: uppercase; color: #fff; background: var(--green-600); padding: 4px 9px; border-radius: var(--radius-full);
-        }
-        .pain-card .new-badge + .pain-q { padding-right: 62px; }
-        @media (max-width: 980px) { .pain-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 640px) { .pain-grid { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { .pain-item .pain-chevron { transition: none; } }
 
         /* Preview */
         .preview-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 28px; }
@@ -476,7 +472,7 @@
 
         /* Responsive */
         @media (max-width: 980px) {
-            .hero-grid { grid-template-columns: 1fr; gap: 36px; padding: 56px 0 64px; }
+            .hero-grid { grid-template-columns: 1fr; gap: 36px; padding: 56px 24px 64px; }
             .hero-grid .visual { display: flex; justify-content: center; }
             .behind-card { display: none; }
             .flow-grid { grid-template-columns: repeat(2, 1fr); gap: 36px; }
@@ -777,49 +773,75 @@
             <div class="section-head lw-reveal before">
                 <span class="eyebrow">Hecho para abogados en Colombia</span>
                 <h2>Lo que le quita tiempo (y sueño) a un abogado, resuelto</h2>
-                <p>Seis problemas que vemos todos los días en firmas y abogados independientes, y cómo LegalWeb los resuelve con ejemplos reales de uso.</p>
+                <p>Seis problemas que vemos todos los días en firmas y abogados independientes. Abra cada uno para ver cómo lo resuelve LegalWeb.</p>
             </div>
-            <div class="pain-grid lw-reveal before lw-stagger">
-                <div class="pain-card">
-                    <p class="pain-q">“Reviso la consulta de procesos uno por uno, todos los días.”</p>
-                    <p class="pain-why">Con 30 o 40 procesos son horas a la semana entre la consulta de la Rama Judicial, SAMAI y páginas que se caen justo cuando más las necesita.</p>
-                    <p class="pain-fix"><strong>LegalWeb lo hace por usted cada madrugada</strong> en la Rama Judicial y le avisa por correo solo cuando hay algo nuevo, con lo que cambió. Si una consulta falla, le avisamos ese mismo día para que revise a mano, y cada lunes recibe un informe de verificación con la fecha de la última consulta exitosa de cada proceso: el silencio nunca significa «sin novedades». De SAMAI importa sus procesos contencioso administrativos y le avisamos si cambian los datos generales del proceso (despacho, estado o partes); las actuaciones de SAMAI se revisan allí.</p>
-                    <div class="pain-example"><b>Ejemplo</b>A las 3:00 a.m. se revisan sus 40 procesos. A las 7:00 tiene en su correo: «Auto que admite la demanda · Juzgado 3.º Civil del Circuito de Medellín».</div>
-                </div>
-                <div class="pain-card">
-                    <p class="pain-q">“Me da miedo que se me venza un término.”</p>
-                    <p class="pain-why">Días hábiles, festivos, vacancia judicial, notificaciones por estado… un error de conteo puede costar el proceso y una queja disciplinaria.</p>
-                    <p class="pain-fix"><strong>Calculadora de términos en días hábiles</strong> con el calendario judicial colombiano, tablero de vencimientos y recordatorios antes de que venza cada plazo.</p>
-                    <div class="pain-example"><b>Ejemplo</b>Aparece el auto que inadmite la demanda: LegalWeb calcula los 5 días hábiles para subsanar (art. 90 del CGP), descuenta festivos y vacancia judicial y le recuerda el día anterior al vencimiento. Confirme siempre la fecha de notificación.</div>
-                </div>
-                <div class="pain-card">
-                    <span class="new-badge">Nuevo</span>
-                    <p class="pain-q">“Me enteré tarde de que demandaron a mi cliente.”</p>
-                    <p class="pain-why">Un cliente empresa recibe una demanda o un embargo y usted lo sabe cuando ya corren los términos para contestar.</p>
-                    <p class="pain-fix"><strong>Vigilancia de sus clientes:</strong> cada noche buscamos el nombre de cada cliente en la Rama Judicial y le avisamos si aparecen en un proceso que aún no tiene en LegalWeb, para que confirme si es él (puede haber homónimos).</p>
-                    <div class="pain-example"><b>Ejemplo</b>Distribuidora Andina S.A.S. aparece como demandada en un proceso ejecutivo nuevo. Recibe el radicado, lo importa con un clic y prepara la defensa desde el primer día.</div>
-                </div>
-                <div class="pain-card">
-                    <span class="new-badge">Nuevo</span>
-                    <p class="pain-q">“Mi cliente me llama todos los días a preguntar cómo va su proceso.”</p>
-                    <p class="pain-why">Cada llamada interrumpe su trabajo, y perseguir los documentos que el cliente debe entregar es otra tarea más.</p>
-                    <p class="pain-fix"><strong>Portal del cliente</strong> con el estado del proceso en lenguaje claro, <strong>solicitud de documentos</strong> y <strong>reporte mensual en PDF</strong> automático por correo.</p>
-                    <div class="pain-example"><b>Ejemplo</b>Usted le envía el enlace del portal por WhatsApp. Su cliente ve las actuaciones, le envía el enlace de los documentos que usted le pidió y cada mes recibe su reporte, sin tener que llamar.</div>
-                </div>
-                <div class="pain-card">
-                    <span class="new-badge">Nuevo</span>
-                    <p class="pain-q">“Quiero usar inteligencia artificial sin romper el secreto profesional.”</p>
-                    <p class="pain-why">Copiar datos de sus clientes en un chat de IA puede exponerlos: varios servicios gratuitos usan lo que reciben para entrenar sus modelos.</p>
-                    <p class="pain-fix"><strong>IA jurídica con datos ocultos:</strong> antes de enviar el caso, LegalWeb reemplaza nombres, cédulas, teléfonos y correos por marcadores y los vuelve a poner en su documento. Primero usamos proveedores que no entrenan con sus datos.</p>
-                    <div class="pain-example"><b>Ejemplo</b>Pide el borrador de un poder: el proveedor de IA solo ve [CLIENTE] y [CLIENTE_DOCUMENTO]. Usted descarga el Word con los datos reales, listo para revisar.</div>
-                </div>
-                <div class="pain-card">
-                    <span class="new-badge">Nuevo</span>
-                    <p class="pain-q">“Mis expedientes están regados entre Excel, carpetas y WhatsApp.”</p>
-                    <p class="pain-why">Buscar un radicado, saber qué abogado lleva qué caso o cuánto se demora un despacho le quita tiempo que podría facturar.</p>
-                    <p class="pain-fix"><strong>Todo en un solo lugar:</strong> expediente digital, búsqueda rápida con Ctrl+K, equipo con permisos por caso y <strong>analítica de despachos</strong> con los tiempos reales de sus procesos.</p>
-                    <div class="pain-example"><b>Ejemplo</b>Presiona Ctrl+K, escribe la cédula del cliente y entra al caso. En la analítica ve que ese juzgado tarda en promedio 45 días en resolver en sus procesos.</div>
-                </div>
+            <div class="pain-list lw-reveal before">
+                <details class="pain-item" name="lw-pain" open>
+                    <summary>
+                        <span class="pain-q">“Reviso la consulta de procesos uno por uno, todos los días.”</span>
+                        <span class="pain-tag">Vigilancia diaria</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>LegalWeb consulta sus procesos cada madrugada</strong> en la Rama Judicial y le avisa por correo solo cuando hay algo nuevo. Si una consulta falla, se lo decimos ese mismo día, y cada lunes recibe un informe con la última consulta exitosa de cada proceso.</p>
+                        <p class="pain-example"><b>Ejemplo:</b> A las 3:00 a.m. se revisan sus 40 procesos. A las 7:00 tiene en su correo: «Auto que admite la demanda · Juzgado 3.º Civil del Circuito de Medellín».</p>
+                    </div>
+                </details>
+                <details class="pain-item" name="lw-pain">
+                    <summary>
+                        <span class="pain-q">“Me da miedo que se me venza un término.”</span>
+                        <span class="pain-tag">Términos en días hábiles</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>Calculadora de términos</strong> con el calendario judicial colombiano (festivos y vacancia), tablero de vencimientos y recordatorios antes de que venza cada plazo.</p>
+                        <p class="pain-example"><b>Ejemplo:</b> Aparece el auto que inadmite la demanda: LegalWeb cuenta los 5 días hábiles para subsanar (art. 90 del CGP) y le recuerda el día anterior. Confirme siempre la fecha de notificación.</p>
+                    </div>
+                </details>
+                <details class="pain-item" name="lw-pain">
+                    <summary>
+                        <span class="pain-q">“Me enteré tarde de que demandaron a mi cliente.”</span>
+                        <span class="pain-tag">Vigilancia de clientes</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>Cada noche buscamos el nombre de sus clientes</strong> en la Rama Judicial y le avisamos si aparecen en un proceso que aún no tiene en LegalWeb, para que confirme si es él (puede haber homónimos).</p>
+                        <p class="pain-example"><b>Ejemplo:</b> Distribuidora Andina S.A.S. aparece como demandada en un ejecutivo nuevo. Recibe el radicado, lo importa con un clic y prepara la defensa desde el primer día.</p>
+                    </div>
+                </details>
+                <details class="pain-item" name="lw-pain">
+                    <summary>
+                        <span class="pain-q">“Mi cliente me llama todos los días a preguntar cómo va su proceso.”</span>
+                        <span class="pain-tag">Portal del cliente</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>Portal del cliente</strong> con el estado del proceso en lenguaje claro, solicitud de documentos y reporte mensual en PDF por correo.</p>
+                        <p class="pain-example"><b>Ejemplo:</b> Le envía el enlace del portal por WhatsApp. Su cliente ve las actuaciones, le comparte los documentos que usted le pidió y cada mes recibe su reporte, sin tener que llamar.</p>
+                    </div>
+                </details>
+                <details class="pain-item" name="lw-pain">
+                    <summary>
+                        <span class="pain-q">“Quiero usar inteligencia artificial sin romper el secreto profesional.”</span>
+                        <span class="pain-tag">IA con datos ocultos</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>Antes de enviar el caso a la IA</strong>, LegalWeb reemplaza nombres, cédulas, teléfonos y correos por marcadores y los vuelve a poner en su documento. Primero usamos proveedores que no entrenan con sus datos.</p>
+                        <p class="pain-example"><b>Ejemplo:</b> Pide el borrador de un poder: el proveedor de IA solo ve [CLIENTE] y [CLIENTE_DOCUMENTO]. Usted descarga el Word con los datos reales, listo para revisar.</p>
+                    </div>
+                </details>
+                <details class="pain-item" name="lw-pain">
+                    <summary>
+                        <span class="pain-q">“Mis expedientes están regados entre Excel, carpetas y WhatsApp.”</span>
+                        <span class="pain-tag">Todo en un solo lugar</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>Expediente digital</strong>, búsqueda rápida con Ctrl+K, equipo con permisos por caso y analítica con los tiempos reales de cada despacho.</p>
+                        <p class="pain-example"><b>Ejemplo:</b> Presiona Ctrl+K, escribe la cédula del cliente y entra al caso. En la analítica ve que ese juzgado tarda en promedio 45 días en resolver en sus procesos.</p>
+                    </div>
+                </details>
             </div>
             <div style="text-align: center; margin-top: 36px;">
                 <a href="{{ route('auth.google') }}" class="btn btn-primary btn-lg">Probar gratis 3 meses</a>
