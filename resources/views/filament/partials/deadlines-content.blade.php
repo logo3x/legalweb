@@ -48,6 +48,17 @@
         </div>
     @endif
 
+    @if(($data['unmonitoredByPlan'] ?? 0) > 0)
+        <div class="lw-dl-notice" role="status">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.25 9v6m-4.5 0V9M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div>
+                <strong>{{ $data['unmonitoredByPlan'] }} {{ $data['unmonitoredByPlan'] === 1 ? 'proceso está' : 'procesos están' }} sin vigilancia porque su plan no alcanza.</strong>
+                No los consultamos ni le avisamos de sus actuaciones.
+                <a href="{{ $data['unmonitoredByPlanUrl'] }}">Elegir cuáles vigilar</a>
+            </div>
+        </div>
+    @endif
+
     @if($data['total'] === 0)
         <div class="lw-dl-empty">
             <strong>No hay términos corriendo en los próximos 30 días.</strong>

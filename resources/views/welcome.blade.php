@@ -391,6 +391,11 @@
         .lw-plan__cta--solido { background: var(--brand-navy); border-color: var(--brand-navy); color: #FFFFFF; }
         .lw-plan__cta--solido:hover { background: #16304F; border-color: #16304F; }
         .lw-plan__cta:focus-visible { outline: 3px solid rgba(58, 134, 255, .45); outline-offset: 2px; }
+        .lw-plan-gratis { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px; padding: 22px 24px; background: var(--white); border: 1px solid var(--border-default); border-radius: 14px; }
+        .lw-plan-gratis__texto { flex: 1 1 420px; }
+        .lw-plan-gratis__texto p { margin: 0; font-size: 15px; line-height: 1.55; color: #334155; max-width: 62ch; }
+        .lw-plan-gratis__precio { margin-left: 8px; font-family: var(--font-body, inherit); font-size: 15px; font-weight: 600; color: #047857; }
+        .lw-plan-gratis__cta { flex: 0 0 auto; margin-top: 0; padding: 0 22px; }
         .lw-planes-todos { padding: 22px 24px; background: var(--white); border: 1px solid var(--border-default); border-radius: 14px; }
         .lw-planes-todos__titulo { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: var(--brand-navy); }
         .lw-planes-todos ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 24px; }
@@ -992,14 +997,14 @@
         // Planes de la landing. Si cambian precios o limites, se cambian aqui (y en Planes del panel).
         $planes = [
             [
-                'nombre' => 'Gratuito',
-                'para' => 'Para empezar a vigilar sus primeros procesos.',
-                'precio' => '$0',
-                'periodo' => 'para siempre',
-                'nota' => 'Los 3 primeros meses con todo incluido. Sin tarjeta.',
-                'incluye' => ['5 procesos activos', '1 usuario', 'Revisión semanal', '10 consultas de IA al mes'],
-                'cta' => 'Comenzar gratis',
-                'google' => true,
+                'nombre' => 'Básico',
+                'para' => 'Para el abogado que empieza o lleva pocos procesos.',
+                'precio' => '$29.900',
+                'periodo' => 'COP al mes',
+                'nota' => 'o $149.500 por 6 meses',
+                'incluye' => ['Hasta 20 procesos vigilados', '1 usuario', 'Revisión diaria y aviso de fallos', '15 consultas de IA al mes'],
+                'cta' => 'Empezar',
+                'google' => false,
                 'destacado' => false,
             ],
             [
@@ -1008,7 +1013,7 @@
                 'precio' => '$59.900',
                 'periodo' => 'COP al mes',
                 'nota' => 'o $299.500 por 6 meses',
-                'incluye' => ['Hasta 80 procesos activos', '1 usuario', 'Revisión diaria y aviso de fallos', '30 consultas de IA al mes'],
+                'incluye' => ['Hasta 80 procesos vigilados', '1 usuario', 'Revisión diaria y aviso de fallos', '30 consultas de IA al mes'],
                 'cta' => 'Empezar',
                 'google' => false,
                 'destacado' => false,
@@ -1019,7 +1024,7 @@
                 'precio' => '$120.000',
                 'periodo' => 'COP al mes',
                 'nota' => 'o $600.000 por 6 meses',
-                'incluye' => ['Procesos ilimitados', 'Hasta 3 usuarios', 'IA sin límite', 'Portal del cliente y vigilancia de clientes'],
+                'incluye' => ['Procesos vigilados ilimitados', 'Hasta 3 usuarios', 'IA sin límite', 'Portal del cliente y vigilancia de clientes'],
                 'cta' => 'Suscribirme',
                 'google' => false,
                 'destacado' => true,
@@ -1041,7 +1046,18 @@
         <div class="container" style="max-width: 1180px;">
             <div class="section-head lw-reveal before">
                 <h2>Empiece gratis. Pague cuando lo necesite.</h2>
-                <p>Los primeros 3 meses tiene todo incluido. Después siga gratis con 5 procesos o elija el plan que se ajuste a su volumen. Sin permanencia: sus datos se conservan siempre.</p>
+                <p>Los primeros 3 meses tiene todo incluido. Después siga gratis vigilando 3 procesos, o elija el plan según cuántos procesos lleva. Sin permanencia y sin borrar nada: lo que no quepa en su plan se conserva, solo sin vigilancia.</p>
+            </div>
+
+            <div class="lw-plan-gratis lw-reveal before">
+                <div class="lw-plan-gratis__texto">
+                    <h3 class="lw-plan__nombre">Gratuito <span class="lw-plan-gratis__precio">$0 para siempre</span></h3>
+                    <p>3 meses con todo incluido. Después, <strong>3 procesos vigilados</strong> con revisión diaria, 1 usuario y 5 consultas de IA al mes. Sin tarjeta.</p>
+                </div>
+                <a href="{{ route('auth.google') }}" class="lw-plan__cta lw-plan__cta--solido lw-plan-gratis__cta">
+                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#FFFFFF" fill-opacity=".9"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#FFFFFF"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FFFFFF" fill-opacity=".8"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#FFFFFF" fill-opacity=".9"/></svg>
+                    Comenzar gratis
+                </a>
             </div>
 
             <div class="lw-planes lw-reveal before lw-stagger">
@@ -1095,7 +1111,7 @@
             </div>
 
             <p class="lw-planes-pie">
-                Precios en pesos colombianos. Puede cambiar de plan o cancelar cuando quiera. El plan Gratuito no incluye la vigilancia de clientes.
+                Precios en pesos colombianos. Puede cambiar de plan o cancelar cuando quiera. Gratuito, Básico e Individual no incluyen la vigilancia de clientes.
             </p>
         </div>
     </section>

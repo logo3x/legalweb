@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\LegalCases\Pages;
 
+use App\Filament\Resources\LegalCases\Actions\MonitorCaseAction;
 use App\Filament\Resources\LegalCases\LegalCaseResource;
 use App\Models\CaseEvent;
 use App\Models\Reminder;
@@ -56,6 +57,7 @@ class ViewLegalCase extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            MonitorCaseAction::make(),
             ActionGroup::make([
                 Action::make('ai_summary')
                     ->authorize(fn (): bool => $this->userCanUseAiOnCase())
@@ -234,7 +236,8 @@ class ViewLegalCase extends ViewRecord
                     ->authorize(fn (): bool => $this->userCanOnCase('events.create'))
                     ->label(fn (): string => $this->record->isSamai() ? 'Sincronizar SAMAI' : 'Sincronizar Rama Judicial')
                     ->icon('heroicon-o-arrow-path')
-                    ->visible(fn () => (bool) $this->record->external_case_number)
+                    // Un proceso fuera del cupo del plan no se consulta, ni a mano.
+                    ->visible(fn () => (bool) $this->record->external_case_number && $this->record->isMonitored())
                     ->requiresConfirmation()
                     ->modalHeading(fn (): string => 'Sincronizar con '.$this->record->judicialSourceLabel())
                     ->modalDescription(fn () => $this->record->isSamai()

@@ -49,19 +49,37 @@ class DatabaseSeeder extends Seeder
         $freePlan = Plan::create([
             'name' => 'Gratuito',
             'slug' => 'gratuito',
-            'description' => '3 meses de prueba con todo incluido; despues, plan gratuito con limites',
+            'description' => '3 meses de prueba con todo incluido; despues, 3 procesos vigilados gratis para siempre',
             'price_monthly' => 0,
             'price_yearly' => 0,
-            'max_cases' => 5,
+            'max_cases' => 3,
             'max_users' => 1,
             'max_storage_mb' => 500,
-            'ai_monthly_limit' => 10,
+            'ai_monthly_limit' => 5,
             'has_portal' => true,
             'has_notifications' => true,
             'has_whatsapp' => false,
             'has_client_monitoring' => false,
-            'sync_every_days' => 7,
+            'sync_every_days' => 1,
             'sort_order' => 1,
+        ]);
+
+        Plan::create([
+            'name' => 'Básico',
+            'slug' => 'basico',
+            'description' => 'Para el abogado que empieza: 1 usuario y hasta 20 procesos vigilados.',
+            'price_monthly' => 29900,
+            'price_yearly' => 149500,
+            'max_cases' => 20,
+            'max_users' => 1,
+            'max_storage_mb' => 512,
+            'ai_monthly_limit' => 15,
+            'has_portal' => false,
+            'has_notifications' => true,
+            'has_whatsapp' => false,
+            'has_client_monitoring' => false,
+            'sync_every_days' => 1,
+            'sort_order' => 2,
         ]);
 
         Plan::create([
@@ -75,7 +93,7 @@ class DatabaseSeeder extends Seeder
             'max_storage_mb' => 1024,
             'has_portal' => true,
             'has_notifications' => true,
-            'sort_order' => 2,
+            'sort_order' => 4,
         ]);
 
         Plan::create([
@@ -89,7 +107,7 @@ class DatabaseSeeder extends Seeder
             'max_storage_mb' => 5120,
             'has_portal' => true,
             'has_notifications' => true,
-            'sort_order' => 3,
+            'sort_order' => 5,
         ]);
 
         // Firma de ejemplo (ficticia)

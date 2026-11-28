@@ -8,6 +8,7 @@ use App\Models\ImportLog;
 use App\Models\LegalCase;
 use App\Models\User;
 use App\Services\CaseImporter;
+use App\Services\CaseMonitoring;
 use App\Services\CaseSpreadsheetImporter;
 use App\Services\UsageLimiter;
 use Filament\Actions\Action;
@@ -34,6 +35,31 @@ class ListLegalCases extends ListRecords
      *
      * @return array<string, Tab>
      */
+    /**
+     * Si el plan no alcanza para vigilar todos los procesos activos, se dice arriba de la lista.
+     */
+    public function getSubheading(): ?string
+    {
+        $firm = auth()->user()?->firm;
+
+        if (! $firm) {
+            return null;
+        }
+
+        $monitoring = CaseMonitoring::for($firm);
+        $paused = $monitoring->pausedCount();
+
+        if ($paused === 0) {
+            return null;
+        }
+
+        $limit = $monitoring->limit();
+
+        return "Su plan vigila {$limit} procesos. {$paused} ".($paused === 1 ? 'proceso queda' : 'procesos quedan')
+            .' sin vigilancia: se conservan completos, pero no los consultamos en la Rama ni le avisamos. '
+            .'Elija cuáles vigilar con el filtro «Sin vigilancia por el plan», o pase al plan '.$monitoring->recommendedPlanName().' en «Mi plan».';
+    }
+
     public function getTabs(): array
     {
         $active = ['abierto', 'en_progreso', 'en_espera'];

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CaseMonitoring;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,6 +36,16 @@ class Subscription extends Model
             'trial_ends_at' => 'datetime',
             'wompi_metadata' => 'array',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Al cambiar de plan (o vencer) se reajustan los procesos vigilados y los usuarios activos.
+        static::saved(function (Subscription $subscription): void {
+            if ($subscription->firm_id && ($firm = Firm::find($subscription->firm_id))) {
+                CaseMonitoring::for($firm)->rebalance();
+            }
+        });
     }
 
     public function firm(): BelongsTo

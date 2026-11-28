@@ -54,15 +54,25 @@ class DeadlinesDashboard extends Page
             ->whereNotNull('external_case_number')
             ->where('external_case_number', '!=', '')
             ->whereIn('status', ['abierto', 'en_progreso', 'en_espera'])
+            ->whereNull('monitoring_paused_at')
             ->where(fn ($query) => $query->whereNotNull('sync_failed_at')
                 ->orWhereNull('last_tyba_sync')
                 ->orWhere('last_tyba_sync', '<', now()->subHours(48)))
+            ->count();
+
+        // Fuera del cupo del plan: tampoco se consultan, y el abogado debe saberlo.
+        $unmonitoredByPlan = LegalCase::where('firm_id', $user->firm_id)
+            ->where('is_demo', false)
+            ->whereIn('status', ['abierto', 'en_progreso', 'en_espera'])
+            ->whereNotNull('monitoring_paused_at')
             ->count();
 
         return [
             'groups' => array_map(fn (array $group): array => [...$group, 'items' => $group['items']->values()->all()], $groups),
             'total' => $items->count(),
             'unmonitored' => $unmonitored,
+            'unmonitoredByPlan' => $unmonitoredByPlan,
+            'unmonitoredByPlanUrl' => LegalCaseResource::getUrl('index', ['tableFilters' => ['unmonitored' => ['isActive' => true]]]),
             'unmonitoredUrl' => LegalCaseResource::getUrl('index', ['tableFilters' => ['sync_failed' => ['isActive' => true]]]),
         ];
     }

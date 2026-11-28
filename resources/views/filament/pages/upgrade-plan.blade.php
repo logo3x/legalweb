@@ -14,11 +14,11 @@
         $planFeatures = function ($plan): array {
             if ((int) $plan->price_monthly === 0) {
                 return [
-                    [true, 'Hasta '.($plan->max_cases ?: 5).' casos activos'],
+                    [true, ($plan->max_cases ?: 3).' procesos vigilados, para siempre'],
                     [true, '1 usuario'],
-                    [true, ($plan->ai_monthly_limit ?? 10).' consultas de IA al mes'],
-                    [true, 'Rama Judicial y SAMAI (sincronización semanal)'],
-                    [true, 'Portal del cliente, agenda y calculadora de términos'],
+                    [true, ($plan->ai_monthly_limit ?? 5).' consultas de IA al mes'],
+                    [true, 'Rama Judicial y SAMAI (revisión diaria)'],
+                    [true, 'Agenda y calculadora de términos'],
                     ...(\App\Services\WhatsAppService::isEnabled() ? [[false, 'Avisos por WhatsApp']] : []),
                     [false, 'Vigilancia de clientes en la Rama Judicial'],
                 ];
@@ -26,16 +26,23 @@
 
             // Segun los limites de cada plan de pago (Individual, Profesional, Firma).
             return [
-                [true, $plan->max_cases ? 'Hasta '.$plan->max_cases.' procesos activos' : 'Casos y clientes ilimitados'],
+                [true, $plan->max_cases && $plan->max_cases < 9999 ? 'Hasta '.$plan->max_cases.' procesos vigilados' : 'Procesos vigilados ilimitados'],
                 [true, (int) $plan->max_users === 1 ? '1 usuario' : 'Hasta '.$plan->max_users.' usuarios con permisos por caso'],
                 [true, $plan->ai_monthly_limit ? $plan->ai_monthly_limit.' consultas de IA al mes' : 'Asistente IA sin límite mensual'],
                 [true, 'Rama Judicial y SAMAI (revisión diaria)'],
                 [true, 'Aviso el mismo día si una consulta falla e informe de verificación cada lunes'],
-                [true, 'Portal del cliente, reportes PDF y facturación'],
+                [(bool) $plan->has_portal, 'Portal del cliente, reportes PDF y facturación'],
                 ...(\App\Services\WhatsAppService::isEnabled() ? [[(bool) $plan->has_whatsapp, 'Avisos por WhatsApp']] : []),
                 [(bool) $plan->has_client_monitoring, 'Vigilancia de clientes en la Rama Judicial'],
             ];
         };
+
+        // Recomendado segun cuantos procesos activos tiene la firma (Basico hasta 20, Individual hasta 80...).
+        $firmForPlans = auth()->user()->firm;
+        $recommendedName = $firmForPlans ? \App\Services\CaseMonitoring::for($firmForPlans)->recommendedPlanName() : null;
+        if (! $paidPlans->contains('name', $recommendedName)) {
+            $recommendedName = $paidPlans->first()?->name;
+        }
 
         $daysLeft = $tier === 'trial' ? max(0, (int) now()->startOfDay()->diffInDays($limits->limitsStartAt()->copy()->startOfDay(), false)) : null;
     @endphp
@@ -47,8 +54,9 @@
                 Elija el plan para su práctica
             </h2>
             <p style="font-size: 15px; color: #6b7280; max-width: 680px; margin: 0 auto; line-height: 1.6;">
-                Todas las cuentas empiezan con <strong>3 meses gratis con todo incluido</strong>. Después puede seguir gratis con el plan
-                Gratuito o pasar a Individual, Profesional o Firma. Sus datos se conservan siempre.
+                Todas las cuentas empiezan con <strong>3 meses gratis con todo incluido</strong>. Después puede seguir gratis con
+                3 procesos vigilados o elegir el plan según cuántos procesos lleva. No se borra nada: los procesos que no quepan
+                en su plan se conservan, solo sin vigilancia.
             </p>
             @if($tier === 'trial')
                 <div style="display: inline-block; margin-top: 16px; padding: 8px 16px; background: #FEF3C7; color: #92400E; border-radius: 999px; font-size: 13px; font-weight: 600;">
@@ -78,7 +86,7 @@
             @foreach($paidPlans as $plan)
                 @php
                     $isCurrent = $tier === 'paid' && $currentPlan?->id === $plan->id;
-                    $isRecommended = $loop->first;
+                    $isRecommended = $plan->name === $recommendedName;
                     $semesterSaving = max(0, $plan->price_monthly * 6 - $plan->price_yearly);
                 @endphp
                 <div style="background: #fff; border-radius: 16px; padding: 28px; position: relative; display: flex; flex-direction: column; {{ $isCurrent ? 'border: 2px solid #10b981;' : ($isRecommended ? 'border: 2px solid #3A86FF; box-shadow: 0 14px 32px rgba(58,134,255,.18);' : 'border: 1px solid #e5e7eb;') }}">
@@ -224,11 +232,15 @@
         @endif
 
         <p style="text-align: center; font-size: 13px; color: #94A3B8;">
-            Precios en pesos colombianos. Pago seguro con Wompi; en el extracto de su tarjeta el cobro aparece como {{ \App\Services\WompiRecurringService::statementName() }}. Si su cuenta supera los límites del plan Gratuito, sus casos se conservan: solo no podrá agregar casos activos nuevos.
+            Precios en pesos colombianos. Pago seguro con Wompi; en el extracto de su tarjeta el cobro aparece como {{ \App\Services\WompiRecurringService::statementName() }}. Si tiene más procesos de los que vigila su plan, no se borra nada: los demás quedan sin vigilancia y usted elige cuáles vigilar.
         </p>
     </div>
 
     <style>
+        /* Con cinco planes, en pantallas medianas van de a tres y en el celular uno por fila. */
+        @media (max-width: 1400px) {
+            .lw-plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; row-gap: 28px !important; }
+        }
         @media (max-width: 900px) {
             .lw-plans-grid { grid-template-columns: 1fr !important; }
         }

@@ -6,6 +6,8 @@ use App\Jobs\SyncCaseActuaciones;
 use App\Models\Firm;
 use App\Models\LegalCase;
 use App\Models\Scopes\FirmScope;
+use App\Services\CaseMonitoring;
+use App\Services\FirmPlan;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -33,6 +35,11 @@ class SyncTybaActuaciones extends Command
 
             return;
         }
+
+        // Primero se ajustan los procesos vigilados al plan de cada firma (por ejemplo, una prueba que
+        // termino hoy): los que quedan fuera del cupo no se consultan.
+        $firmIds = LegalCase::withoutGlobalScope(FirmScope::class)->whereIn('status', FirmPlan::ACTIVE_STATUSES)->distinct()->pluck('firm_id')->filter();
+        Firm::whereIn('id', $firmIds)->get()->each(fn (Firm $firm) => CaseMonitoring::for($firm)->rebalance());
 
         // Casos activos con radicado sin una consulta exitosa en 24 h. Un fallo no actualiza
         // last_tyba_sync, asi que los casos que fallaron tambien entran aqui.
@@ -95,6 +102,7 @@ class SyncTybaActuaciones extends Command
     private function activeCases()
     {
         return LegalCase::withoutGlobalScope(FirmScope::class)
+            ->whereNull('monitoring_paused_at')
             ->whereNotNull('external_case_number')
             ->where('external_case_number', '!=', '')
             ->whereIn('status', ['abierto', 'en_progreso', 'en_espera']);

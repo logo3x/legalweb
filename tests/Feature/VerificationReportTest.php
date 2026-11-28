@@ -40,7 +40,7 @@ class VerificationReportTest extends TestCase
         Notification::assertSentTo($lawyer, VerificationReportNotification::class, function (VerificationReportNotification $n) use ($lawyer): bool {
             $mail = $n->toMail($lawyer);
 
-            return $n->summary === ['total' => 3, 'ok' => 1, 'error' => 1, 'stale' => 1, 'new_events' => 1]
+            return $n->summary === ['total' => 3, 'ok' => 1, 'error' => 1, 'stale' => 1, 'new_events' => 1, 'paused' => 0]
                 && array_column($n->rows, 'case_number') === ['LW-0002-2026', 'LW-0003-2026', 'LW-0001-2026']
                 && str_contains((string) $mail->render(), 'HTTP 503')
                 && str_contains($mail->subject, '2 de 3 procesos requieren');

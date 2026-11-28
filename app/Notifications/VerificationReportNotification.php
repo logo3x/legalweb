@@ -20,7 +20,7 @@ class VerificationReportNotification extends Notification implements ShouldQueue
 
     /**
      * @param  list<array{case_number: string, radicado: string, title: string, state: string, detail: string, new_events: int}>  $rows
-     * @param  array{total: int, ok: int, error: int, stale: int, new_events: int}  $summary
+     * @param  array{total: int, ok: int, error: int, stale: int, new_events: int, paused?: int}  $summary
      */
     public function __construct(
         public array $rows,
@@ -47,6 +47,10 @@ class VerificationReportNotification extends Notification implements ShouldQueue
             ->greeting("Hola {$notifiable->name}")
             ->line('Este es el informe semanal de lo que LegalWeb consultó por usted en la Rama Judicial y SAMAI.')
             ->line("**{$s['ok']}** al día · **{$s['error']}** con error de consulta · **{$s['stale']}** sin consulta reciente · **{$s['new_events']}** actuaciones nuevas en la semana.");
+
+        if (($s['paused'] ?? 0) > 0) {
+            $mail->line("**{$s['paused']}** ".($s['paused'] === 1 ? 'proceso está' : 'procesos están').' sin vigilancia porque su plan no alcanza: no los consultamos ni le avisamos. Elija cuáles vigilar en Casos o mejore su plan en «Mi plan».');
+        }
 
         if ($attention > 0) {
             $mail->line('Los procesos con error o sin consulta reciente van primero: revíselos directamente en la Rama Judicial o en SAMAI, porque puede haber actuaciones que LegalWeb no ve.');

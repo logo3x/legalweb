@@ -49,6 +49,7 @@ class Firm extends Model
             'tracking_tags' => 'array',
             'last_admin_review_at' => 'datetime',
             'plan_limits_notice_at' => 'datetime',
+            'monitoring_swapped_at' => 'datetime',
             'auto_renew_authorized_at' => 'datetime',
             'auto_renew_failures' => 'integer',
             'plan_limits_final_notice_at' => 'datetime',

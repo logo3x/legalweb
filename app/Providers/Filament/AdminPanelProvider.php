@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Widgets\PlanOverview;
 use App\Http\Middleware\EnforceSubscriptionStatus;
 use App\Http\Middleware\EnsureOnboardingCompleted;
+use App\Http\Middleware\EnsureUserAccessNotPaused;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -111,6 +112,10 @@ class AdminPanelProvider extends PanelProvider
                 fn () => view('filament.auth-aside'),
             )
             ->renderHook(
+                'panels::auth.login.form.before',
+                fn () => view('filament.access-paused-notice'),
+            )
+            ->renderHook(
                 'panels::auth.login.form.after',
                 fn () => view('filament.login-google-button'),
             )
@@ -147,6 +152,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                EnsureUserAccessNotPaused::class,
                 EnsureOnboardingCompleted::class,
                 EnforceSubscriptionStatus::class,
             ]);

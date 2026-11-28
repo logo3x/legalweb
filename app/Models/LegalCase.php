@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Scopes\FirmScope;
+use App\Services\CaseMonitoring;
 use App\Services\FirmPlan;
 use App\Services\N8nWebhook;
 use Database\Factories\LegalCaseFactory;
@@ -62,6 +63,7 @@ class LegalCase extends Model
             'last_tyba_sync' => 'datetime',
             'sync_failed_at' => 'datetime',
             'sync_failures' => 'integer',
+            'monitoring_paused_at' => 'datetime',
             'tyba_data' => 'array',
         ];
     }
@@ -105,10 +107,21 @@ class LegalCase extends Model
             ], $case->firm_id);
         });
 
-        static::updated(function (LegalCase $case): void {
+        // Cerrar, reabrir o borrar un caso libera u ocupa un cupo de vigilancia del plan.
+        $rebalance = function (LegalCase $case): void {
+            if (! $case->is_demo && $case->firm_id && ($firm = Firm::find($case->firm_id))) {
+                CaseMonitoring::for($firm)->rebalance();
+            }
+        };
+        static::deleted($rebalance);
+        static::restored($rebalance);
+
+        static::updated(function (LegalCase $case) use ($rebalance): void {
             if ($case->is_demo || ! $case->wasChanged('status')) {
                 return;
             }
+
+            $rebalance($case);
 
             app(N8nWebhook::class)->dispatch('case.status_changed', [
                 'firm' => N8nWebhook::firmData(Firm::find($case->firm_id)),
@@ -121,6 +134,14 @@ class LegalCase extends Model
     /**
      * El guardado deja el caso en un estado activo que antes no tenia (nuevo o reabierto).
      */
+    /**
+     * El plan lo vigila: se consulta en la Rama o SAMAI y avisa. Falso si quedo fuera del cupo del plan.
+     */
+    public function isMonitored(): bool
+    {
+        return $this->monitoring_paused_at === null;
+    }
+
     public function becomesActive(): bool
     {
         $isActive = in_array($this->status ?? 'abierto', FirmPlan::ACTIVE_STATUSES, true);

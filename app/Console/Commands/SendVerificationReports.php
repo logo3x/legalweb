@@ -54,6 +54,10 @@ class SendVerificationReports extends Command
                 continue;
             }
 
+            // Los procesos fuera del cupo del plan no se consultan: se cuentan aparte, no como fallas.
+            $paused = $userCases->filter(fn (LegalCase $case): bool => ! $case->isMonitored())->count();
+            $userCases = $userCases->filter(fn (LegalCase $case): bool => $case->isMonitored());
+
             $rows = $userCases->map(function (LegalCase $case) use ($newEvents, &$syncDays): array {
                 // Plan Gratuito: revision semanal; el resto, diaria. Un dia de margen.
                 $syncDays[$case->firm_id] ??= Firm::find($case->firm_id)?->planLimits()->syncEveryDays() ?? 1;
@@ -85,6 +89,7 @@ class SendVerificationReports extends Command
                 'error' => count(array_filter($rows, fn (array $r): bool => $r['state'] === 'error')),
                 'stale' => count(array_filter($rows, fn (array $r): bool => $r['state'] === 'stale')),
                 'new_events' => array_sum(array_column($rows, 'new_events')),
+                'paused' => $paused,
             ];
 
             try {

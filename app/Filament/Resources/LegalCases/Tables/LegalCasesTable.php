@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\LegalCases\Tables;
 
+use App\Filament\Resources\LegalCases\Actions\MonitorCaseAction;
 use App\Filament\Resources\LegalCases\LegalCaseResource;
 use App\Models\LegalCase;
 use App\Services\CaseSyncService;
+use App\Services\FirmPlan;
 use App\Services\UsageLimiter;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -49,14 +51,25 @@ class LegalCasesTable
                 TextColumn::make('sync_failed_at')
                     ->label('Consulta')
                     ->state(fn (LegalCase $record): ?string => match (true) {
-                        $record->sync_failed_at !== null => 'Con error',
                         blank($record->external_case_number) => null,
+                        ! $record->isMonitored() && in_array($record->status, FirmPlan::ACTIVE_STATUSES, true) => 'Sin vigilancia',
+                        $record->sync_failed_at !== null => 'Con error',
                         default => 'Al día',
                     })
-                    ->color(fn (?string $state): string => $state === 'Con error' ? 'danger' : 'gray')
-                    ->weight(fn (?string $state): ?string => $state === 'Con error' ? 'medium' : null)
-                    ->icon(fn (?string $state): ?string => $state === 'Con error' ? 'heroicon-m-exclamation-triangle' : null)
-                    ->tooltip(fn (LegalCase $record): ?string => $record->sync_error)
+                    ->color(fn (?string $state): string => match ($state) {
+                        'Con error' => 'danger',
+                        'Sin vigilancia' => 'warning',
+                        default => 'gray',
+                    })
+                    ->weight(fn (?string $state): ?string => in_array($state, ['Con error', 'Sin vigilancia'], true) ? 'medium' : null)
+                    ->icon(fn (?string $state): ?string => match ($state) {
+                        'Con error' => 'heroicon-m-exclamation-triangle',
+                        'Sin vigilancia' => 'heroicon-m-pause-circle',
+                        default => null,
+                    })
+                    ->tooltip(fn (LegalCase $record): ?string => ! $record->isMonitored()
+                        ? 'Su plan no alcanza para vigilar este proceso: no lo consultamos en la Rama ni le avisamos. Use "Vigilar este proceso" o mejore su plan.'
+                        : $record->sync_error)
                     ->placeholder('Sin radicado'),
                 TextColumn::make('events_max_event_date')
                     ->label('Última actuación')
@@ -115,6 +128,10 @@ class LegalCasesTable
                     ->label('Con error de consulta')
                     ->toggle()
                     ->query(fn ($query) => $query->whereNotNull('sync_failed_at')),
+                Filter::make('unmonitored')
+                    ->label('Sin vigilancia por el plan')
+                    ->toggle()
+                    ->query(fn ($query) => $query->whereNotNull('monitoring_paused_at')->whereIn('status', FirmPlan::ACTIVE_STATUSES)),
                 SelectFilter::make('status')
                     ->label('Estado')
                     ->options([
@@ -139,6 +156,7 @@ class LegalCasesTable
             ])
             // Al hacer clic en la fila se abre el caso; lo demas queda en un solo menu.
             ->recordActions([
+                MonitorCaseAction::make()->iconButton()->tooltip('Vigilar este proceso'),
                 ActionGroup::make([
                     EditAction::make()
                         ->label('Editar'),
@@ -147,7 +165,7 @@ class LegalCasesTable
                         ->label('Sincronizar')
                         ->icon('heroicon-o-arrow-path')
                         ->color('gray')
-                        ->visible(fn (LegalCase $record): bool => filled($record->external_case_number) && ! $record->trashed())
+                        ->visible(fn (LegalCase $record): bool => filled($record->external_case_number) && ! $record->trashed() && $record->isMonitored())
                         ->authorize(fn (LegalCase $record): bool => (bool) auth()->user()?->hasCasePermission($record->getKey(), 'events.create'))
                         ->action(function (LegalCase $record): void {
                             if (! UsageLimiter::attempt('judicial')) {

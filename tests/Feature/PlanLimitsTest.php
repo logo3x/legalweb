@@ -159,7 +159,7 @@ class PlanLimitsTest extends TestCase
         $this->assertFalse($limits->hasClientMonitoring());
         $this->assertFalse($limits->canAddActiveCase());
 
-        $this->actingAs($this->admin)->get('/admin/planes')->assertOk()->assertSee('Individual')->assertSee('Hasta 80 procesos activos');
+        $this->actingAs($this->admin)->get('/admin/planes')->assertOk()->assertSee('Individual')->assertSee('Hasta 80 procesos vigilados');
     }
 
     public function test_paid_plan_has_no_case_limit(): void
