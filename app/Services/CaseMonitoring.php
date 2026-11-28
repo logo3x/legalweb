@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\SyncCaseActuaciones;
 use App\Models\CaseEvent;
 use App\Models\Firm;
 use App\Models\LegalCase;
@@ -131,6 +132,10 @@ class CaseMonitoring
         }
 
         $resume->forceFill(['monitoring_paused_at' => null])->saveQuietly();
+
+        if (filled($resume->external_case_number)) {
+            SyncCaseActuaciones::dispatch($resume, 'automatico');
+        }
     }
 
     /**
@@ -223,13 +228,29 @@ class CaseMonitoring
     }
 
     /**
-     * Al volver a vigilarse, la consulta nocturna los toma primero porque su ultima consulta es antigua.
+     * Al volver a vigilarse (por ejemplo, en cuanto se confirma el pago de un plan mayor) se consultan
+     * de inmediato en la Rama o SAMAI para ponerlos al dia con lo que paso mientras estaban sin vigilancia.
      *
      * @param  Collection<int, int>  $ids
      */
     private function resume(Collection $ids): int
     {
-        return $ids->isEmpty() ? 0 : LegalCase::withoutGlobalScopes()->whereIn('id', $ids)->update(['monitoring_paused_at' => null]);
+        if ($ids->isEmpty()) {
+            return 0;
+        }
+
+        $resumed = LegalCase::withoutGlobalScopes()->whereIn('id', $ids)->update(['monitoring_paused_at' => null]);
+
+        LegalCase::withoutGlobalScopes()
+            ->whereIn('id', $ids)
+            ->whereNotNull('external_case_number')
+            ->where('external_case_number', '!=', '')
+            ->get()
+            ->values()
+            // Cinco segundos entre consultas para no saturar la Rama.
+            ->each(fn (LegalCase $case, int $index) => SyncCaseActuaciones::dispatch($case, 'automatico')->delay(now()->addSeconds($index * 5)));
+
+        return $resumed;
     }
 
     /**

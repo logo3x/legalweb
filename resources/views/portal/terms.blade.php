@@ -5,7 +5,7 @@
 @section('content')
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 prose prose-gray max-w-none">
         <h1>Terminos y Condiciones de Uso</h1>
-        <p class="text-sm text-gray-500">Ultima actualizacion: 12 de noviembre de 2026 | Version 3.3</p>
+        <p class="text-sm text-gray-500">Ultima actualizacion: 28 de noviembre de 2026 | Version 3.4 | Los cambios de la seccion 14 sobre procesos vigilados aplican desde el 1 de febrero de 2027</p>
 
         <h2>1. Objeto y Naturaleza del Servicio</h2>
         <p>LegalWeb (en adelante "la Plataforma") es una herramienta tecnologica de gestion juridica de tipo Software como Servicio (SaaS) que permite a abogados y firmas de abogados administrar casos, documentos, actuaciones, flujos procesales y comunicaciones con sus clientes.</p>
@@ -143,7 +143,13 @@
 
         <h2>14. Planes y Pagos</h2>
         <ul>
-            <li>La Plataforma ofrece planes con diferentes niveles de funcionalidad y capacidad.</li>
+            <li>La Plataforma ofrece planes con diferentes niveles de funcionalidad y capacidad. Los precios y limites vigentes de cada plan se publican en la pagina de planes.</li>
+            <li>Toda cuenta nueva inicia con una prueba gratuita de tres (3) meses con todas las funciones. Al terminar, la cuenta pasa al plan Gratuito, sin fecha de vencimiento, salvo que el usuario contrate un plan de pago.</li>
+            <li><strong>Procesos vigilados.</strong> Cada plan vigila un numero maximo de procesos activos: LegalWeb los consulta en la Rama Judicial o en SAMAI y avisa sus actuaciones. Si la cuenta tiene mas procesos activos de los que su plan vigila, <strong>LegalWeb no borra ninguno</strong>: los que excedan el limite se conservan completos pero quedan <strong>sin vigilancia</strong>, es decir, no se consultan ni se avisan sus actuaciones, hasta que el usuario elija cuales vigilar, cierre o archive otros procesos, o mejore su plan. Si el usuario no elige, LegalWeb mantiene vigilados los procesos con el termino pendiente mas cercano y, despues, los de actuacion mas reciente.</li>
+            <li>La revision de los procesos sin vigilancia corresponde exclusivamente al abogado, quien debe consultarlos directamente en la Rama Judicial o en SAMAI. LegalWeb identifica en la Plataforma, en el resumen diario y en el informe semanal cuales procesos estan sin vigilancia.</li>
+            <li>En el plan Gratuito, el usuario puede cambiar un proceso vigilado por otro una (1) vez cada siete (7) dias. En los planes de pago puede hacerlo sin restriccion.</li>
+            <li>Si la cuenta tiene mas usuarios de los que permite su plan, los usuarios que excedan el limite quedan en pausa, sin perder su informacion, y el administrador de la firma conserva el acceso. Al mejorar el plan se reactivan.</li>
+            <li>Al contratar o mejorar un plan, los procesos sin vigilancia que quepan en el nuevo plan vuelven a vigilarse y se consultan en cuanto se confirma el pago.</li>
             <li>Los pagos se realizan a traves de la pasarela Wompi y se rigen por sus terminos de servicio.</li>
             <li>El incumplimiento en el pago podra resultar en la suspension o degradacion del plan.</li>
             <li>No se realizan reembolsos por periodos parciales de uso, salvo disposicion legal en contrario.</li>

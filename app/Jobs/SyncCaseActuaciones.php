@@ -22,7 +22,8 @@ class SyncCaseActuaciones implements ShouldQueue
 
     public function handle(CaseSyncService $sync): void
     {
-        if (! $this->case->external_case_number) {
+        // Sin radicado, o fuera del cupo del plan desde que se encolo: no se consulta.
+        if (! $this->case->external_case_number || ! ($this->case->fresh()?->isMonitored() ?? false)) {
             return;
         }
 

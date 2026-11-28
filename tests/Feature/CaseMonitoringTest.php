@@ -133,10 +133,14 @@ class CaseMonitoringTest extends TestCase
         $this->monitoring()->rebalance();
         $this->assertSame(3, LegalCase::whereNotNull('monitoring_paused_at')->count());
 
+        LegalCase::query()->update(['external_case_number' => '11001310300120260000100']);
+        Queue::fake();
+
         $subscription->update(['status' => 'cancelled']);
         $this->subscribe($this->pro);
 
         $this->assertSame(0, LegalCase::whereNotNull('monitoring_paused_at')->count(), 'Se reajusta solo al cambiar de plan.');
+        Queue::assertPushed(SyncCaseActuaciones::class, 3); // Los 3 que estaban sin vigilancia se ponen al dia de inmediato.
     }
 
     public function test_closing_a_monitored_case_frees_its_slot_for_the_next_one(): void
