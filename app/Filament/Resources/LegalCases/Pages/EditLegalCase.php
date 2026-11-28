@@ -3,8 +3,7 @@
 namespace App\Filament\Resources\LegalCases\Pages;
 
 use App\Filament\Resources\LegalCases\LegalCaseResource;
-use App\Models\CaseFlowProgress;
-use App\Models\FlowStep;
+use App\Services\CaseFlowAssigner;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
@@ -68,19 +67,7 @@ class EditLegalCase extends EditRecord
             return;
         }
 
-        $record->flowProgress()->delete();
-
-        $steps = FlowStep::where('case_flow_id', $record->case_flow_id)
-            ->orderBy('order')
-            ->get();
-
-        foreach ($steps as $step) {
-            CaseFlowProgress::create([
-                'legal_case_id' => $record->id,
-                'flow_step_id' => $step->id,
-                'status' => 'pendiente',
-            ]);
-        }
+        app(CaseFlowAssigner::class)->apply($record, $record->caseFlow()->firstOrFail());
     }
 
     protected function getSaveFormAction(): Action

@@ -67,6 +67,13 @@ class BuscarProcesosTyba extends Page implements HasForms
 
     public array $existingRadicados = [];
 
+    /**
+     * Caso (sin eliminar) de cada radicado ya importado, para el boton "Ver caso".
+     *
+     * @var array<string, int>
+     */
+    public array $existingCaseIds = [];
+
     public bool $hasSearched = false;
 
     public ?string $errorMessage = null;
@@ -942,9 +949,13 @@ class BuscarProcesosTyba extends Page implements HasForms
     protected function loadExistingRadicados(): void
     {
         // Con FirmScope: un colaborador solo recibe los radicados de sus casos.
-        $this->existingRadicados = LegalCase::withoutGlobalScope(SoftDeletingScope::class)
+        $cases = LegalCase::withoutGlobalScope(SoftDeletingScope::class)
             ->whereNotNull('external_case_number')
-            ->pluck('external_case_number')
-            ->toArray();
+            ->get(['id', 'external_case_number', 'deleted_at']);
+
+        $this->existingRadicados = $cases->pluck('external_case_number')->all();
+        $this->existingCaseIds = $cases->whereNull('deleted_at')
+            ->mapWithKeys(fn (LegalCase $case): array => [(string) $case->external_case_number => $case->id])
+            ->all();
     }
 }

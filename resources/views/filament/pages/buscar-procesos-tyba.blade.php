@@ -202,6 +202,14 @@
                                 @if(! empty($p['url']) && str_starts_with((string) $p['url'], 'https://'))
                                     <a href="{{ $p['url'] }}" target="_blank" rel="noopener" style="font-size: 12px; font-weight: 600; color: #3A86FF; text-decoration: underline;">Ver en SAMAI</a>
                                 @endif
+                                @if($yaImportado && isset($existingCaseIds[$p['radicado']]))
+                                    <a href="{{ \App\Filament\Resources\LegalCases\LegalCaseResource::getUrl('view', ['record' => $existingCaseIds[$p['radicado']]]) }}"
+                                       wire:navigate
+                                       style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; border-radius: 8px; background: #fff; border: 1px solid #A7F3D0; color: #065F46; text-decoration: none;">
+                                        Ver caso
+                                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                    </a>
+                                @endif
                                 @if(! $yaImportado)
                                     {{ ($this->importarAction)(['modo' => 'uno', 'radicado' => $p['radicado']]) }}
                                     <button

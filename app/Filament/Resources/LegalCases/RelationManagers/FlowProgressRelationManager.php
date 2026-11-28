@@ -3,13 +3,19 @@
 namespace App\Filament\Resources\LegalCases\RelationManagers;
 
 use App\Filament\Resources\LegalCases\RelationManagers\Concerns\ChecksCasePermissions;
+use App\Models\CaseFlow;
+use App\Models\FlowStep;
 use App\Notifications\FlowStepCompletedNotification;
+use App\Services\CaseFlowAssigner;
 use App\Services\JudicialCalendarService;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -103,6 +109,11 @@ class FlowProgressRelationManager extends RelationManager
             ])
             ->defaultSort('flowStep.order', 'asc')
             ->paginated(false)
+            ->emptyStateIcon('heroicon-o-queue-list')
+            ->emptyStateHeading('Este caso aún no tiene etapas')
+            ->emptyStateDescription('Asígnele un flujo procesal (por ejemplo, Proceso Verbal Sumario) para ver sus etapas y el plazo de cada una. Si el proceso ya va avanzado, indique en qué etapa está y las anteriores quedan como cumplidas.')
+            ->emptyStateActions([$this->makeAssignFlowAction('assignFlowEmpty')])
+            ->headerActions([$this->makeAssignFlowAction('assignFlow')->hidden(fn (): bool => ! $this->hasFlowSteps())])
             ->recordActions([
                 Action::make('completar')
                     ->authorize(fn (): bool => $this->canOnCase('update'))
@@ -183,5 +194,81 @@ class FlowProgressRelationManager extends RelationManager
                     ->visible(fn ($record) => in_array($record->status, ['pendiente', 'en_progreso']))
                     ->requiresConfirmation(),
             ]);
+    }
+
+    protected function hasFlowSteps(): bool
+    {
+        return $this->getOwnerRecord()->flowProgress()->exists();
+    }
+
+    /**
+     * Asigna (o cambia) el flujo procesal del caso. En casos importados sugiere el flujo que
+     * coincide con la clase de proceso de la Rama y permite indicar la etapa en que va.
+     */
+    protected function makeAssignFlowAction(string $name): Action
+    {
+        return Action::make($name)
+            ->label(fn (): string => $this->hasFlowSteps() ? 'Cambiar flujo' : 'Asignar flujo procesal')
+            ->icon('heroicon-o-queue-list')
+            ->color(fn (): string => $this->hasFlowSteps() ? 'gray' : 'primary')
+            ->authorize(fn (): bool => $this->canOnCase('update'))
+            ->visible(fn (): bool => ! $this->getOwnerRecord()->is_demo)
+            ->modalHeading(fn (): string => $this->hasFlowSteps() ? 'Cambiar el flujo procesal' : 'Asignar flujo procesal')
+            ->modalDescription(fn (): ?string => $this->hasFlowSteps()
+                ? 'Las etapas actuales, con su estado y sus notas, se reemplazan por las del flujo que elija.'
+                : null)
+            ->modalSubmitActionLabel('Asignar')
+            ->fillForm(fn (): array => [
+                'case_flow_id' => $this->getOwnerRecord()->case_flow_id
+                    ?? app(CaseFlowAssigner::class)->suggestFor($this->getOwnerRecord())?->id,
+            ])
+            ->form([
+                Select::make('case_flow_id')
+                    ->label('Flujo procesal')
+                    ->options(fn (): array => CaseFlow::query()
+                        ->where('is_active', true)
+                        ->with('caseType')
+                        ->orderBy('name')
+                        ->get()
+                        ->groupBy(fn (CaseFlow $flow): string => $flow->caseType?->name ?? 'Otros')
+                        ->sortKeys()
+                        ->map(fn ($flows): array => $flows->pluck('name', 'id')->all())
+                        ->all())
+                    ->helperText(function (): ?string {
+                        $clase = $this->getOwnerRecord()->tyba_data['clase_proceso'] ?? null;
+
+                        return $clase ? "Clase de proceso en la Rama Judicial: {$clase}." : null;
+                    })
+                    ->searchable()
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(fn (Set $set) => $set('current_step_id', null)),
+                Select::make('current_step_id')
+                    ->label('¿En qué etapa va el proceso? (opcional)')
+                    ->options(fn (Get $get): array => FlowStep::query()
+                        ->where('case_flow_id', $get('case_flow_id'))
+                        ->orderBy('order')
+                        ->get()
+                        ->mapWithKeys(fn (FlowStep $step): array => [$step->id => "{$step->order}. {$step->name}"])
+                        ->all())
+                    ->placeholder('Desde el principio')
+                    ->helperText('Las etapas anteriores quedan como cumplidas. La que elija queda pendiente para que la inicie cuando corresponda.')
+                    ->visible(fn (Get $get): bool => filled($get('case_flow_id'))),
+            ])
+            ->action(function (array $data): void {
+                $flow = CaseFlow::query()->findOrFail($data['case_flow_id']);
+
+                app(CaseFlowAssigner::class)->apply(
+                    $this->getOwnerRecord(),
+                    $flow,
+                    filled($data['current_step_id'] ?? null) ? (int) $data['current_step_id'] : null,
+                );
+
+                Notification::make()
+                    ->title('Etapas asignadas')
+                    ->body("El caso sigue ahora el flujo «{$flow->name}».")
+                    ->success()
+                    ->send();
+            });
     }
 }

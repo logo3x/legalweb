@@ -4,8 +4,7 @@ namespace App\Filament\Resources\LegalCases\Pages;
 
 use App\Filament\Pages\UpgradePlan;
 use App\Filament\Resources\LegalCases\LegalCaseResource;
-use App\Models\CaseFlowProgress;
-use App\Models\FlowStep;
+use App\Services\CaseFlowAssigner;
 use App\Services\FirmPlan;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
@@ -48,22 +47,8 @@ class CreateLegalCase extends CreateRecord
 
     private function generateFlowProgress(): void
     {
-        $record = $this->record;
-
-        if (! $record->case_flow_id) {
-            return;
-        }
-
-        $steps = FlowStep::where('case_flow_id', $record->case_flow_id)
-            ->orderBy('order')
-            ->get();
-
-        foreach ($steps as $step) {
-            CaseFlowProgress::create([
-                'legal_case_id' => $record->id,
-                'flow_step_id' => $step->id,
-                'status' => 'pendiente',
-            ]);
+        if ($this->record->caseFlow) {
+            app(CaseFlowAssigner::class)->apply($this->record, $this->record->caseFlow);
         }
     }
 }
