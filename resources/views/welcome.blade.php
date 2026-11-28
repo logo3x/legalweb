@@ -314,19 +314,21 @@
 
         /* Dolores y soluciones */
         /* Problemas del abogado: acordeon (uno abierto a la vez) para no alargar la pagina. */
-        .pain-list { max-width: 880px; margin: 0 auto; border-top: 1px solid var(--border-default); }
-        .pain-item { border-bottom: 1px solid var(--border-default); }
-        .pain-item summary { display: flex; align-items: center; gap: 16px; padding: 18px 4px; cursor: pointer; list-style: none; }
+        .pain-list { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+        .pain-item { background: var(--white); border: 1px solid var(--border-default); border-radius: 12px; transition: border-color .2s ease, box-shadow .2s ease; }
+        .pain-item:hover { border-color: #CBD5E1; }
+        .pain-item[open] { border-color: #93C5FD; box-shadow: 0 4px 8px rgba(15, 23, 42, .06); }
+        .pain-item summary { display: flex; align-items: center; gap: 16px; padding: 18px 22px; cursor: pointer; list-style: none; border-radius: 12px; }
         .pain-item summary::-webkit-details-marker { display: none; }
-        .pain-item summary:focus-visible { outline: 3px solid rgba(58, 134, 255, .45); outline-offset: 2px; border-radius: 8px; }
+        .pain-item summary:focus-visible { outline: 3px solid rgba(58, 134, 255, .45); outline-offset: 2px; }
         .pain-item .pain-q { flex: 1; margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--brand-navy); }
-        .pain-item .pain-tag { flex-shrink: 0; font-size: 13.5px; font-weight: 600; color: #047857; white-space: nowrap; }
+        .pain-item .pain-tag { flex-shrink: 0; padding: 4px 10px; border-radius: 999px; background: #ECFDF5; font-size: 13px; font-weight: 600; color: #047857; white-space: nowrap; }
         .pain-item .pain-chevron { flex-shrink: 0; color: #64748B; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
         .pain-item[open] .pain-chevron { transform: rotate(180deg); }
-        .pain-item .pain-body { padding: 0 4px 20px; max-width: 72ch; }
-        .pain-item .pain-fix { margin: 0 0 10px; font-size: 15.5px; line-height: 1.6; color: #334155; }
+        .pain-item .pain-body { margin: 0 22px; padding: 16px 0 20px; border-top: 1px solid var(--border-default); }
+        .pain-item .pain-fix { margin: 0 0 12px; max-width: 70ch; font-size: 15.5px; line-height: 1.6; color: #334155; }
         .pain-item .pain-fix strong { color: #0F172A; }
-        .pain-item .pain-example { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--surface-sunken, #F1F5F9); font-size: 14.5px; line-height: 1.55; color: #334155; }
+        .pain-item .pain-example { margin: 0; max-width: 70ch; padding: 12px 14px; border-radius: 10px; background: #F1F5F9; font-size: 14.5px; line-height: 1.55; color: #334155; }
         .pain-item .pain-example b { color: #0F172A; }
         @media (max-width: 640px) {
             .pain-item summary { flex-wrap: wrap; gap: 6px 12px; }
