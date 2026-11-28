@@ -186,7 +186,8 @@ class RamaActuacionDocumentsTest extends TestCase
         ])->render();
 
         $this->assertStringContainsString('11AUTODECIDE.pdf', $html);
-        $this->assertStringContainsString('href="https://consultaprocesos.ramajudicial.gov.co:448/api/v2/Descarga/Documento/4032293321"', $html);
+        // Se descarga a traves de LegalWeb, que explica el error si la Rama no entrega el archivo.
+        $this->assertStringContainsString('href="'.route('rama.document', ['documentId' => '4032293321']).'"', $html);
         $this->assertStringContainsString('Ya está en los documentos del caso.', $html);
     }
 }

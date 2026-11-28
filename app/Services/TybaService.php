@@ -578,6 +578,19 @@ class TybaService
     }
 
     /**
+     * Enlace para el abogado: los documentos de la Rama pasan por LegalWeb (rama.document), que
+     * explica el error si la Rama no los entrega; cualquier otro enlace se deja igual.
+     */
+    public static function userFacingDocumentUrl(?string $url): ?string
+    {
+        if ($url && preg_match('#^https://consultaprocesos\.ramajudicial\.gov\.co(?::\d+)?/api/v2/Descarga/Documento/(\d+)$#', $url, $match)) {
+            return route('rama.document', ['documentId' => $match[1]]);
+        }
+
+        return $url;
+    }
+
+    /**
      * @param  array<int, array<string, mixed>>  $rawSujetos
      * @return array<int, array{rol: string, nombre: string, documento: string}>
      */

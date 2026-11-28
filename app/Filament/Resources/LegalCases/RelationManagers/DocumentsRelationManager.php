@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\LegalCases\RelationManagers;
 
 use App\Filament\Resources\LegalCases\RelationManagers\Concerns\ChecksCasePermissions;
+use App\Services\TybaService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -201,7 +202,7 @@ class DocumentsRelationManager extends RelationManager
                 TextColumn::make('external_url')
                     ->label('Enlace')
                     ->formatStateUsing(fn ($state) => $state ? 'Abrir' : null)
-                    ->url(fn ($record) => $record->external_url)
+                    ->url(fn ($record) => TybaService::userFacingDocumentUrl($record->external_url))
                     ->openUrlInNewTab()
                     ->color('primary')
                     ->icon(fn ($state) => $state ? 'heroicon-o-link' : null)

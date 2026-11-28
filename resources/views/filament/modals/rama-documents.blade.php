@@ -23,11 +23,11 @@
                         <p style="margin: 2px 0 0; font-size: 12.5px; color: #15803D;">Ya está en los documentos del caso.</p>
                     @endif
                 </div>
-                <x-filament::button tag="a" :href="$doc['url']" target="_blank" rel="noopener" color="gray" size="sm" icon="heroicon-o-arrow-down-tray">
+                <x-filament::button tag="a" :href="route('rama.document', ['documentId' => $doc['id']])" target="_blank" rel="noopener" color="gray" size="sm" icon="heroicon-o-arrow-down-tray">
                     Descargar
                 </x-filament::button>
             </div>
         @endforeach
-        <p style="margin: 2px 0 0; font-size: 12.5px; color: #64748B;">Los archivos se descargan directamente de la Rama Judicial.</p>
+        <p style="margin: 2px 0 0; font-size: 12.5px; color: #64748B;">Los archivos vienen de la Rama Judicial; si alguno no está disponible, le explicamos por qué.</p>
     @endif
 </div>

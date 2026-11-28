@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\N8nController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\RamaDocumentController;
 use App\Http\Controllers\WompiController;
 use App\Jobs\SendMassEmailCampaign;
 use App\Models\CasePermission;
@@ -171,6 +172,12 @@ Route::post('/admin/tour/reset', function () {
 
     return redirect('/admin');
 })->middleware('auth')->name('tour.reset');
+
+// Documentos de la Rama Judicial: se descargan a traves de LegalWeb para explicar cuando la Rama no los entrega.
+Route::get('/rama/documento/{documentId}', RamaDocumentController::class)
+    ->whereNumber('documentId')
+    ->middleware(['auth', 'throttle:30,1'])
+    ->name('rama.document');
 
 // Wompi Payments
 Route::middleware('auth')->group(function () {
