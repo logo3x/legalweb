@@ -14,8 +14,8 @@
         $planFeatures = function ($plan): array {
             if ((int) $plan->price_monthly === 0) {
                 return [
-                    [true, ($plan->max_cases ?: 3).' procesos vigilados, para siempre'],
-                    [true, '1 usuario'],
+                    [true, ($plan->max_cases ?: 3).' procesos vigilados cada día, para siempre'],
+                    [true, 'Solo usted (sin colaboradores)'],
                     [true, ($plan->ai_monthly_limit ?? 5).' consultas de IA al mes'],
                     [true, 'Rama Judicial y SAMAI (revisión diaria)'],
                     [true, 'Agenda y calculadora de términos'],
@@ -26,8 +26,8 @@
 
             // Segun los limites de cada plan de pago (Individual, Profesional, Firma).
             return [
-                [true, $plan->max_cases && $plan->max_cases < 9999 ? 'Hasta '.$plan->max_cases.' procesos vigilados' : 'Procesos vigilados ilimitados'],
-                [true, (int) $plan->max_users === 1 ? '1 usuario' : 'Hasta '.$plan->max_users.' usuarios con permisos por caso'],
+                [true, $plan->max_cases && $plan->max_cases < 9999 ? $plan->max_cases.' procesos vigilados cada día' : 'Todos sus procesos vigilados, sin límite'],
+                [true, (int) $plan->max_users === 1 ? 'Solo usted (sin colaboradores)' : 'Usted + '.($plan->max_users - 1).' abogados colaboradores, con permisos por caso'],
                 [true, $plan->ai_monthly_limit ? $plan->ai_monthly_limit.' consultas de IA al mes' : 'Asistente IA sin límite mensual'],
                 [true, 'Rama Judicial y SAMAI (revisión diaria)'],
                 [true, 'Aviso el mismo día si una consulta falla e informe de verificación cada lunes'],
