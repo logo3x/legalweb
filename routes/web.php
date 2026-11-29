@@ -272,6 +272,21 @@ Route::get('/cron/{token}/{task?}', function (string $token, ?string $task = nul
         $results[] = "send-reminders: {$sent} enviados".($failed > 0 ? ", {$failed} fallidos" : '');
     }
 
+    // Respaldo diario de la base de datos (cifrado, en el hosting y por correo): cuelga del cron
+    // "queue" para no exigir otra tarea en cPanel; corre una vez al dia desde la hora configurada.
+    if ($task === 'backup' || ((! $task || $task === 'queue') && now()->hour >= (int) config('backup.from_hour'))) {
+        try {
+            Artisan::call('app:backup-database', $task === 'backup' ? [] : ['--if-missing' => true]);
+            $output = trim(Artisan::output());
+            if ($task === 'backup' || ! str_contains($output, 'ya existe') && ! str_contains($output, 'en curso')) {
+                $results[] = 'backup: '.$output;
+            }
+        } catch (Throwable $e) {
+            Log::error('Cron backup error: '.$e->getMessage());
+            $results[] = 'backup: error';
+        }
+    }
+
     // Procesar jobs pendientes en la cola (max 50 seg)
     if (! $task || $task === 'queue') {
         $processed = 0;

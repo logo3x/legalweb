@@ -1053,7 +1053,7 @@
                 'para' => 'Para quien lleva muchos procesos o trabaja con apoyo.',
                 'precio' => '$120.000',
                 'nota' => 'o $600.000 por 6 meses',
-                'incluye' => ['Todos sus procesos vigilados, sin límite', 'Usted + 2 abogados colaboradores', 'Consultas de IA sin límite', 'Portal del cliente y vigilancia de clientes'],
+                'incluye' => ['Todos sus procesos vigilados, sin límite', 'Usted + 2 abogados colaboradores', 'Consultas de IA sin límite', 'Portal del cliente, reportes y facturación'],
                 'cta' => 'Empezar con Profesional',
                 'destacado' => true,
             ],
@@ -1121,6 +1121,7 @@
                         'Importación desde la Rama Judicial y SAMAI',
                         'Avisos de actuaciones por correo',
                         'Calculadora de términos en días hábiles',
+                        'Vigilancia de clientes: le avisamos si aparecen en un proceso nuevo',
                         '21 flujos procesales y facturación por caso',
                         'Informe de los lunes con la última consulta de cada proceso',
                         'Sus datos se conservan aunque cambie de plan',
@@ -1131,7 +1132,7 @@
             </div>
 
             <p class="lw-planes-pie">
-                Precios en pesos colombianos. Puede cambiar de plan o cancelar cuando quiera. La vigilancia de clientes está en Profesional y Firma.
+                Precios en pesos colombianos. Puede cambiar de plan o cancelar cuando quiera.
             </p>
         </div>
     </section>

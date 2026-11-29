@@ -59,7 +59,7 @@ class DatabaseSeeder extends Seeder
             'has_portal' => true,
             'has_notifications' => true,
             'has_whatsapp' => false,
-            'has_client_monitoring' => false,
+            'has_client_monitoring' => true,
             'sync_every_days' => 1,
             'sort_order' => 1,
         ]);
@@ -77,7 +77,7 @@ class DatabaseSeeder extends Seeder
             'has_portal' => false,
             'has_notifications' => true,
             'has_whatsapp' => false,
-            'has_client_monitoring' => false,
+            'has_client_monitoring' => true,
             'sync_every_days' => 1,
             'sort_order' => 2,
         ]);

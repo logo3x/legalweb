@@ -34,7 +34,7 @@ class MonitorClientProcesses extends Command
         $alerts = 0;
 
         foreach ($clients as $client) {
-            // El plan Gratuito (despues de la prueba) no incluye la vigilancia de clientes.
+            // Si algun plan no incluye la vigilancia de clientes (hoy todos la incluyen), se omite.
             $firm = Firm::find($client->firm_id);
 
             if ($firm && ! $firm->planLimits()->hasClientMonitoring()) {

@@ -35,10 +35,6 @@
                 $features[] = [true, 'Portal del cliente, reportes PDF y facturación'];
             }
 
-            if ($plan->has_client_monitoring) {
-                $features[] = [true, 'Vigilancia de clientes en la Rama Judicial'];
-            }
-
             if ($plan->has_whatsapp && \App\Services\WhatsAppService::isEnabled()) {
                 $features[] = [true, 'Avisos por WhatsApp'];
             }
@@ -145,6 +141,7 @@
                 <li>Informe de verificación cada lunes</li>
                 <li>Agenda y calculadora de términos</li>
                 <li>Importación de procesos por nombre o cédula</li>
+                <li>Vigilancia de clientes: le avisamos si aparecen en un proceso nuevo</li>
                 <li>Sus datos se conservan aunque cambie de plan</li>
             </ul>
         </div>
