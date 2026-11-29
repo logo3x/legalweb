@@ -38,6 +38,7 @@ class CaseTypesTable
                 //
             ])
             ->recordActions([
+                ViewAction::make()->label('Ver flujos'),
                 EditAction::make(),
             ])
             ->toolbarActions([

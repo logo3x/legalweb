@@ -35,6 +35,7 @@ class CaseFlowsTable
                 //
             ])
             ->recordActions([
+                ViewAction::make()->label('Ver pasos'),
                 EditAction::make(),
             ])
             ->toolbarActions([
