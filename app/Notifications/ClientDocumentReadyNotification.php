@@ -58,7 +58,7 @@ class ClientDocumentReadyNotification extends Notification implements ShouldQueu
             : "Cliente tiene listo documento - {$this->case->case_number}";
 
         $line1 = $this->action === 'uploaded'
-            ? "El cliente **{$client->full_name}** subio el siguiente documento:"
+            ? "El cliente **{$client->full_name}** subió el siguiente documento:"
             : "El cliente **{$client->full_name}** indica que tiene listo el siguiente documento:";
 
         return (new MailMessage)
@@ -69,7 +69,10 @@ class ClientDocumentReadyNotification extends Notification implements ShouldQueu
             ->line("Caso: {$this->case->title} ({$this->case->case_number})")
             ->action('Ver caso', url("/admin/legal-cases/{$this->case->id}"))
             ->salutation('LegalWeb - Control inteligente de sus procesos legales')
-            ->with($this->case->user?->firm?->emailBrand() ?? []);
+            // Datos para la plantilla (logo y nombre de la firma); with() los agregaria como lineas del texto.
+            ->when(true, function (MailMessage $mail): void {
+                $mail->viewData = $this->case->user?->firm?->emailBrand() ?? [];
+            });
     }
 
     public function toWhatsApp(object $notifiable): WhatsAppMessage

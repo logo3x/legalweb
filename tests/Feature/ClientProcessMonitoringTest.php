@@ -112,4 +112,21 @@ class ClientProcessMonitoringTest extends TestCase
     {
         return ['radicado' => $radicado, 'despacho' => 'Juzgado 01 Civil', 'departamento' => 'Bogota', 'fecha' => '01/11/2026', 'sujetos' => '', 'es_privado' => false];
     }
+
+    public function test_new_clients_come_with_monitoring_on(): void
+    {
+        $this->assertTrue((new Client)->process_monitoring_enabled);
+    }
+
+    public function test_alert_email_explains_how_to_turn_it_off_without_printing_brand_data(): void
+    {
+        $mail = (new NewProcessesFoundNotification($this->client, [$this->process('05001310500120260000200')]))->toMail($this->lawyer);
+        $text = implode('
+', [...$mail->introLines, ...$mail->outroLines]);
+
+        $this->assertStringContainsString('encontró en la Rama Judicial', $text);
+        $this->assertStringContainsString('desactive «Vigilar procesos nuevos de este cliente»', $text);
+        // Antes, with() agregaba los datos de la marca como una linea de texto al final del correo.
+        $this->assertSame([], $mail->outroLines);
+    }
 }

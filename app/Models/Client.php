@@ -37,6 +37,16 @@ class Client extends Model
     /** @use HasFactory<ClientFactory> */
     use HasFactory, Notifiable, SoftDeletes;
 
+    /**
+     * La vigilancia de procesos nuevos viene activa: el abogado la apaga en la ficha del cliente
+     * o con "Desactivar vigilancia" en la lista. Sin el plan que la incluye, no se consulta nada.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'process_monitoring_enabled' => true,
+    ];
+
     protected function casts(): array
     {
         return [

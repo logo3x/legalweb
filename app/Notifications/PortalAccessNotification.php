@@ -32,10 +32,13 @@ class PortalAccessNotification extends Notification implements ShouldQueue
             ->line("Su cliente ha accedido al portal del caso **{$this->case->title}** ({$this->case->case_number}).")
             ->line('Fecha: '.now()->format('d/m/Y H:i'))
             ->line("IP: {$this->ipAddress}")
-            ->line('El cliente acepto los terminos y condiciones de uso del portal.')
+            ->line('El cliente aceptó los términos y condiciones de uso del portal.')
             ->action('Ver caso', url("/admin/legal-cases/{$this->case->id}"))
             ->salutation('LegalWeb - Control inteligente de sus procesos legales')
-            ->with($this->case->user?->firm?->emailBrand() ?? []);
+            // Datos para la plantilla (logo y nombre de la firma); with() los agregaria como lineas del texto.
+            ->when(true, function (MailMessage $mail): void {
+                $mail->viewData = $this->case->user?->firm?->emailBrand() ?? [];
+            });
     }
 
     public function toWhatsApp(object $notifiable): WhatsAppMessage
