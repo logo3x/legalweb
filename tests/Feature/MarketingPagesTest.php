@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\MarketingLead;
+use App\Models\User;
 use App\Models\WebhookDelivery;
 use App\Notifications\TermCalculatorResultNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -173,6 +174,53 @@ class MarketingPagesTest extends TestCase
             ->assertJsonPath('data.0.email', 'activo@example.com');
 
         $this->assertStringContainsString("/correos/baja-contacto/{$active->id}?", $response->json('data.0.unsubscribe_url'));
+    }
+
+    public function test_n8n_contacts_say_who_already_registered_and_how_many_days_ago_they_signed_up(): void
+    {
+        $this->travelTo(now()->setTime(10, 0));
+        MarketingLead::factory()->create(['email' => 'nuevo@example.com', 'created_at' => now()->subDays(6)->setTime(23, 0)]);
+        MarketingLead::factory()->create(['email' => 'cliente@example.com']);
+        User::factory()->create(['email' => 'cliente@example.com']);
+
+        $data = collect($this->getJson('/n8n/contactos', ['Authorization' => 'Bearer '.self::TOKEN])->assertOk()->json('data'))->keyBy('email');
+
+        $this->assertFalse($data['nuevo@example.com']['is_user']);
+        $this->assertSame(6, $data['nuevo@example.com']['days_since_created']);
+        $this->assertTrue($data['cliente@example.com']['is_user']);
+        $this->assertSame(0, $data['cliente@example.com']['days_since_created']);
+    }
+
+    public function test_n8n_gets_a_signed_social_image_url_that_renders_a_jpeg(): void
+    {
+        $headers = ['Authorization' => 'Bearer '.self::TOKEN];
+
+        $this->postJson('/n8n/publicaciones/imagen', ['titulo' => 'Hola'])->assertUnauthorized();
+        $this->postJson('/n8n/publicaciones/imagen', ['titulo' => ''], $headers)->assertUnprocessable();
+
+        $url = $this->postJson('/n8n/publicaciones/imagen', [
+            'titulo' => '¿Su término vence en vacancia judicial?',
+            'subtitulo' => 'Del 20 de diciembre al 10 de enero los términos de días no corren.',
+            'etiqueta' => 'Términos',
+        ], $headers)
+            ->assertOk()
+            ->assertJsonPath('width', 1080)
+            ->assertJsonPath('height', 1350)
+            ->json('image_url');
+
+        $response = $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $size = getimagesizefromstring($response->getContent());
+        $this->assertSame([1080, 1350], [$size[0], $size[1]]);
+
+        // Cambiar el texto invalida la firma: nadie puede crear imagenes con la marca.
+        $this->get(str_replace('vacancia', 'otra', $url))->assertForbidden();
+    }
+
+    public function test_n8n_status_reports_whether_social_images_are_available(): void
+    {
+        $this->getJson('/n8n/estado', ['Authorization' => 'Bearer '.self::TOKEN])
+            ->assertOk()
+            ->assertJsonPath('social_images', true);
     }
 
     public function test_panel_reports_the_sign_up_conversion_only_right_after_registering(): void

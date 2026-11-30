@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Firm;
 use App\Models\MarketingLead;
 use App\Models\User;
+use App\Services\SocialCardRenderer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -21,7 +22,42 @@ class N8nController extends Controller
     {
         $this->authorizeToken($request);
 
-        return response()->json(['status' => 'ok', 'app' => 'legalweb', 'time' => now()->toIso8601String()]);
+        return response()->json([
+            'status' => 'ok',
+            'app' => 'legalweb',
+            'time' => now()->toIso8601String(),
+            'social_images' => SocialCardRenderer::isAvailable(),
+        ]);
+    }
+
+    /**
+     * Crea la imagen de una publicacion (1080 x 1350, JPEG) y devuelve una URL publica
+     * firmada que vence en 7 dias, para que Telegram e Instagram la descarguen.
+     */
+    public function socialImage(Request $request): JsonResponse
+    {
+        $this->authorizeToken($request);
+
+        $data = $request->validate([
+            'titulo' => ['required', 'string', 'max:140'],
+            'subtitulo' => ['nullable', 'string', 'max:220'],
+            'etiqueta' => ['nullable', 'string', 'max:24'],
+        ]);
+
+        abort_unless(SocialCardRenderer::isAvailable(), 503, 'El servidor no puede generar imagenes (falta GD con FreeType).');
+
+        $url = URL::temporarySignedRoute('social.image', now()->addDays(7), array_filter([
+            't' => $data['titulo'],
+            's' => $data['subtitulo'] ?? null,
+            'e' => $data['etiqueta'] ?? null,
+        ], fn (?string $value): bool => filled($value)));
+
+        return response()->json([
+            'image_url' => $url,
+            'width' => SocialCardRenderer::WIDTH,
+            'height' => SocialCardRenderer::HEIGHT,
+            'expires_at' => now()->addDays(7)->toIso8601String(),
+        ]);
     }
 
     /**
@@ -139,8 +175,20 @@ class N8nController extends Controller
             ->when($validated['created_days'] ?? null, fn ($q, $days) => $q->where('created_at', '>=', now()->subDays((int) $days)))
             ->latest()
             ->limit((int) ($validated['limit'] ?? 500))
-            ->get()
+            ->get();
+
+        // Quien ya creo su cuenta en LegalWeb no debe recibir correos para que se registre.
+        $registered = User::query()
+            ->whereIn('email', $leads->pluck('email'))
+            ->pluck('email')
+            ->map(fn (string $email): string => mb_strtolower($email))
+            ->flip();
+
+        $leads = $leads
             ->map(fn (MarketingLead $lead): array => [
+                'is_user' => $registered->has($lead->email),
+                // Dias calendario desde que dejo su correo (0 = hoy), para programar los correos.
+                'days_since_created' => (int) $lead->created_at->copy()->startOfDay()->diffInDays(today()),
                 'id' => $lead->id,
                 'email' => $lead->email,
                 'name' => $lead->name,

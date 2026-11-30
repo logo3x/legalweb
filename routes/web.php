@@ -5,6 +5,7 @@ use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\N8nController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\RamaDocumentController;
+use App\Http\Controllers\SocialCardController;
 use App\Http\Controllers\WompiController;
 use App\Jobs\SendMassEmailCampaign;
 use App\Models\CasePermission;
@@ -172,6 +173,11 @@ Route::post('/correos/baja/{user}', function (User $user) {
     return view('mass-email-unsubscribed', ['email' => $user->email, 'confirmed' => true, 'action' => null]);
 })->middleware(['signed', 'throttle:20,1'])->name('mass-email.unsubscribe.confirm');
 
+// Imagen de una publicacion para redes (URL firmada que entrega /n8n/publicaciones/imagen).
+Route::get('/redes/imagen.jpg', SocialCardController::class)
+    ->middleware(['signed', 'throttle:60,1'])
+    ->name('social.image');
+
 // Baja de los contactos de la calculadora (mismo esquema: el GET confirma y el POST da de baja).
 Route::get('/correos/baja-contacto/{lead}', function (MarketingLead $lead, Request $request) {
     return view('mass-email-unsubscribed', [
@@ -221,6 +227,7 @@ Route::prefix('n8n')->name('n8n.')->middleware('throttle:30,1')->group(function 
     Route::get('/estado', [N8nController::class, 'status'])->name('status');
     Route::get('/firmas', [N8nController::class, 'firms'])->name('firms');
     Route::get('/contactos', [N8nController::class, 'leads'])->name('leads');
+    Route::post('/publicaciones/imagen', [N8nController::class, 'socialImage'])->name('social-image');
 });
 
 // Cron alternativo via HTTP (para hostings sin proc_open)
