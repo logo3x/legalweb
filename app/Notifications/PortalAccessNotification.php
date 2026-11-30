@@ -5,6 +5,8 @@ namespace App\Notifications;
 use App\Models\LegalCase;
 use App\Notifications\Concerns\SendsWhatsApp;
 use App\Notifications\Messages\WhatsAppMessage;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -14,14 +16,46 @@ class PortalAccessNotification extends Notification implements ShouldQueue
 {
     use Queueable, SendsWhatsApp;
 
+    /**
+     * @param  bool  $acceptedTerms  true la primera vez del dia (aceptó los términos): campanita, correo y WhatsApp.
+     *                               false en las visitas siguientes: solo campanita.
+     */
     public function __construct(
         public LegalCase $case,
         public string $ipAddress,
+        public bool $acceptedTerms = true,
     ) {}
 
     public function via(object $notifiable): array
     {
-        return $this->withWhatsApp(['mail'], $notifiable);
+        if (! $this->acceptedTerms) {
+            return ['database'];
+        }
+
+        return $this->withWhatsApp(['mail', 'database'], $notifiable);
+    }
+
+    public function toDatabase(object $notifiable): array
+    {
+        $client = $this->case->client?->full_name ?? 'Su cliente';
+        $caseLabel = trim(($this->case->case_number ? "Caso {$this->case->case_number}" : 'Caso').' · '.$this->case->title, ' ·');
+
+        return FilamentNotification::make()
+            ->title($this->acceptedTerms
+                ? "{$client} entró al portal del cliente"
+                : "{$client} volvió a consultar el portal")
+            ->body($this->acceptedTerms
+                ? "{$caseLabel}. Aceptó los términos de uso del portal."
+                : "{$caseLabel}.")
+            ->icon('heroicon-o-eye')
+            ->iconColor('info')
+            ->actions([
+                Action::make('ver')
+                    ->label('Ver caso')
+                    ->url(url("/admin/legal-cases/{$this->case->id}"))
+                    ->markAsRead(),
+            ])
+            ->getDatabaseMessage();
     }
 
     public function toMail(object $notifiable): MailMessage

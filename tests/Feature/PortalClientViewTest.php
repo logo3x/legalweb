@@ -9,8 +9,10 @@ use App\Models\Firm;
 use App\Models\FlowStep;
 use App\Models\LegalCase;
 use App\Models\User;
+use App\Notifications\PortalAccessNotification;
 use App\Services\CaseFlowAssigner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 /**
@@ -83,6 +85,46 @@ class PortalClientViewTest extends TestCase
             ->assertSee('No pudimos guardar el enlace')
             ->assertSee('El enlace no es válido', false)
             ->assertSee('aria-invalid="true"', false);
+    }
+
+    public function test_lawyer_gets_a_bell_notification_when_the_client_opens_the_portal(): void
+    {
+        $this->case->update(['title' => 'Demanda laboral']);
+
+        $this->portal()->assertOk();
+        $this->portal()->assertOk();
+
+        $notifications = $this->case->user->fresh()->notifications;
+        $this->assertCount(1, $notifications);
+        $this->assertSame(PortalAccessNotification::class, $notifications->first()->type);
+        $this->assertStringContainsString('volvió a consultar el portal', $notifications->first()->data['title']);
+        $this->assertStringContainsString('Demanda laboral', $notifications->first()->data['body']);
+
+        $this->travel(25)->hours();
+        $this->portal()->assertOk();
+        $this->assertCount(2, $this->case->user->fresh()->notifications);
+    }
+
+    public function test_accepting_terms_sends_bell_and_mail_once_without_a_second_bell_for_the_visit(): void
+    {
+        Notification::fake();
+
+        $this->post(route('portal.accept', $this->case->portal_token))
+            ->assertRedirect(route('portal.show', $this->case->portal_token));
+        $this->portal()->assertOk();
+
+        Notification::assertSentToTimes($this->case->user, PortalAccessNotification::class, 1);
+        Notification::assertSentTo($this->case->user, PortalAccessNotification::class,
+            fn (PortalAccessNotification $n, array $channels): bool => $n->acceptedTerms && in_array('database', $channels, true) && in_array('mail', $channels, true));
+    }
+
+    public function test_landing_before_accepting_terms_does_not_notify(): void
+    {
+        Notification::fake();
+
+        $this->get(route('portal.show', $this->case->portal_token))->assertOk();
+
+        Notification::assertNothingSent();
     }
 
     public function test_case_without_stages_or_news_still_explains_what_happens(): void

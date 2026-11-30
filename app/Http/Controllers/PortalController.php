@@ -12,6 +12,7 @@ use App\Notifications\PortalAccessNotification;
 use App\Services\N8nWebhook;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
@@ -54,6 +55,15 @@ class PortalController extends Controller
             'action' => $hasAccepted ? 'view' : 'landing',
         ]);
 
+        // Visitas siguientes (ya aceptó términos): campanita para el abogado, una vez al día por caso.
+        if ($hasAccepted && $case->user && Cache::add(self::visitNoticeKey($case), true, now()->addDay())) {
+            try {
+                $case->user->notify(new PortalAccessNotification($case, (string) request()->ip(), acceptedTerms: false));
+            } catch (\Throwable $e) {
+                Log::warning('Portal: no se pudo avisar la visita: '.$e->getMessage(), ['case_id' => $case->id]);
+            }
+        }
+
         $firmName = $firm?->name;
 
         return view('portal.show', compact('case', 'hasAccepted', 'portalToken', 'firmLogo', 'firmName'));
@@ -91,6 +101,8 @@ class PortalController extends Controller
         session()->put("portal_accepted_{$case->id}", true);
 
         if (! $alreadyAcceptedToday) {
+            // La visita que sigue a la aceptación no repite el aviso.
+            Cache::put(self::visitNoticeKey($case), true, now()->addDay());
             $case->user->notify(new PortalAccessNotification($case, $request->ip()));
 
             app(N8nWebhook::class)->dispatch('portal.accepted', [
@@ -191,6 +203,11 @@ class PortalController extends Controller
             ->where('portal_token', $token)
             ->whereHas('client', fn ($q) => $q->withoutGlobalScope(FirmScope::class))
             ->with(['client' => fn ($q) => $q->withoutGlobalScope(FirmScope::class)]);
+    }
+
+    private static function visitNoticeKey(LegalCase $case): string
+    {
+        return "portal-visit-notice:{$case->id}";
     }
 
     private function clientDocument(LegalCase $case, int $documentId): Document
