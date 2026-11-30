@@ -21,6 +21,8 @@ class SocialCardController extends Controller
             (string) $request->query('t', ''),
             $request->filled('s') ? (string) $request->query('s') : null,
             $request->filled('e') ? (string) $request->query('e') : null,
+            (string) $request->query('v', 'claro'),
+            (string) $request->query('f', 'post'),
         );
 
         return response($jpeg, 200, [

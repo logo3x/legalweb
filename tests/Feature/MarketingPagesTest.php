@@ -216,6 +216,23 @@ class MarketingPagesTest extends TestCase
         $this->get(str_replace('vacancia', 'otra', $url))->assertForbidden();
     }
 
+    public function test_social_images_support_styles_and_the_story_format(): void
+    {
+        $headers = ['Authorization' => 'Bearer '.self::TOKEN];
+
+        $this->postJson('/n8n/publicaciones/imagen', ['titulo' => 'Hola', 'estilo' => 'neon'], $headers)->assertUnprocessable();
+
+        $url = $this->postJson('/n8n/publicaciones/imagen', ['titulo' => 'Términos en vacancia', 'estilo' => 'oscuro', 'formato' => 'historia'], $headers)
+            ->assertOk()
+            ->assertJsonPath('estilo', 'oscuro')
+            ->assertJsonPath('formato', 'historia')
+            ->assertJsonPath('height', 1920)
+            ->json('image_url');
+
+        $size = getimagesizefromstring($this->get($url)->assertOk()->getContent());
+        $this->assertSame([1080, 1920], [$size[0], $size[1]]);
+    }
+
     public function test_n8n_status_reports_whether_social_images_are_available(): void
     {
         $this->getJson('/n8n/estado', ['Authorization' => 'Bearer '.self::TOKEN])

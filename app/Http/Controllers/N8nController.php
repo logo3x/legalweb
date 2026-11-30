@@ -42,20 +42,30 @@ class N8nController extends Controller
             'titulo' => ['required', 'string', 'max:140'],
             'subtitulo' => ['nullable', 'string', 'max:220'],
             'etiqueta' => ['nullable', 'string', 'max:24'],
+            'estilo' => ['nullable', 'in:'.implode(',', array_keys(SocialCardRenderer::STYLES))],
+            'formato' => ['nullable', 'in:'.implode(',', array_keys(SocialCardRenderer::FORMATS))],
         ]);
 
         abort_unless(SocialCardRenderer::isAvailable(), 503, 'El servidor no puede generar imagenes (falta GD con FreeType).');
+
+        $style = $data['estilo'] ?? 'claro';
+        $format = $data['formato'] ?? 'post';
+        [$width, $height] = SocialCardRenderer::FORMATS[$format];
 
         $url = URL::temporarySignedRoute('social.image', now()->addDays(7), array_filter([
             't' => $data['titulo'],
             's' => $data['subtitulo'] ?? null,
             'e' => $data['etiqueta'] ?? null,
+            'v' => $style !== 'claro' ? $style : null,
+            'f' => $format !== 'post' ? $format : null,
         ], fn (?string $value): bool => filled($value)));
 
         return response()->json([
             'image_url' => $url,
-            'width' => SocialCardRenderer::WIDTH,
-            'height' => SocialCardRenderer::HEIGHT,
+            'estilo' => $style,
+            'formato' => $format,
+            'width' => $width,
+            'height' => $height,
             'expires_at' => now()->addDays(7)->toIso8601String(),
         ]);
     }
