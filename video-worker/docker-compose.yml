@@ -1,0 +1,17 @@
+# Para paneles que usan Docker Compose (Coolify, Dokploy, Portainer...).
+# En Easypanel/CapRover basta con el Dockerfile y estas variables.
+services:
+  video-worker:
+    build: .
+    restart: unless-stopped
+    environment:
+      WORKER_TOKEN: ${WORKER_TOKEN}
+      BASE_URL: ${BASE_URL}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-legalweb.com.co}
+      KEEP_DAYS: ${KEEP_DAYS:-7}
+    volumes:
+      - videos:/data
+    ports:
+      - "8000"
+volumes:
+  videos:
