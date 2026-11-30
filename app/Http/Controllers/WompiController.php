@@ -101,6 +101,11 @@ class WompiController extends Controller
                 return redirect('/admin/planes')->with('error', $error);
             }
 
+            // Cada firma puede usar un codigo una sola vez: el descuento es para un pago, no para siempre.
+            if ($discountCode->redemptions()->where('firm_id', $firm->id)->exists()) {
+                return redirect('/admin/planes')->with('error', 'Su firma ya usó este código en un pago anterior.');
+            }
+
             // El uso se cuenta al aprobarse el pago: mientras tanto, los pagos de otras firmas en curso
             // (ultima hora) reservan cupo, para que un codigo de un solo uso no se canjee dos veces.
             if ($discountCode->max_uses !== null) {
