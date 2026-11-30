@@ -68,6 +68,9 @@ class SubscriptionActivator
 
         $this->redeemDiscount($subscription, $transaction);
 
+        // Referidos: suma los meses guardados de esta firma y premia a quien la invito (primer pago).
+        app(ReferralProgram::class)->onPaymentApproved($subscription);
+
         // Renovacion automatica aprobada: se reinician los intentos fallidos de la tarjeta.
         if ($subscription->is_auto_renewal) {
             $subscription->firm?->forceFill(['auto_renew_failures' => 0])->save();

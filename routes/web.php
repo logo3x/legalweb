@@ -20,6 +20,7 @@ use App\Notifications\ReminderDueNotification;
 use App\Services\AIModelHealth;
 use App\Services\AIModelRegistry;
 use App\Services\GeneratedFileStore;
+use App\Services\ReferralProgram;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -29,8 +30,12 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', function (Request $request) {
+    // Llego con el enlace de un colega (o lo abrio antes): se le muestra su descuento.
+    $referrals = app(ReferralProgram::class);
+    $invited = $referrals->firmFromCode($request->query('ref') ?: $request->cookie(ReferralProgram::COOKIE)) !== null;
+
+    return view('welcome', ['referralDiscount' => $invited ? ReferralProgram::DISCOUNT_PERCENT : null]);
 });
 
 // Paginas publicas para atraer abogados: guias, calculadora de terminos y sitemap.

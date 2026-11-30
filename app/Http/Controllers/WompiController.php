@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DiscountCode;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\ReferralProgram;
 use App\Services\SubscriptionActivator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -116,6 +117,18 @@ class WompiController extends Controller
             $discountAmount = $discountCode->calculateDiscount($originalAmount);
         }
 
+        // Firma invitada por un colega: 10 % en su primer pago. Si tambien trae un codigo,
+        // se aplica el descuento mayor (no se suman).
+        $referralDiscount = app(ReferralProgram::class)->discountFor($firm, (int) $originalAmount);
+        $isReferralDiscount = $referralDiscount > $discountAmount;
+
+        if ($isReferralDiscount) {
+            $discountCode = null;
+            $discountAmount = $referralDiscount;
+        }
+
+        $hasDiscount = $discountCode !== null || $isReferralDiscount;
+
         $finalAmount = max(0, $originalAmount - $discountAmount);
         $amountInCents = $finalAmount * 100;
         // Sufijo aleatorio: dos checkouts en el mismo segundo (doble clic) no deben compartir referencia.
@@ -129,8 +142,9 @@ class WompiController extends Controller
             'billing_cycle' => $validated['billing_cycle'],
             'amount_in_cents' => $amountInCents,
             'discount_code_id' => $discountCode?->id,
-            'original_amount' => $discountCode ? $originalAmount : null,
-            'discount_amount' => $discountCode ? $discountAmount : null,
+            'original_amount' => $hasDiscount ? $originalAmount : null,
+            'discount_amount' => $hasDiscount ? $discountAmount : null,
+            'is_referral_discount' => $isReferralDiscount,
             'status' => 'pending',
             'starts_at' => now(),
             'ends_at' => $validated['billing_cycle'] === 'biannual'

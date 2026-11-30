@@ -687,6 +687,12 @@
         </div>
     </nav>
 
+    @if(! empty($referralDiscount))
+        <div role="status" style="background: var(--green-50); border-bottom: 1px solid var(--green-100); color: var(--green-700); text-align: center; padding: 12px 20px; font-size: 15px; line-height: 1.5;">
+            <strong>Un colega lo invitó a LegalWeb.</strong> Cree su cuenta y tendrá {{ $referralDiscount }} % de descuento en su primer pago.
+        </div>
+    @endif
+
     {{-- Hero --}}
     <section class="lw-hero-wash" style="border-bottom: 1px solid var(--border-subtle);">
         <div class="container hero-grid">

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'discount_code_id',
     'original_amount',
     'discount_amount',
+    'is_referral_discount',
     'status',
     'is_auto_renewal',
     'starts_at',
@@ -31,6 +32,7 @@ class Subscription extends Model
         return [
             'amount_in_cents' => 'integer',
             'is_auto_renewal' => 'boolean',
+            'is_referral_discount' => 'boolean',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'trial_ends_at' => 'datetime',

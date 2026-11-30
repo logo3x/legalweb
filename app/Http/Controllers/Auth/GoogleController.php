@@ -13,7 +13,9 @@ use App\Notifications\NewFirmRegistered;
 use App\Notifications\WelcomeNotification;
 use App\Services\DemoDataService;
 use App\Services\N8nWebhook;
+use App\Services\ReferralProgram;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -179,6 +181,10 @@ class GoogleController extends Controller
             ]);
             $user->forceFill(['email_verified_at' => now()])->save();
         }
+
+        // Si llego con el enlace de un colega (?ref=), queda asociado para el programa de referidos.
+        app(ReferralProgram::class)->attachReferrer($firm, request()->cookie(ReferralProgram::COOKIE));
+        Cookie::queue(Cookie::forget(ReferralProgram::COOKIE));
 
         app(DemoDataService::class)->seedForFirm($firm, $user);
 

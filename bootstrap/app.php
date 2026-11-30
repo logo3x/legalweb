@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CaptureReferralCode;
 use App\Http\Middleware\EnforceSubscriptionStatus;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -14,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        // Guarda el codigo de invitacion (?ref=) para el programa de referidos.
+        $middleware->web(append: [CaptureReferralCode::class]);
         // Sin token CSRF: el webhook de Wompi se autentica con su firma (WompiController), la
         // baja de un clic de Gmail/Yahoo llega sin sesion (protegida por la URL firmada) y n8n
         // se autentica con su token Bearer, sin cookies.

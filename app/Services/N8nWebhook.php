@@ -36,6 +36,7 @@ class N8nWebhook
         'document.client_ready' => 'Un cliente envio o aviso que tiene listo un documento',
         'client.new_processes' => 'La vigilancia por documento encontro procesos nuevos de un cliente',
         'lead.created' => 'Alguien dejo su correo en la calculadora de terminos (con autorizacion)',
+        'referral.rewarded' => 'Una firma gano un mes gratis porque su invitado hizo su primer pago',
         'test.ping' => 'Mensaje de prueba enviado desde el panel',
     ];
 

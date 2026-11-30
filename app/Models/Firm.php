@@ -7,6 +7,7 @@ use Database\Factories\FirmFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
@@ -53,7 +54,47 @@ class Firm extends Model
             'auto_renew_authorized_at' => 'datetime',
             'auto_renew_failures' => 'integer',
             'plan_limits_final_notice_at' => 'datetime',
+            'referral_credit_months' => 'integer',
         ];
+    }
+
+    /**
+     * Codigo para invitar colegas (se crea la primera vez que se pide). Sin letras que se
+     * confunden (0/O, 1/I/L) porque a veces se dicta por telefono.
+     */
+    public function referralCode(): string
+    {
+        if ($this->referral_code) {
+            return $this->referral_code;
+        }
+
+        do {
+            $code = collect(range(1, 8))->map(fn (): string => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[random_int(0, 30)])->implode('');
+        } while (self::where('referral_code', $code)->exists());
+
+        $this->forceFill(['referral_code' => $code])->save();
+
+        return $code;
+    }
+
+    public function referralUrl(): string
+    {
+        return url('/').'/?ref='.$this->referralCode();
+    }
+
+    public function referrer(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'referred_by_firm_id');
+    }
+
+    public function referredFirms(): HasMany
+    {
+        return $this->hasMany(self::class, 'referred_by_firm_id');
+    }
+
+    public function referralRewards(): HasMany
+    {
+        return $this->hasMany(ReferralReward::class, 'referrer_firm_id');
     }
 
     public function users(): HasMany

@@ -64,6 +64,26 @@
             </p>
         </div>
 
+        @php
+            $referrals = app(\App\Services\ReferralProgram::class);
+            $referralDiscount = $firmForPlans && $referrals->isEligibleForDiscount($firmForPlans);
+            $bankedMonths = (int) ($firmForPlans?->referral_credit_months ?? 0);
+        @endphp
+        @if($referralDiscount || $bankedMonths > 0)
+            <div role="status" style="display: flex; gap: 12px; align-items: flex-start; margin: 0 0 20px; padding: 14px 18px; border-radius: 12px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 14.5px; line-height: 1.55;">
+                <x-filament::icon icon="heroicon-o-gift" style="width: 22px; height: 22px; flex: none; margin-top: 1px;" />
+                <div>
+                    @if($referralDiscount)
+                        <strong>Tiene {{ \App\Services\ReferralProgram::DISCOUNT_PERCENT }} % de descuento en su primer pago</strong> porque un colega lo invitó. Se aplica solo al pagar; no necesita código.
+                    @endif
+                    @if($bankedMonths > 0)
+                        @if($referralDiscount)<br>@endif
+                        <strong>Tiene {{ $bankedMonths === 1 ? '1 mes gratis guardado' : $bankedMonths.' meses gratis guardados' }}</strong> por invitar colegas: se suman a su plan cuando haga su próximo pago.
+                    @endif
+                </div>
+            </div>
+        @endif
+
         @if($freePlan)
             <div class="lw-free {{ $freeIsCurrent ? 'is-current' : '' }}">
                 <div style="flex: 1 1 420px;">
