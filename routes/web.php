@@ -233,6 +233,9 @@ Route::prefix('n8n')->name('n8n.')->middleware('throttle:30,1')->group(function 
     Route::get('/firmas', [N8nController::class, 'firms'])->name('firms');
     Route::get('/contactos', [N8nController::class, 'leads'])->name('leads');
     Route::post('/publicaciones/imagen', [N8nController::class, 'socialImage'])->name('social-image');
+    Route::get('/prospectos/plan', [N8nController::class, 'prospectPlan'])->name('prospects.plan');
+    Route::post('/prospectos/{prospect}/contactado', [N8nController::class, 'prospectContacted'])->whereNumber('prospect')->name('prospects.contacted');
+    Route::post('/prospectos/{prospect}/posponer', [N8nController::class, 'prospectSnooze'])->whereNumber('prospect')->name('prospects.snooze');
 });
 
 // Cron alternativo via HTTP (para hostings sin proc_open)

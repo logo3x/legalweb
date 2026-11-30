@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Firm;
 use App\Models\MarketingLead;
+use App\Models\Prospect;
 use App\Models\User;
 use App\Services\SocialCardRenderer;
 use Illuminate\Http\JsonResponse;
@@ -211,6 +212,76 @@ class N8nController extends Controller
             ]);
 
         return response()->json(['count' => $leads->count(), 'data' => $leads]);
+    }
+
+    /**
+     * Plan de prospeccion del dia: prospectos nuevos para el primer mensaje y seguimientos que vencen hoy.
+     *
+     * Filtros opcionales: nuevos=N (5 por defecto), seguimientos=N (10 por defecto).
+     */
+    public function prospectPlan(Request $request): JsonResponse
+    {
+        $this->authorizeToken($request);
+
+        $validated = $request->validate([
+            'nuevos' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'seguimientos' => ['nullable', 'integer', 'min:0', 'max:50'],
+        ]);
+
+        $format = fn (Prospect $prospect): array => [
+            'id' => $prospect->id,
+            'name' => $prospect->name,
+            'first_name' => str($prospect->name)->before(' ')->toString(),
+            'type' => $prospect->type,
+            'type_label' => Prospect::TYPES[$prospect->type] ?? $prospect->type,
+            'is_institution' => $prospect->isInstitution(),
+            'organization' => $prospect->organization,
+            'city' => $prospect->city,
+            'specialty' => $prospect->specialty,
+            'channel' => $prospect->channel,
+            'profile_url' => $prospect->profile_url,
+            'email' => $prospect->email,
+            'phone' => $prospect->phone,
+            'notes' => $prospect->notes,
+            'discount_code' => $prospect->discount_code,
+            'contact_count' => $prospect->contact_count,
+            'last_contacted_at' => $prospect->last_contacted_at?->toIso8601String(),
+        ];
+
+        $new = Prospect::readyForFirstContact()->oldest()->limit((int) ($validated['nuevos'] ?? 5))->get();
+        $followUps = Prospect::dueForFollowUp()->orderBy('next_follow_up_at')->limit((int) ($validated['seguimientos'] ?? 10))->get();
+
+        return response()->json([
+            'nuevos' => $new->map($format)->values(),
+            'seguimientos' => $followUps->map($format)->values(),
+            'total' => $new->count() + $followUps->count(),
+        ]);
+    }
+
+    /**
+     * Registra que se envio un mensaje al prospecto y programa el siguiente seguimiento.
+     */
+    public function prospectContacted(Request $request, Prospect $prospect): JsonResponse
+    {
+        $this->authorizeToken($request);
+
+        $days = (int) ($request->validate(['dias' => ['nullable', 'integer', 'min:1', 'max:60']])['dias'] ?? 5);
+        $prospect->markContacted($days);
+
+        return response()->json(['ok' => true, 'status' => $prospect->status, 'contact_count' => $prospect->contact_count, 'next_follow_up_at' => $prospect->next_follow_up_at?->toDateString()]);
+    }
+
+    /**
+     * Pospone el contacto unos dias (por defecto, al dia siguiente).
+     */
+    public function prospectSnooze(Request $request, Prospect $prospect): JsonResponse
+    {
+        $this->authorizeToken($request);
+
+        $days = (int) ($request->validate(['dias' => ['nullable', 'integer', 'min:1', 'max:60']])['dias'] ?? 1);
+        $prospect->forceFill(['next_follow_up_at' => today()->addDays($days)])->save();
+
+        return response()->json(['ok' => true, 'next_follow_up_at' => $prospect->next_follow_up_at->toDateString()]);
     }
 
     private function authorizeToken(Request $request): void
