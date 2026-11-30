@@ -2,7 +2,20 @@
     "agents": [
         "claude_code"
     ],
+    "cloud": true,
     "mcp": true,
     "nightwatch_mcp": false,
-    "sail": false
+    "sail": false,
+    "skills": [
+        "infer-conventions",
+        "deploying-to-cloud",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "socialite-development",
+        "tailwindcss-development",
+        "laravel-security",
+        "laravel-specialist",
+        "php-best-practices",
+        "ui-ux-pro-max"
+    ]
 }

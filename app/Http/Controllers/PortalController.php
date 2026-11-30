@@ -150,7 +150,7 @@ class PortalController extends Controller
             'external_url' => 'required|url:http,https|max:500',
         ], [
             'external_url.required' => 'Debe ingresar un enlace.',
-            'external_url.url' => 'El enlace no es valido. Debe comenzar con https://',
+            'external_url.url' => 'El enlace no es válido. Debe empezar por https://',
             'external_url.max' => 'El enlace es demasiado largo.',
         ]);
 

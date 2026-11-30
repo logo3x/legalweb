@@ -3,413 +3,454 @@
 @section('title', 'Caso ' . $case->case_number)
 
 @section('content')
-    {{-- Modal de aceptacion de terminos --}}
-    @unless($hasAccepted)
-        <div style="position:fixed;inset:0;background:rgba(30,58,95,0.95);backdrop-filter:blur(20px);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;">
-            <div style="background: #fff; border-radius: 16px; max-width: 480px; width: 100%; padding: 32px; box-shadow: 0 25px 50px rgba(0,0,0,0.25);">
-                <div style="text-align: center; margin-bottom: 20px;">
-                    <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #3A86FF, #1E3A5F); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                        <svg style="width: 28px; height: 28px; color: #fff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    </div>
-                    <h2 style="font-size: 20px; font-weight: 700; color: #1E3A5F; margin: 0;">Autorizacion de Acceso</h2>
-                    <p style="font-size: 13px; color: #6b7280; margin: 4px 0 0;">{{ $case->client->full_name }}</p>
-                </div>
+    <style>
+        /* Portal del cliente: lectura en el celular primero, contraste AA y objetivos tactiles de 44 px. */
+        .pt { --navy: #1E3A5F; --ink: #0F172A; --text: #334155; --muted: #475569; --soft: #64748B; --line: #E2E8F0; --blue: #2563EB; --green: #047857; --amber-bg: #FFFBEB; --amber-line: #FCD34D; --amber-ink: #78350F; color: var(--text); font-size: 15px; line-height: 1.55; }
+        .pt h1, .pt h2, .pt h3 { color: var(--navy); margin: 0; text-wrap: balance; }
+        .pt-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-bottom: 16px; }
+        .pt-card > h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+        .pt-card > .pt-sub { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+        .pt-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+        .pt-head h1 { font-size: 21px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+        .pt-meta { margin-top: 6px; font-size: 14px; color: var(--muted); }
+        .pt-meta strong { color: var(--ink); font-weight: 600; }
+        .pt-pill { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; vertical-align: middle; }
+        .pt-lawyer { font-size: 14px; color: var(--muted); text-align: right; }
+        .pt-lawyer strong { display: block; color: var(--navy); font-size: 15px; }
 
-                <div style="font-size: 13px; color: #4b5563; max-height: 240px; overflow-y: auto; margin-bottom: 20px; line-height: 1.6;">
-                    <p>Al acceder a este portal, usted acepta:</p>
-                    <ul style="padding-left: 20px; margin: 8px 0;">
-                        <li style="margin-bottom: 6px;">La informacion es <strong>confidencial</strong> y esta protegida por el secreto profesional abogado-cliente.</li>
-                        <li style="margin-bottom: 6px;">Autoriza el tratamiento de sus datos personales conforme a la <strong>Ley 1581 de 2012</strong>.</li>
-                        <li style="margin-bottom: 6px;">Los estados y avances son <strong>informativos</strong> y pueden estar sujetos a actualizacion.</li>
-                        <li style="margin-bottom: 6px;">Se compromete a <strong>no compartir</strong> el enlace de acceso con terceros.</li>
-                        <li>El acceso queda registrado con su IP y fecha para <strong>trazabilidad</strong>.</li>
-                    </ul>
-                    <p style="margin-top: 12px;">
-                        <a href="{{ route('portal.terms') }}" target="_blank" style="color: #3A86FF; text-decoration: underline;">Terminos y Condiciones</a> |
-                        <a href="{{ route('portal.privacy') }}" target="_blank" style="color: #3A86FF; text-decoration: underline;">Politica de Privacidad</a>
-                    </p>
-                </div>
+        .pt-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .pt-stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+        .pt-stat__label { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+        .pt-stat__value { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+        .pt-stat__note { margin: 4px 0 0; font-size: 13px; color: var(--soft); }
+        .pt-stat--action { background: var(--amber-bg); border-color: var(--amber-line); }
+        .pt-stat--action .pt-stat__value { color: var(--amber-ink); }
 
-                <form action="{{ route('portal.accept', $case->portal_token) }}" method="POST">
-                    @csrf
-                    <button type="submit" style="width: 100%; background: linear-gradient(135deg, #3A86FF, #1E3A5F); color: #fff; font-weight: 600; padding: 14px; border-radius: 10px; border: none; font-size: 14px; cursor: pointer;">
-                        Acepto los terminos y condiciones
-                    </button>
-                </form>
-            </div>
-        </div>
-    @endunless
+        .pt-alert { border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px; font-weight: 500; }
+        .pt-alert--ok { background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; }
+        .pt-alert--error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
 
-    @if($hasAccepted)
-    {{-- Encabezado del caso --}}
-    <div style="background: #fff; border-radius: 16px; border: 1px solid #e5e7eb; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px;">
-            <div style="flex: 1; min-width: 280px;">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-                    <h1 style="font-size: 22px; font-weight: 700; color: #1E3A5F; margin: 0;">{{ $case->title }}</h1>
-                    @php
-                        $statusConfig = [
-                            'abierto' => ['bg' => '#dbeafe', 'color' => '#1e40af', 'label' => 'Abierto'],
-                            'en_progreso' => ['bg' => '#fef3c7', 'color' => '#92400e', 'label' => 'En Progreso'],
-                            'en_espera' => ['bg' => '#f3f4f6', 'color' => '#374151', 'label' => 'En Espera'],
-                            'cerrado' => ['bg' => '#dcfce7', 'color' => '#166534', 'label' => 'Cerrado'],
-                            'archivado' => ['bg' => '#fee2e2', 'color' => '#991b1b', 'label' => 'Archivado'],
-                        ];
-                        $sc = $statusConfig[$case->status] ?? ['bg' => '#f3f4f6', 'color' => '#374151', 'label' => $case->status];
-                    @endphp
-                    <span style="display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; background: {{ $sc['bg'] }}; color: {{ $sc['color'] }};">{{ $sc['label'] }}</span>
-                </div>
-                <div style="font-size: 13px; color: #6b7280;">
-                    Caso <strong>{{ $case->case_number }}</strong>
-                    @if($case->external_case_number)
-                        &middot; Radicado <strong>{{ $case->external_case_number }}</strong>
-                    @endif
-                    &middot; {{ $case->caseType->name }}
-                </div>
-            </div>
-            <div style="text-align: right; font-size: 13px; color: #6b7280;">
-                @if($firmLogo)
-                    <img src="{{ $firmLogo }}" alt="Logo" style="height: 40px; width: 40px; border-radius: 8px; object-fit: cover; margin-left: auto; margin-bottom: 4px;">
-                @endif
-                @if($case->user->firm)
-                    <div style="font-weight: 600; color: #1E3A5F;">{{ $case->user->firm->name }}</div>
-                @endif
-                <div>Abogado: {{ $case->user->name }}</div>
-                @if($case->started_at)
-                    <div>Inicio: {{ $case->started_at->format('d/m/Y') }}</div>
-                @endif
-            </div>
-        </div>
-    </div>
+        .pt-todo { background: var(--amber-bg); border: 2px solid var(--amber-line); }
+        .pt-todo > h2 { color: var(--amber-ink); }
+        .pt-doc { background: #fff; border: 1px solid #FDE68A; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+        .pt-doc__name { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+        .pt-doc__desc { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+        .pt-doc__facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+        .pt-doc__facts strong { color: var(--text); }
+        .pt-late { color: #B91C1C !important; font-weight: 600; }
+        .pt-tag-ok { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: #D1FAE5; color: #065F46; vertical-align: middle; }
+        .pt-form { margin-top: 14px; padding-top: 14px; border-top: 1px solid #FEF3C7; }
+        .pt-form label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+        .pt-form__row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pt-input { flex: 1 1 220px; min-height: 44px; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 15px; color: var(--ink); background: #fff; }
+        .pt-input:focus { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 1px; border-color: var(--blue); }
+        .pt-input[aria-invalid="true"] { border-color: #DC2626; }
+        .pt-field-error { margin: 6px 0 0; font-size: 13.5px; color: #B91C1C; }
+        .pt-help { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+        .pt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; transition: background-color .15s ease, border-color .15s ease; }
+        .pt-btn--primary { background: var(--navy); color: #fff; border: 1px solid var(--navy); }
+        .pt-btn--primary:hover { background: #16304F; }
+        .pt-btn--ghost { background: #fff; color: var(--green); border: 1px solid #A7F3D0; }
+        .pt-btn--ghost:hover { background: #ECFDF5; }
+        .pt-btn:focus-visible, .pt a:focus-visible, .pt summary:focus-visible { outline: 3px solid rgba(37, 99, 235, .45); outline-offset: 2px; }
+        .pt-ready { margin-top: 10px; }
 
-    @if(session('doc_success'))
-        <div style="background: #dcfce7; border: 1px solid #86efac; border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; font-size: 13px; color: #166534; font-weight: 500;">
-            {{ session('doc_success') }}
-        </div>
-    @endif
+        .pt-events { list-style: none; margin: 0; padding: 0; }
+        .pt-event { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid #F1F5F9; }
+        .pt-event:first-child { border-top: 0; padding-top: 0; }
+        .pt-date { flex-shrink: 0; width: 52px; text-align: center; }
+        .pt-date__day { display: block; font-size: 20px; font-weight: 700; color: var(--navy); line-height: 1.1; }
+        .pt-date__rest { display: block; font-size: 12.5px; color: var(--muted); }
+        .pt-event__type { display: inline-block; margin-bottom: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+        .pt-event__milestone { margin-left: 6px; font-size: 12.5px; font-weight: 600; color: #92400E; }
+        .pt-event__title { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+        .pt-event__desc { margin: 4px 0 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; white-space: pre-line; }
+        .pt-more summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 14.5px; font-weight: 600; color: var(--blue); cursor: pointer; list-style: none; }
+        .pt-more summary::-webkit-details-marker { display: none; }
+        .pt-more[open] summary .pt-more__closed, .pt-more:not([open]) summary .pt-more__open { display: none; }
+        .pt-long__preview { display: block; }
+        .pt-long summary { display: block; cursor: pointer; list-style: none; }
+        .pt-long summary::-webkit-details-marker { display: none; }
+        .pt-long__toggle { display: inline-flex; align-items: center; min-height: 44px; font-size: 14.5px; font-weight: 600; color: var(--blue); }
+        .pt-long[open] .pt-long__preview, .pt-long[open] .pt-long__closed, .pt-long:not([open]) .pt-long__open { display: none; }
 
-    {{-- Documentos pendientes del cliente (DESTACADO) --}}
+        .pt-progress { height: 10px; background: #F1F5F9; border-radius: 999px; overflow: hidden; margin: 8px 0 18px; }
+        .pt-progress > span { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+        .pt-steps { list-style: none; margin: 0; padding: 0; }
+        .pt-step { position: relative; display: flex; gap: 14px; padding-bottom: 14px; }
+        .pt-step:last-child { padding-bottom: 0; }
+        .pt-step:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 2px; background: var(--line); }
+        .pt-step.is-done:not(:last-child)::before { background: #6EE7B7; }
+        .pt-dot { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: #F1F5F9; color: var(--muted); border: 1px solid var(--line); }
+        .pt-step.is-done .pt-dot { background: var(--green); color: #fff; border-color: var(--green); }
+        .pt-step.is-current .pt-dot { background: #FEF3C7; color: var(--amber-ink); border: 2px solid #F59E0B; }
+        .pt-step.is-skipped .pt-dot { background: #F1F5F9; color: var(--soft); }
+        .pt-step__name { margin: 3px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+        .pt-step.is-pending .pt-step__name { font-weight: 500; color: var(--muted); }
+        .pt-step__note { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+        .pt-step__now { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: #FEF3C7; color: var(--amber-ink); font-size: 12.5px; font-weight: 600; vertical-align: middle; }
+
+        .pt-docrow { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #F1F5F9; }
+        .pt-docrow:first-of-type { border-top: 0; padding-top: 0; }
+        .pt-docrow__name { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+        .pt-docrow__meta { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+
+        .pt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 24px; margin: 0; }
+        .pt-facts dt { font-size: 13px; font-weight: 600; color: var(--muted); }
+        .pt-facts dd { margin: 2px 0 0; font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
+
+        .pt-contact { text-align: center; }
+        .pt-contact p { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
+
+        .pt-modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 31, 51, .92); }
+        .pt-modal { width: 100%; max-width: 500px; max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border-radius: 16px; padding: 28px; }
+        .pt-modal h2 { font-size: 20px; font-weight: 700; text-align: center; }
+        .pt-modal ul { margin: 10px 0; padding-left: 20px; font-size: 14.5px; list-style: disc; }
+        .pt-modal li { margin-bottom: 8px; }
+        .pt-modal a { color: var(--blue); text-decoration: underline; }
+
+        @media (max-width: 600px) {
+            .pt-card { padding: 18px 16px; }
+            .pt-lawyer { text-align: left; }
+            .pt-form__row .pt-btn { flex: 1 1 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) { .pt-btn { transition: none; } }
+    </style>
+
     @php
+        $statusConfig = [
+            'abierto' => ['bg' => '#DBEAFE', 'color' => '#1E40AF', 'label' => 'Abierto'],
+            'en_progreso' => ['bg' => '#FEF3C7', 'color' => '#92400E', 'label' => 'En curso'],
+            'en_espera' => ['bg' => '#F1F5F9', 'color' => '#334155', 'label' => 'En espera'],
+            'cerrado' => ['bg' => '#D1FAE5', 'color' => '#065F46', 'label' => 'Cerrado'],
+            'archivado' => ['bg' => '#F1F5F9', 'color' => '#334155', 'label' => 'Archivado'],
+        ];
+        $sc = $statusConfig[$case->status] ?? ['bg' => '#F1F5F9', 'color' => '#334155', 'label' => ucfirst((string) $case->status)];
+
         $pendingClient = $case->documents->where('responsible', 'cliente')->whereIn('status', ['pendiente', 'solicitado', 'en_tramite']);
+        $pendingToSend = $pendingClient->where('status', '!=', 'en_tramite');
+
+        $steps = $case->flowProgress->sortBy('flowStep.order')->values();
+        $currentStep = $steps->firstWhere('status', 'en_progreso') ?? $steps->firstWhere('status', 'pendiente');
+        $currentStepNumber = $currentStep ? $steps->search(fn ($p) => $p->is($currentStep)) + 1 : null;
+        $totalSteps = $steps->count();
+        $completedSteps = $steps->where('status', 'completado')->count();
+        $percentage = $totalSteps > 0 ? (int) round(($completedSteps / $totalSteps) * 100) : 0;
+
+        $lastEvent = $case->events->first();
+        $events = $case->events->take(30);
+
+        $eventTypes = [
+            'audiencia' => ['bg' => '#FEF3C7', 'color' => '#92400E', 'label' => 'Audiencia'],
+            'sentencia' => ['bg' => '#D1FAE5', 'color' => '#065F46', 'label' => 'Sentencia'],
+            'notificacion' => ['bg' => '#DBEAFE', 'color' => '#1E40AF', 'label' => 'Notificación'],
+            'actuacion' => ['bg' => '#F1F5F9', 'color' => '#334155', 'label' => 'Actuación'],
+            'memorial' => ['bg' => '#E0E7FF', 'color' => '#3730A3', 'label' => 'Memorial'],
+            'auto' => ['bg' => '#EDE9FE', 'color' => '#5B21B6', 'label' => 'Auto'],
+        ];
     @endphp
 
-    @if($pendingClient->isNotEmpty())
-        <div style="background: linear-gradient(135deg, #fef3c7, #fffbeb); border: 2px solid #f59e0b; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);">
-            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-                <div style="width: 44px; height: 44px; background: #f59e0b; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    <svg style="width: 24px; height: 24px; color: #fff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                </div>
-                <div>
-                    <h2 style="font-size: 17px; font-weight: 700; color: #78350f; margin: 0;">Documentos que debe aportar</h2>
-                    <p style="font-size: 12px; color: #92400e; margin: 2px 0 0 0;">{{ $pendingClient->count() }} documento(s) pendiente(s) de su parte</p>
+    <div class="pt">
+        {{-- Aceptacion de terminos (primera visita de esta sesion) --}}
+        @unless($hasAccepted)
+            <div class="pt-modal-backdrop">
+                <div class="pt-modal" role="dialog" aria-modal="true" aria-labelledby="pt-terms-title">
+                    <h2 id="pt-terms-title">Antes de ver su caso</h2>
+                    <p style="margin: 4px 0 16px; text-align: center; font-size: 14px; color: var(--muted);">{{ $case->client->full_name }}</p>
+
+                    <p style="margin: 0; font-size: 14.5px;">Al entrar a este portal, usted acepta que:</p>
+                    <ul>
+                        <li>La información es <strong>confidencial</strong> y está protegida por el secreto profesional entre usted y su abogado.</li>
+                        <li>Autoriza el tratamiento de sus datos personales según la <strong>Ley 1581 de 2012</strong>.</li>
+                        <li>El estado y los avances son <strong>informativos</strong>; ante cualquier duda, su abogado tiene la última palabra.</li>
+                        <li>No compartirá este enlace con otras personas.</li>
+                        <li>Cada ingreso queda registrado (fecha e IP) por seguridad.</li>
+                    </ul>
+                    <p style="margin: 0 0 18px; font-size: 14px;">
+                        <a href="{{ route('portal.terms', ['ref' => $portalToken]) }}" target="_blank" rel="noopener">Términos y condiciones</a>
+                        ·
+                        <a href="{{ route('portal.privacy', ['ref' => $portalToken]) }}" target="_blank" rel="noopener">Política de privacidad</a>
+                    </p>
+
+                    <form action="{{ route('portal.accept', $case->portal_token) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="pt-btn pt-btn--primary" style="width: 100%;" autofocus>Acepto y quiero ver mi caso</button>
+                    </form>
                 </div>
             </div>
+        @endunless
 
-            @foreach($pendingClient as $doc)
-                <div style="background: #fff; border: 1px solid #fde68a; border-radius: 12px; padding: 14px; margin-bottom: 10px;">
-                    <div style="display: flex; align-items: start; gap: 12px; margin-bottom: 10px;">
-                        <div style="flex: 1; min-width: 0;">
-                            <div style="font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 4px;">
+        @if($hasAccepted)
+            {{-- Encabezado del caso --}}
+            <section class="pt-card" aria-labelledby="pt-case-title">
+                <div class="pt-head">
+                    <div style="flex: 1 1 320px; min-width: 0;">
+                        <h1 id="pt-case-title">
+                            {{ $case->title }}
+                            <span class="pt-pill" style="background: {{ $sc['bg'] }}; color: {{ $sc['color'] }};">{{ $sc['label'] }}</span>
+                        </h1>
+                        <p class="pt-meta">
+                            @if($case->external_case_number)
+                                Radicado <strong>{{ $case->external_case_number }}</strong> ·
+                            @endif
+                            Caso {{ $case->case_number }}
+                            @if($case->caseType) · {{ $case->caseType->name }} @endif
+                        </p>
+                    </div>
+                    <div class="pt-lawyer">
+                        <strong>{{ $case->user->name }}</strong>
+                        Su abogado{{ $case->user->firm ? ' · '.$case->user->firm->name : '' }}
+                    </div>
+                </div>
+            </section>
+
+            @if(session('doc_success'))
+                <div class="pt-alert pt-alert--ok" role="status">{{ session('doc_success') }}</div>
+            @endif
+            @if($errors->any())
+                <div class="pt-alert pt-alert--error" role="alert">No pudimos guardar el enlace. Revise el mensaje debajo del documento.</div>
+            @endif
+
+            {{-- Resumen: en que va su proceso --}}
+            <section class="pt-summary" aria-label="Resumen de su proceso">
+                <div class="pt-stat">
+                    <p class="pt-stat__label">Etapa actual</p>
+                    @if($currentStep)
+                        <p class="pt-stat__value">{{ $currentStep->flowStep->name }}</p>
+                        <p class="pt-stat__note">Etapa {{ $currentStepNumber }} de {{ $totalSteps }}</p>
+                    @elseif($totalSteps > 0)
+                        <p class="pt-stat__value">Todas las etapas cumplidas</p>
+                    @else
+                        <p class="pt-stat__value">{{ $sc['label'] }}</p>
+                        <p class="pt-stat__note">Su abogado le informará cada avance.</p>
+                    @endif
+                </div>
+                <div class="pt-stat">
+                    <p class="pt-stat__label">Última novedad</p>
+                    @if($lastEvent)
+                        <p class="pt-stat__value">{{ \Illuminate\Support\Str::limit($lastEvent->title, 70) }}</p>
+                        <p class="pt-stat__note">{{ $lastEvent->event_date->translatedFormat('j \d\e F \d\e Y') }}</p>
+                    @else
+                        <p class="pt-stat__value">Aún no hay actuaciones</p>
+                    @endif
+                </div>
+                <div @class(['pt-stat', 'pt-stat--action' => $pendingToSend->isNotEmpty()])>
+                    <p class="pt-stat__label">Lo que necesitamos de usted</p>
+                    @if($pendingToSend->isNotEmpty())
+                        <p class="pt-stat__value">{{ $pendingToSend->count() === 1 ? '1 documento' : $pendingToSend->count().' documentos' }}</p>
+                        <p class="pt-stat__note"><a href="#pt-todo" style="color: var(--amber-ink); font-weight: 600;">Ver cuáles</a></p>
+                    @elseif($pendingClient->isNotEmpty())
+                        <p class="pt-stat__value">Ya avisó que tiene {{ $pendingClient->count() === 1 ? 'su documento' : 'sus '.$pendingClient->count().' documentos' }}</p>
+                        <p class="pt-stat__note"><a href="#pt-todo" style="color: var(--blue); font-weight: 600;">Enviar el enlace</a> si puede, o entréguelo a su abogado.</p>
+                    @else
+                        <p class="pt-stat__value">Nada por ahora</p>
+                        <p class="pt-stat__note">Le avisaremos si hace falta algo.</p>
+                    @endif
+                </div>
+            </section>
+
+            {{-- Documentos que el cliente debe aportar (lo unico que le pide una accion) --}}
+            @if($pendingClient->isNotEmpty())
+                <section class="pt-card pt-todo" id="pt-todo" aria-labelledby="pt-todo-title">
+                    <h2 id="pt-todo-title">Documentos que debe aportar</h2>
+                    <p class="pt-sub" style="color: var(--amber-ink);">Suba cada archivo a Google Drive, OneDrive o similar, copie el enlace (con permiso para que su abogado lo vea) y péguelo aquí. Si prefiere, solo avise que ya lo tiene.</p>
+
+                    @foreach($pendingClient as $doc)
+                        @php $fieldId = 'pt-link-'.$doc->id; $hasError = $errors->has('external_url') && (int) old('document_id') === $doc->id; @endphp
+                        <div class="pt-doc">
+                            <p class="pt-doc__name">
                                 {{ $doc->name }}
                                 @if($doc->status === 'en_tramite')
-                                    <span style="display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; background: #dcfce7; color: #166534;">Ya aviso que lo tiene listo</span>
+                                    <span class="pt-tag-ok">Ya avisó que lo tiene listo</span>
                                 @endif
-                            </div>
+                            </p>
                             @if($doc->description)
-                                <p style="font-size: 12px; color: #6b7280; margin: 4px 0;">{{ $doc->description }}</p>
+                                <p class="pt-doc__desc">{{ $doc->description }}</p>
                             @endif
-                            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 11px; color: #9ca3af;">
-                                @if($doc->entity)
-                                    <span><strong style="color: #6b7280;">Donde conseguirlo:</strong> {{ $doc->entity }}</span>
-                                @endif
-                                @if($doc->due_date)
-                                    <span style="color: {{ $doc->due_date->isPast() ? '#dc2626' : '#9ca3af' }};">
-                                        <strong style="color: {{ $doc->due_date->isPast() ? '#dc2626' : '#6b7280' }};">Antes de:</strong> {{ $doc->due_date->format('d/m/Y') }}
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Acciones del cliente --}}
-                    <div style="padding-top: 10px; border-top: 1px solid #fef3c7;">
-                        <form action="{{ route('portal.document.link', ['token' => $portalToken, 'document' => $doc->id]) }}" method="POST" style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-                            @csrf
-                            <input type="url" name="external_url" placeholder="Pegue aqui el enlace de Drive, OneDrive, etc."
-                                style="flex: 1; min-width: 200px; padding: 8px 12px; border: 1px solid #fde68a; border-radius: 8px; font-size: 12px;">
-                            <button type="submit" style="background: #3A86FF; color: #fff; padding: 8px 14px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                                <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
-                                Enviar enlace
-                            </button>
-                        </form>
-                        @if($doc->status !== 'en_tramite')
-                        <form action="{{ route('portal.document.ready', ['token' => $portalToken, 'document' => $doc->id]) }}" method="POST" style="margin: 8px 0 0 0;">
-                            @csrf
-                            <button type="submit" style="background: transparent; color: #16a34a; padding: 4px 0; border: none; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: underline; display: flex; align-items: center; gap: 4px;">
-                                <svg style="width: 12px; height: 12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                O solo avisar que lo tengo listo (sin enviar archivo)
-                            </button>
-                        </form>
-                        @endif
-                    </div>
-                </div>
-            @endforeach
-
-            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #fde68a; font-size: 11px; color: #92400e; line-height: 1.5;">
-                <strong>Como enviar el archivo:</strong> Sube el archivo a Google Drive, OneDrive o WhatsApp Web, copia el enlace y pegalo arriba. Asegurese de configurar el enlace para que su abogado pueda verlo. Si prefiere, puede solo avisar que tiene el documento listo.
-            </div>
-        </div>
-    @endif
-
-    {{-- Tarjetas resumen --}}
-    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px;">
-        {{-- Datos del cliente --}}
-        <div style="background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; padding: 20px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                <div style="width: 36px; height: 36px; background: #eff6ff; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                    <svg style="width: 18px; height: 18px; color: #3A86FF;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                </div>
-                <span style="font-size: 13px; font-weight: 600; color: #1E3A5F;">Sus Datos</span>
-            </div>
-            <div style="font-size: 12px; color: #4b5563;">
-                <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f3f4f6;"><span style="color: #9ca3af;">Nombre</span><span style="font-weight: 500;">{{ $case->client->full_name }}</span></div>
-                <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f3f4f6;"><span style="color: #9ca3af;">Documento</span><span style="font-weight: 500;">{{ $case->client->document_type }} {{ $case->client->document_number }}</span></div>
-                @if($case->client->phone)
-                <div style="display: flex; justify-content: space-between; padding: 4px 0;"><span style="color: #9ca3af;">Telefono</span><span style="font-weight: 500;">{{ $case->client->phone }}</span></div>
-                @endif
-            </div>
-        </div>
-
-        {{-- Juzgado --}}
-        <div style="background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; padding: 20px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                <div style="width: 36px; height: 36px; background: #f5f3ff; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                    <svg style="width: 18px; height: 18px; color: #7c3aed;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                </div>
-                <span style="font-size: 13px; font-weight: 600; color: #1E3A5F;">Juzgado</span>
-            </div>
-            <div style="font-size: 12px; color: #4b5563;">
-                <div style="padding: 4px 0; border-bottom: 1px solid #f3f4f6;"><span style="color: #9ca3af;">Despacho</span><div style="font-weight: 500; margin-top: 2px;">{{ $case->court ?? 'Sin asignar' }}</div></div>
-                <div style="padding: 4px 0;"><span style="color: #9ca3af;">Juez</span><div style="font-weight: 500; margin-top: 2px;">{{ $case->judge ?? 'Sin asignar' }}</div></div>
-            </div>
-        </div>
-
-        {{-- Progreso --}}
-        @if($case->caseFlow)
-            @php
-                $totalSteps = $case->flowProgress->count();
-                $completedSteps = $case->flowProgress->where('status', 'completado')->count();
-                $percentage = $totalSteps > 0 ? round(($completedSteps / $totalSteps) * 100) : 0;
-            @endphp
-            <div style="background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; padding: 20px;">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                    <div style="width: 36px; height: 36px; background: #f0fdf4; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                        <svg style="width: 18px; height: 18px; color: #16a34a;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </div>
-                    <span style="font-size: 13px; font-weight: 600; color: #1E3A5F;">Progreso</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
-                    <span style="color: #6b7280;">{{ $completedSteps }} de {{ $totalSteps }} etapas</span>
-                    <span style="font-weight: 700; color: #16a34a;">{{ $percentage }}%</span>
-                </div>
-                <div style="width: 100%; height: 10px; background: #f3f4f6; border-radius: 999px; overflow: hidden;">
-                    <div style="width: {{ $percentage }}%; height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); border-radius: 999px; transition: width 0.5s;"></div>
-                </div>
-                <div style="font-size: 11px; color: #9ca3af; margin-top: 6px;">{{ $case->caseFlow->name }}</div>
-            </div>
-        @endif
-    </div>
-
-    {{-- Flujo de Proceso --}}
-    @if($case->caseFlow && $case->flowProgress->isNotEmpty())
-        <div style="background: #fff; border-radius: 16px; border: 1px solid #e5e7eb; padding: 24px; margin-bottom: 20px;">
-            <h2 style="font-size: 16px; font-weight: 700; color: #1E3A5F; margin: 0 0 16px 0;">Flujo del Proceso</h2>
-            @foreach($case->flowProgress->sortBy('flowStep.order') as $progress)
-                @php
-                    $step = $progress->flowStep;
-                    $isCompleted = $progress->status === 'completado';
-                    $isInProgress = $progress->status === 'en_progreso';
-                    $isOmitted = $progress->status === 'omitido';
-                @endphp
-                <div style="display: flex; align-items: flex-start; gap: 14px; {{ $isCompleted || $isInProgress ? '' : 'opacity: 0.4;' }} {{ !$loop->last ? 'margin-bottom: 4px;' : '' }}">
-                    {{-- Linea vertical + circulo --}}
-                    <div style="display: flex; flex-direction: column; align-items: center; flex-shrink: 0;">
-                        @if($isCompleted)
-                            <div style="width: 28px; height: 28px; background: #16a34a; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                <svg style="width: 14px; height: 14px; color: #fff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-                            </div>
-                        @elseif($isInProgress)
-                            <div style="width: 28px; height: 28px; background: #f59e0b; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px rgba(245,158,11,0.2);">
-                                <div style="width: 10px; height: 10px; background: #fff; border-radius: 50%;"></div>
-                            </div>
-                        @elseif($isOmitted)
-                            <div style="width: 28px; height: 28px; background: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                <svg style="width: 14px; height: 14px; color: #fff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
-                            </div>
-                        @else
-                            <div style="width: 28px; height: 28px; background: #e5e7eb; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                <span style="font-size: 11px; font-weight: 700; color: #9ca3af;">{{ $step->order }}</span>
-                            </div>
-                        @endif
-                        @if(!$loop->last)
-                            <div style="width: 2px; height: 24px; background: {{ $isCompleted ? '#16a34a' : '#e5e7eb' }};"></div>
-                        @endif
-                    </div>
-
-                    {{-- Contenido --}}
-                    <div style="flex: 1; padding-bottom: 4px;">
-                        <div style="display: flex; align-items: center; justify-content: space-between;">
-                            <span style="font-size: 13px; font-weight: 600; color: {{ $isCompleted ? '#6b7280' : '#1E3A5F' }}; {{ $isCompleted ? 'text-decoration: line-through;' : '' }}">{{ $step->name }}</span>
-                            @if($isCompleted && $progress->completed_at)
-                                <span style="font-size: 11px; color: #9ca3af;">{{ $progress->completed_at->format('d/m/Y') }}</span>
-                            @elseif($isInProgress)
-                                <span style="font-size: 10px; font-weight: 600; color: #92400e; background: #fef3c7; padding: 2px 8px; border-radius: 4px;">En curso</span>
-                            @elseif($step->days_limit)
-                                <span style="font-size: 11px; color: #9ca3af;">Plazo: {{ $step->days_limit }}d</span>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    @endif
-
-    {{-- Ultimas Actuaciones --}}
-    @if($case->events->isNotEmpty())
-        <div style="background: #fff; border-radius: 16px; border: 1px solid #e5e7eb; padding: 24px; margin-bottom: 20px;">
-            <h2 style="font-size: 16px; font-weight: 700; color: #1E3A5F; margin: 0 0 16px 0;">Ultimas Actuaciones</h2>
-            @foreach($case->events->take(15) as $event)
-                @php
-                    $typeConfig = [
-                        'audiencia' => ['bg' => '#fef3c7', 'color' => '#92400e', 'label' => 'Audiencia'],
-                        'sentencia' => ['bg' => '#dcfce7', 'color' => '#166534', 'label' => 'Sentencia'],
-                        'notificacion' => ['bg' => '#dbeafe', 'color' => '#1e40af', 'label' => 'Notificacion'],
-                        'actuacion' => ['bg' => '#f3f4f6', 'color' => '#374151', 'label' => 'Actuacion'],
-                        'memorial' => ['bg' => '#e0e7ff', 'color' => '#3730a3', 'label' => 'Memorial'],
-                        'auto' => ['bg' => '#f5f3ff', 'color' => '#6d28d9', 'label' => 'Auto'],
-                    ];
-                    $tc = $typeConfig[$event->event_type] ?? ['bg' => '#f3f4f6', 'color' => '#374151', 'label' => $event->event_type];
-                @endphp
-                <div style="display: flex; align-items: flex-start; gap: 14px; {{ !$loop->last ? 'padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #f3f4f6;' : '' }}">
-                    <div style="flex-shrink: 0; text-align: center; min-width: 44px;">
-                        <div style="font-size: 18px; font-weight: 700; color: #1E3A5F; line-height: 1;">{{ $event->event_date->format('d') }}</div>
-                        <div style="font-size: 10px; color: #9ca3af; text-transform: uppercase;">{{ $event->event_date->format('M') }}</div>
-                        <div style="font-size: 10px; color: #9ca3af;">{{ $event->event_date->format('Y') }}</div>
-                    </div>
-                    <div style="flex: 1;">
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
-                            <span style="display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; background: {{ $tc['bg'] }}; color: {{ $tc['color'] }};">{{ $tc['label'] }}</span>
-                            @if($event->is_milestone)
-                                <span style="font-size: 10px; color: #f59e0b; font-weight: 600;">★ Hito</span>
-                            @endif
-                        </div>
-                        <div style="font-size: 13px; font-weight: 500; color: #1f2937;">{{ $event->title }}</div>
-                        @if($event->description && !str_contains($event->description, 'Sincronizado'))
-                            <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">{{ Str::limit($event->description, 100) }}</div>
-                        @endif
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    @endif
-
-    {{-- Documentos del caso (todos) --}}
-    @if($case->documents->isNotEmpty())
-        @php
-            $otrosDocs = $case->documents->reject(fn ($d) => $d->responsible === 'cliente' && in_array($d->status, ['pendiente', 'solicitado', 'en_tramite']));
-        @endphp
-
-        @if($otrosDocs->isNotEmpty())
-            <div style="background: #fff; border-radius: 16px; border: 1px solid #e5e7eb; padding: 24px; margin-bottom: 20px;">
-                <h2 style="font-size: 16px; font-weight: 700; color: #1E3A5F; margin: 0 0 4px 0;">Documentos del Proceso</h2>
-                <p style="font-size: 12px; color: #6b7280; margin: 0 0 16px 0;">Estado de la documentacion del caso.</p>
-
-                @foreach($otrosDocs as $doc)
-                    @php
-                        $statusConfig = [
-                            'pendiente' => ['bg' => '#f3f4f6', 'color' => '#374151', 'label' => 'Pendiente'],
-                            'solicitado' => ['bg' => '#dbeafe', 'color' => '#1e40af', 'label' => 'Solicitado'],
-                            'en_tramite' => ['bg' => '#fef3c7', 'color' => '#92400e', 'label' => 'En tramite'],
-                            'recibido' => ['bg' => '#dcfce7', 'color' => '#166534', 'label' => 'Recibido'],
-                            'no_aplica' => ['bg' => '#fee2e2', 'color' => '#991b1b', 'label' => 'No aplica'],
-                        ];
-                        $sc = $statusConfig[$doc->status] ?? $statusConfig['pendiente'];
-
-                        $responsibleLabels = [
-                            'cliente' => 'Usted (cliente)',
-                            'abogado' => 'Su abogado',
-                            'firma' => 'La firma',
-                            'contraparte' => 'Contraparte',
-                            'juzgado' => 'Juzgado',
-                            'otro' => 'Otro',
-                        ];
-                        $respLabel = $responsibleLabels[$doc->responsible ?? 'otro'] ?? 'Otro';
-                    @endphp
-
-                    <div style="display: flex; align-items: flex-start; gap: 14px; padding: 12px; border: 1px solid #f3f4f6; border-radius: 10px; margin-bottom: 8px;">
-                        <div style="flex-shrink: 0; margin-top: 2px;">
-                            @if($doc->status === 'recibido')
-                                <div style="width: 32px; height: 32px; background: #dcfce7; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                                    <svg style="width: 18px; height: 18px; color: #16a34a;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                </div>
-                            @elseif(in_array($doc->status, ['solicitado', 'en_tramite']))
-                                <div style="width: 32px; height: 32px; background: #fef3c7; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                                    <svg style="width: 18px; height: 18px; color: #d97706;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </div>
-                            @else
-                                <div style="width: 32px; height: 32px; background: #f3f4f6; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                                    <svg style="width: 18px; height: 18px; color: #9ca3af;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            @if($doc->entity || $doc->due_date)
+                                <div class="pt-doc__facts">
+                                    @if($doc->entity)
+                                        <span><strong>Dónde conseguirlo:</strong> {{ $doc->entity }}</span>
+                                    @endif
+                                    @if($doc->due_date)
+                                        <span @class(['pt-late' => $doc->due_date->isPast()])><strong>Antes del:</strong> {{ $doc->due_date->format('d/m/Y') }}{{ $doc->due_date->isPast() ? ' (vencido)' : '' }}</span>
+                                    @endif
                                 </div>
                             @endif
-                        </div>
 
-                        <div style="flex: 1; min-width: 0;">
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
-                                <span style="font-size: 13px; font-weight: 600; color: #1f2937;">{{ $doc->name }}</span>
-                                <span style="display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; background: {{ $sc['bg'] }}; color: {{ $sc['color'] }};">{{ $sc['label'] }}</span>
-                            </div>
-                            @if($doc->description)
-                                <p style="font-size: 12px; color: #6b7280; margin: 2px 0;">{{ Str::limit($doc->description, 150) }}</p>
+                            <form class="pt-form" action="{{ route('portal.document.link', ['token' => $portalToken, 'document' => $doc->id]) }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="document_id" value="{{ $doc->id }}">
+                                <label for="{{ $fieldId }}">Enlace del archivo</label>
+                                <div class="pt-form__row">
+                                    <input type="url" id="{{ $fieldId }}" name="external_url" class="pt-input" inputmode="url" autocomplete="off"
+                                           placeholder="https://drive.google.com/…" required
+                                           value="{{ $hasError ? old('external_url') : '' }}"
+                                           @if($hasError) aria-invalid="true" aria-describedby="{{ $fieldId }}-error" @endif>
+                                    <button type="submit" class="pt-btn pt-btn--primary">Enviar enlace</button>
+                                </div>
+                                @if($hasError)
+                                    <p class="pt-field-error" id="{{ $fieldId }}-error">{{ $errors->first('external_url') }}</p>
+                                @endif
+                            </form>
+
+                            @if($doc->status !== 'en_tramite')
+                                <form class="pt-ready" action="{{ route('portal.document.ready', ['token' => $portalToken, 'document' => $doc->id]) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="pt-btn pt-btn--ghost">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        Ya lo tengo listo (sin enviar enlace)
+                                    </button>
+                                </form>
                             @endif
-                            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; font-size: 11px; color: #9ca3af;">
-                                <span><strong style="color: #6b7280;">Responsable:</strong> {{ $respLabel }}</span>
-                                @if($doc->entity)
-                                    <span><strong style="color: #6b7280;">Entidad:</strong> {{ $doc->entity }}</span>
-                                @endif
-                                @if($doc->received_at)
-                                    <span><strong style="color: #6b7280;">Recibido:</strong> {{ $doc->received_at->format('d/m/Y') }}</span>
-                                @endif
-                            </div>
                         </div>
-                    </div>
-                @endforeach
-
-                {{-- Resumen --}}
-                @php
-                    $totalDocs = $case->documents->count();
-                    $recibidos = $case->documents->where('status', 'recibido')->count();
-                    $porcentaje = $totalDocs > 0 ? round(($recibidos / $totalDocs) * 100) : 0;
-                @endphp
-                <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 12px; color: #6b7280;"><strong>{{ $recibidos }}</strong> de <strong>{{ $totalDocs }}</strong> documentos recibidos</span>
-                    <span style="font-size: 12px; font-weight: 700; color: #16a34a;">{{ $porcentaje }}%</span>
-                </div>
-                <div style="width: 100%; height: 6px; background: #f3f4f6; border-radius: 999px; overflow: hidden; margin-top: 6px;">
-                    <div style="width: {{ max(3, $porcentaje) }}%; height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); border-radius: 999px;"></div>
-                </div>
-            </div>
-        @endif
-    @endif
-
-    {{-- Contacto del abogado --}}
-    <div style="background: linear-gradient(135deg, #eff6ff, #f5f3ff); border-radius: 12px; border: 1px solid #c7d2fe; padding: 20px; text-align: center;">
-        <div style="font-size: 13px; color: #4338ca; font-weight: 600; margin-bottom: 4px;">¿Tiene preguntas sobre su caso?</div>
-        <div style="font-size: 12px; color: #6b7280;">
-            Contacte a su abogado <strong>{{ $case->user->name }}</strong>
-            @if($case->user->email)
-                &middot; <a href="mailto:{{ $case->user->email }}" style="color: #3A86FF; text-decoration: none;">{{ $case->user->email }}</a>
+                    @endforeach
+                </section>
             @endif
-        </div>
+
+            {{-- Actuaciones del proceso --}}
+            <section class="pt-card" aria-labelledby="pt-events-title">
+                <h2 id="pt-events-title">Novedades del proceso</h2>
+                <p class="pt-sub">Lo que ha pasado en su proceso, de lo más reciente a lo más antiguo.</p>
+
+                @if($events->isEmpty())
+                    <p style="margin: 0; font-size: 15px; color: var(--muted);">Todavía no hay actuaciones registradas. Le avisaremos cuando el juzgado publique novedades.</p>
+                @else
+                    <ol class="pt-events">
+                        @foreach($events->take(8) as $event)
+                            @include('portal.partials.event', ['event' => $event, 'eventTypes' => $eventTypes])
+                        @endforeach
+                    </ol>
+                    @if($events->count() > 8)
+                        <details class="pt-more">
+                            <summary>
+                                <span class="pt-more__closed">Ver {{ $events->count() - 8 }} novedades anteriores</span>
+                                <span class="pt-more__open">Ocultar novedades anteriores</span>
+                            </summary>
+                            <ol class="pt-events" start="9">
+                                @foreach($events->slice(8) as $event)
+                                    @include('portal.partials.event', ['event' => $event, 'eventTypes' => $eventTypes])
+                                @endforeach
+                            </ol>
+                        </details>
+                    @endif
+                @endif
+            </section>
+
+            {{-- Etapas del proceso --}}
+            @if($totalSteps > 0)
+                <section class="pt-card" aria-labelledby="pt-steps-title">
+                    <h2 id="pt-steps-title">Etapas del proceso</h2>
+                    <p class="pt-sub">{{ $case->caseFlow?->name }} · {{ $completedSteps }} de {{ $totalSteps }} etapas cumplidas</p>
+                    <div class="pt-progress" role="progressbar" aria-valuenow="{{ $percentage }}" aria-valuemin="0" aria-valuemax="100" aria-label="Avance del proceso">
+                        <span style="width: {{ max(2, $percentage) }}%;"></span>
+                    </div>
+
+                    <ol class="pt-steps">
+                        @foreach($steps as $progress)
+                            @php
+                                $state = match ($progress->status) {
+                                    'completado' => 'is-done',
+                                    'en_progreso' => 'is-current',
+                                    'omitido' => 'is-skipped',
+                                    default => $progress->is($currentStep) ? 'is-current' : 'is-pending',
+                                };
+                            @endphp
+                            <li class="pt-step {{ $state }}">
+                                <span class="pt-dot" aria-hidden="true">
+                                    @if($state === 'is-done')
+                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    @else
+                                        {{ $loop->iteration }}
+                                    @endif
+                                </span>
+                                <div>
+                                    <p class="pt-step__name">
+                                        {{ $progress->flowStep->name }}
+                                        @if($state === 'is-current')<span class="pt-step__now">Aquí va su proceso</span>@endif
+                                    </p>
+                                    <p class="pt-step__note">
+                                        @switch($state)
+                                            @case('is-done') Cumplida{{ $progress->completed_at ? ' el '.$progress->completed_at->format('d/m/Y') : '' }} @break
+                                            @case('is-skipped') No aplica en su caso @break
+                                            @case('is-current') {{ $progress->status === 'en_progreso' ? 'En curso' : 'Es la siguiente' }} @break
+                                            @default Pendiente
+                                        @endswitch
+                                    </p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
+            @endif
+
+            {{-- Otros documentos del caso --}}
+            @php
+                $otherDocs = $case->documents->reject(fn ($d) => $d->responsible === 'cliente' && in_array($d->status, ['pendiente', 'solicitado', 'en_tramite']));
+                $docStatus = [
+                    'pendiente' => 'Pendiente',
+                    'solicitado' => 'Solicitado',
+                    'en_tramite' => 'En trámite',
+                    'recibido' => 'Recibido',
+                    'no_aplica' => 'No aplica',
+                ];
+                $responsibleLabels = [
+                    'cliente' => 'usted',
+                    'abogado' => 'su abogado',
+                    'firma' => 'la firma',
+                    'contraparte' => 'la contraparte',
+                    'juzgado' => 'el juzgado',
+                ];
+            @endphp
+            @if($otherDocs->isNotEmpty())
+                <section class="pt-card" aria-labelledby="pt-docs-title">
+                    <h2 id="pt-docs-title">Documentos del proceso</h2>
+                    <p class="pt-sub">{{ $case->documents->where('status', 'recibido')->count() }} de {{ $case->documents->count() }} documentos recibidos.</p>
+                    @foreach($otherDocs as $doc)
+                        <div class="pt-docrow">
+                            <span class="pt-dot" aria-hidden="true" style="{{ $doc->status === 'recibido' ? 'background: var(--green); color: #fff; border-color: var(--green);' : '' }}">
+                                @if($doc->status === 'recibido')
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                @else
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3"/></svg>
+                                @endif
+                            </span>
+                            <div style="min-width: 0;">
+                                <p class="pt-docrow__name">{{ $doc->name }}</p>
+                                <p class="pt-docrow__meta">
+                                    {{ $docStatus[$doc->status] ?? 'Pendiente' }}
+                                    @if($doc->status === 'recibido' && $doc->received_at) el {{ $doc->received_at->format('d/m/Y') }} @endif
+                                    @if(isset($responsibleLabels[$doc->responsible ?? ''])) · lo aporta {{ $responsibleLabels[$doc->responsible] }} @endif
+                                    @if($doc->entity) · {{ $doc->entity }} @endif
+                                </p>
+                            </div>
+                        </div>
+                    @endforeach
+                </section>
+            @endif
+
+            {{-- Datos del proceso --}}
+            <section class="pt-card" aria-labelledby="pt-facts-title">
+                <h2 id="pt-facts-title" style="margin-bottom: 14px;">Datos del proceso</h2>
+                <dl class="pt-facts">
+                    <div><dt>Juzgado</dt><dd>{{ $case->court ?: 'Aún sin asignar' }}</dd></div>
+                    @if($case->judge)<div><dt>Juez</dt><dd>{{ $case->judge }}</dd></div>@endif
+                    @if($case->started_at)<div><dt>Inicio</dt><dd>{{ $case->started_at->format('d/m/Y') }}</dd></div>@endif
+                    <div><dt>Sus datos</dt><dd>{{ $case->client->full_name }} · {{ $case->client->document_type }} {{ $case->client->document_number }}</dd></div>
+                </dl>
+            </section>
+
+            {{-- Contacto --}}
+            <section class="pt-card pt-contact" aria-labelledby="pt-contact-title">
+                <h2 id="pt-contact-title" style="margin-bottom: 6px;">¿Tiene preguntas sobre su caso?</h2>
+                <p>Escríbale a su abogado, {{ $case->user->name }}@if($case->user->email) (<span style="overflow-wrap: anywhere;">{{ $case->user->email }}</span>)@endif.</p>
+                @if($case->user->email)
+                    <a class="pt-btn pt-btn--primary" href="mailto:{{ $case->user->email }}?subject={{ rawurlencode('Consulta sobre el caso '.($case->external_case_number ?: $case->case_number)) }}">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        Escribir a mi abogado
+                    </a>
+                @endif
+            </section>
+        @endif
     </div>
-    @endif {{-- end hasAccepted --}}
 @endsection
