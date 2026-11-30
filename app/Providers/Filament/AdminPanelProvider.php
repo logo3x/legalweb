@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Widgets\PlanOverview;
 use App\Http\Middleware\EnforceSubscriptionStatus;
 use App\Http\Middleware\EnsureOnboardingCompleted;
@@ -32,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
             // Sin registro por formulario: las cuentas se crean con Google (que crea la firma) o por invitacion.
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
@@ -113,10 +114,6 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 'panels::auth.login.form.before',
                 fn () => view('filament.access-paused-notice'),
-            )
-            ->renderHook(
-                'panels::auth.login.form.after',
-                fn () => view('filament.login-google-button'),
             )
             ->renderHook(
                 'panels::auth.register.form.before',
