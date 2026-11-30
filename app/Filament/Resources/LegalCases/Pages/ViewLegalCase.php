@@ -322,15 +322,17 @@ class ViewLegalCase extends ViewRecord
 
                         return [
                             Placeholder::make('security_info')
-                                ->label('')
-                                ->content(
-                                    "Este enlace permite al cliente ver el estado de su caso. Al compartirlo tenga en cuenta:\n\n"
-                                    ."- El enlace es unico y exclusivo para este caso\n"
-                                    ."- El cliente debera aceptar los terminos de uso antes de ver la informacion\n"
-                                    ."- Se registra la IP y fecha de cada acceso para trazabilidad\n"
-                                    ."- La informacion esta protegida por el secreto profesional (Art. 74 CP)\n"
-                                    .'- Puede desactivar el portal en cualquier momento'
-                                ),
+                                ->hiddenLabel()
+                                ->content(new HtmlString(
+                                    '<p style="margin:0 0 8px;">Con este enlace su cliente ve el estado de su caso. Tenga en cuenta:</p>'
+                                    .'<ul style="margin:0;padding-left:1.2em;list-style:disc;line-height:1.6;">'
+                                    .'<li>El enlace es único y solo sirve para este caso.</li>'
+                                    .'<li>El cliente debe aceptar los términos de uso antes de ver la información.</li>'
+                                    .'<li>Cada acceso queda registrado con fecha e IP.</li>'
+                                    .'<li>La información está protegida por el secreto profesional (art. 74 de la Constitución).</li>'
+                                    .'<li>Puede desactivar el portal en cualquier momento.</li>'
+                                    .'</ul>'
+                                )),
                             TextInput::make('portal_url')
                                 ->label('Enlace del portal')
                                 ->default($url)

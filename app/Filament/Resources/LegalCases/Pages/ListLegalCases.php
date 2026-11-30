@@ -96,20 +96,20 @@ class ListLegalCases extends ListRecords
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('info')
                 ->modalWidth('xl')
-                ->modalHeading('Importar Proceso desde Rama Judicial')
-                ->modalDescription('Ingrese el radicado judicial. Se busca primero en la Rama Judicial (con actuaciones) y, si no esta, en SAMAI para procesos contencioso-administrativos.')
-                ->modalSubmitActionLabel('Importar Proceso')
+                ->modalHeading('Importar proceso')
+                ->modalDescription('Escriba el radicado. LegalWeb lo busca primero en la Rama Judicial (con sus actuaciones) y, si no está allí, en SAMAI (contencioso administrativo).')
+                ->modalSubmitActionLabel('Importar proceso')
                 ->form([
                     TextInput::make('radicado')
-                        ->label('Codigo de Proceso (Radicado)')
+                        ->label('Radicado del proceso')
                         ->required()
                         ->minLength(20)
                         ->maxLength(50)
                         ->placeholder('Ej: 68081310300120240001800')
-                        ->helperText('23 digitos del radicado asignado por la Rama Judicial.')
+                        ->helperText('Los 23 dígitos que asigna la Rama Judicial, sin espacios.')
                         ->validationMessages([
-                            'required' => 'Debe ingresar el numero de radicado.',
-                            'min_length' => 'El radicado debe tener al menos 20 digitos.',
+                            'required' => 'Escriba el número de radicado.',
+                            'min_length' => 'El radicado debe tener al menos 20 dígitos.',
                         ]),
                     Select::make('client_id')
                         ->label('Cliente')
@@ -120,7 +120,7 @@ class ListLegalCases extends ListRecords
                         ->validationMessages(['required' => 'Debe seleccionar un cliente.'])
                         ->searchable(),
                     Select::make('user_id')
-                        ->label('Abogado Responsable')
+                        ->label('Abogado responsable')
                         ->options(fn () => User::where('firm_id', auth()->user()->firm_id)->pluck('name', 'id'))
                         ->default(fn () => auth()->id())
                         ->required()
