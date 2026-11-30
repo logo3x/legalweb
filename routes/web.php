@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\N8nController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\RamaDocumentController;
@@ -10,6 +11,7 @@ use App\Models\CasePermission;
 use App\Models\Document;
 use App\Models\FirmInvitation;
 use App\Models\LegalCase;
+use App\Models\MarketingLead;
 use App\Models\MassEmailCampaign;
 use App\Models\Reminder;
 use App\Models\User;
@@ -29,6 +31,17 @@ use Illuminate\Support\Facades\Storage;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Paginas publicas para atraer abogados: guias, calculadora de terminos y sitemap.
+Route::name('marketing.')->middleware('throttle:60,1')->group(function () {
+    Route::get('/guias', [MarketingController::class, 'guides'])->name('guides');
+    Route::get('/guias/{slug}', [MarketingController::class, 'guide'])->where('slug', '[a-z0-9-]+')->name('guide');
+    Route::get('/herramientas/calculadora-de-terminos', [MarketingController::class, 'calculator'])->name('calculator');
+    Route::get('/sitemap.xml', [MarketingController::class, 'sitemap'])->name('sitemap');
+});
+Route::post('/herramientas/calculadora-de-terminos/enviar', [MarketingController::class, 'sendCalculation'])
+    ->middleware('throttle:5,1')
+    ->name('marketing.calculator.send');
 
 // Google Auth (rate limited)
 Route::middleware('throttle:10,1')->group(function () {
@@ -159,6 +172,23 @@ Route::post('/correos/baja/{user}', function (User $user) {
     return view('mass-email-unsubscribed', ['email' => $user->email, 'confirmed' => true, 'action' => null]);
 })->middleware(['signed', 'throttle:20,1'])->name('mass-email.unsubscribe.confirm');
 
+// Baja de los contactos de la calculadora (mismo esquema: el GET confirma y el POST da de baja).
+Route::get('/correos/baja-contacto/{lead}', function (MarketingLead $lead, Request $request) {
+    return view('mass-email-unsubscribed', [
+        'email' => $lead->email,
+        'confirmed' => (bool) $lead->unsubscribed_at,
+        'action' => $request->fullUrl(),
+    ]);
+})->middleware(['signed', 'throttle:20,1'])->name('lead.unsubscribe');
+
+Route::post('/correos/baja-contacto/{lead}', function (MarketingLead $lead) {
+    if (! $lead->unsubscribed_at) {
+        $lead->forceFill(['unsubscribed_at' => now()])->save();
+    }
+
+    return view('mass-email-unsubscribed', ['email' => $lead->email, 'confirmed' => true, 'action' => null]);
+})->middleware(['signed', 'throttle:20,1'])->name('lead.unsubscribe.confirm');
+
 // Tour completion
 Route::post('/admin/tour/complete', function () {
     auth()->user()?->update(['tour_completed_at' => now()]);
@@ -190,6 +220,7 @@ Route::post('/wompi/webhook', [WompiController::class, 'webhook'])->middleware('
 Route::prefix('n8n')->name('n8n.')->middleware('throttle:30,1')->group(function () {
     Route::get('/estado', [N8nController::class, 'status'])->name('status');
     Route::get('/firmas', [N8nController::class, 'firms'])->name('firms');
+    Route::get('/contactos', [N8nController::class, 'leads'])->name('leads');
 });
 
 // Cron alternativo via HTTP (para hostings sin proc_open)

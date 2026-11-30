@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Firm;
+use App\Models\MarketingLead;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 
 /**
  * Consultas que n8n hace a LegalWeb (cabecera Authorization: Bearer N8N_API_TOKEN).
@@ -113,6 +115,44 @@ class N8nController extends Controller
             ->values();
 
         return response()->json(['count' => $data->count(), 'data' => $data]);
+    }
+
+    /**
+     * Contactos de las herramientas publicas que siguen autorizando correos.
+     * Cada uno trae su enlace de baja: todo correo que n8n les envie debe incluirlo.
+     *
+     * Filtros opcionales:
+     *  - created_days=N  contactos nuevos de los ultimos N dias
+     *  - limit=N         maximo de resultados (500 por defecto)
+     */
+    public function leads(Request $request): JsonResponse
+    {
+        $this->authorizeToken($request);
+
+        $validated = $request->validate([
+            'created_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:1000'],
+        ]);
+
+        $leads = MarketingLead::query()
+            ->whereNull('unsubscribed_at')
+            ->when($validated['created_days'] ?? null, fn ($q, $days) => $q->where('created_at', '>=', now()->subDays((int) $days)))
+            ->latest()
+            ->limit((int) ($validated['limit'] ?? 500))
+            ->get()
+            ->map(fn (MarketingLead $lead): array => [
+                'id' => $lead->id,
+                'email' => $lead->email,
+                'name' => $lead->name,
+                'source' => $lead->source,
+                'uses_count' => $lead->uses_count,
+                'consent_at' => $lead->consent_at?->toIso8601String(),
+                'created_at' => $lead->created_at?->toIso8601String(),
+                'last_used_at' => $lead->last_used_at?->toIso8601String(),
+                'unsubscribe_url' => URL::signedRoute('lead.unsubscribe', ['lead' => $lead->id]),
+            ]);
+
+        return response()->json(['count' => $leads->count(), 'data' => $leads]);
     }
 
     private function authorizeToken(Request $request): void

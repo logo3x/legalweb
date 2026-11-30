@@ -35,6 +35,7 @@ class N8nWebhook
         'portal.accepted' => 'Un cliente acepto los terminos y entro al portal',
         'document.client_ready' => 'Un cliente envio o aviso que tiene listo un documento',
         'client.new_processes' => 'La vigilancia por documento encontro procesos nuevos de un cliente',
+        'lead.created' => 'Alguien dejo su correo en la calculadora de terminos (con autorizacion)',
         'test.ping' => 'Mensaje de prueba enviado desde el panel',
     ];
 

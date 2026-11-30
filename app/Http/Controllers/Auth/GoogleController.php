@@ -195,6 +195,9 @@ class GoogleController extends Controller
 
         Auth::login($user, remember: true);
 
+        // El panel registra la conversion (sign_up) en Analytics y en el Pixel de Meta una sola vez.
+        session()->flash('lw_signup', true);
+
         return redirect('/admin/onboarding');
     }
 

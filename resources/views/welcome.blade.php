@@ -12,9 +12,8 @@
     <link rel="icon" href="/images/logo-icon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-    {{-- Google Analytics --}}
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2Q7KJTB5MT"></script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-2Q7KJTB5MT');</script>
+    <link rel="canonical" href="{{ url('/') }}">
+    @include('marketing.partials.analytics')
 
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -676,6 +675,7 @@
                 <a href="#funcionalidades">Funcionalidades</a>
                 <a href="#vista-previa">La plataforma</a>
                 <a href="#planes">Planes</a>
+                <a href="{{ route('marketing.guides') }}">Guías</a>
             </div>
             <div style="display: flex; align-items: center; gap: 14px;">
                 <a href="/admin/login" class="signin" style="display: none;" class="lw-hide-sm">Iniciar sesión</a>
@@ -1193,6 +1193,8 @@
                 <div>
                     <h4>Recursos</h4>
                     <ul>
+                        <li><a href="{{ route('marketing.guides') }}">Guías para abogados</a></li>
+                        <li><a href="{{ route('marketing.calculator') }}">Calculadora de términos</a></li>
                         <li><a href="#vigilancia">Cómo funciona</a></li>
                         <li><a href="mailto:legalwebco@gmail.com">Centro de ayuda</a></li>
                     </ul>

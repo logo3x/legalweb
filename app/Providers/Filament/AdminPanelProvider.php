@@ -93,11 +93,10 @@ class AdminPanelProvider extends PanelProvider
                 'warning' => Color::Amber,
             ])
             ->font('Inter')
-            // Analytics del panel sin datos de clientes: solo la ruta (con los numeros de registro ocultos)
-            // y un titulo generico, porque el titulo de un caso lleva el nombre del cliente.
+            // Analytics del panel (sin datos de clientes) y la conversion de registro.
             ->renderHook(
                 'panels::head.end',
-                fn () => new HtmlString('<script async src="https://www.googletagmanager.com/gtag/js?id=G-2Q7KJTB5MT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());function lwPage(){return {page_location:location.origin+location.pathname.replace(/\/\d+(?=\/|$)/g,"/:id"),page_title:"LegalWeb panel"};}gtag("config","G-2Q7KJTB5MT",Object.assign({send_page_view:false},lwPage()));document.addEventListener("livewire:navigated",function(){var p=lwPage();gtag("set",p);gtag("event","page_view",p);});</script><meta name="csrf-token" content="'.csrf_token().'"><link rel="apple-touch-icon" href="'.asset('images/apple-touch-icon.png').'">'),
+                fn () => view('filament.analytics-head'),
             )
             ->renderHook(
                 'panels::body.start',

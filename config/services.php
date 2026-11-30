@@ -125,6 +125,13 @@ return [
         ],
     ],
 
+    'marketing' => [
+        // Google Analytics 4 de la landing, las guias y el panel.
+        'ga_id' => env('GA_MEASUREMENT_ID', 'G-2Q7KJTB5MT'),
+        // Pixel de Meta (Instagram/Facebook Ads). Vacio = no se carga.
+        'meta_pixel_id' => env('META_PIXEL_ID'),
+    ],
+
     'n8n' => [
         // URL del Webhook de n8n que recibe todos los eventos de LegalWeb.
         'webhook_url' => env('N8N_WEBHOOK_URL'),
