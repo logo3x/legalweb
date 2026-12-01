@@ -2,177 +2,273 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    {{-- dompdf: solo DejaVu Sans en normal y bold (otros pesos caen a una fuente con serifa) y nada de reinicio "* { margin: 0 }", que borra los margenes de la pagina. --}}
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        @page { margin: 50px 40px; }
-        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #333; line-height: 1.5; padding: 0; }
-        .header { text-align: center; padding: 20px 0; border-bottom: 3px solid #1E3A5F; margin-bottom: 20px; }
-        .header h1 { font-size: 18px; color: #1E3A5F; margin-bottom: 2px; }
-        .header h2 { font-size: 13px; color: #3A86FF; margin-bottom: 5px; }
-        .header p { font-size: 10px; color: #666; }
-        .section { margin-bottom: 18px; }
-        .section h3 { font-size: 12px; color: #1E3A5F; border-bottom: 2px solid #3A86FF; padding-bottom: 3px; margin-bottom: 8px; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-        th, td { padding: 5px 8px; text-align: left; border-bottom: 1px solid #eee; font-size: 10px; }
-        th { background: #f0f4ff; color: #1E3A5F; font-weight: 600; }
-        .info-row { display: block; margin-bottom: 3px; }
-        .info-label { color: #666; font-size: 9px; display: inline-block; width: 120px; }
-        .info-value { color: #111; font-weight: 500; }
-        .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 9px; font-weight: 600; }
-        .badge-success { background: #dcfce7; color: #166534; }
-        .badge-warning { background: #fef3c7; color: #92400e; }
-        .badge-info { background: #dbeafe; color: #1e40af; }
-        .badge-danger { background: #fee2e2; color: #991b1b; }
-        .footer { text-align: center; margin-top: 25px; padding-top: 10px; border-top: 2px solid #1E3A5F; font-size: 8px; color: #999; }
-        .footer strong { color: #1E3A5F; }
-        .highlight { background: #fffbeb; padding: 8px 12px; border-left: 3px solid #f59e0b; margin-bottom: 10px; font-size: 10px; }
+        @page { margin: 42px 48px 70px 48px; }
+        body { font-family: "DejaVu Sans", sans-serif; font-size: 10.5px; color: #1F2937; line-height: 1.5; margin: 0; }
+        h1, h2, h3, p { margin: 0; }
+        table { width: 100%; border-collapse: collapse; }
+        td, th { vertical-align: top; }
+
+        .brand { border-bottom: 3px solid #1E3A5F; padding-bottom: 14px; }
+        .brand__firm { font-size: 15px; font-weight: bold; color: #1E3A5F; }
+        .brand__logo { max-height: 46px; max-width: 190px; }
+        .brand__meta { text-align: right; font-size: 9px; color: #64748B; }
+        .brand__title { font-size: 17px; font-weight: bold; color: #1E3A5F; }
+        .brand__period { font-size: 11px; color: #2F7BF5; font-weight: bold; }
+
+        .intro { margin: 16px 0 12px; font-size: 11px; }
+
+        .stats td { width: 33.33%; padding: 12px 8px; text-align: center; background: #F5F7FA; border: 4px solid #FFFFFF; }
+        .stats__num { font-size: 20px; font-weight: bold; color: #1E3A5F; line-height: 1.2; }
+        .stats__label { font-size: 9px; color: #475569; }
+
+        .notice { margin-top: 12px; padding: 10px 14px; background: #EFF6FF; border-left: 3px solid #2F7BF5; font-size: 10.5px; color: #1E3A5F; }
+
+        .section { margin-top: 22px; page-break-inside: avoid; }
+        .list tr { page-break-inside: avoid; }
+        .section h2 { font-size: 12.5px; font-weight: bold; color: #1E3A5F; padding-bottom: 5px; border-bottom: 1px solid #CBD5E1; margin-bottom: 8px; }
+
+        .data { margin-bottom: 14px; }
+        .data td { padding: 4px 0; border-bottom: 1px solid #EEF2F6; }
+        .data .label { width: 15%; color: #64748B; padding-right: 8px; white-space: nowrap; }
+        .data .value { padding-right: 14px; }
+        .data .value { color: #111827; }
+
+        .list th { text-align: left; font-size: 9px; font-weight: bold; color: #475569; background: #F5F7FA; padding: 6px 8px; }
+        .list td { padding: 7px 8px; border-bottom: 1px solid #EEF2F6; }
+        .list .date { width: 78px; white-space: nowrap; color: #334155; }
+        .list .desc { font-size: 9.5px; color: #475569; margin-top: 2px; }
+
+        .badge { padding: 2px 7px; border-radius: 3px; font-size: 8.5px; font-weight: bold; white-space: nowrap; }
+
+        .footer { position: fixed; left: 0; right: 0; bottom: -48px; border-top: 1px solid #CBD5E1; padding-top: 7px; font-size: 8.5px; color: #64748B; }
+        .footer td { vertical-align: top; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1>{{ $firm->name }}</h1>
-        <h2>Reporte Mensual del Caso</h2>
-        <p>Periodo: {{ $periodo }} | Generado: {{ $generated_at->format('d/m/Y H:i') }}</p>
-    </div>
+@php
+    $statusLabels = [
+        'abierto' => ['label' => 'Abierto', 'bg' => '#DBEAFE', 'color' => '#1E40AF'],
+        'en_progreso' => ['label' => 'En curso', 'bg' => '#FEF3C7', 'color' => '#92400E'],
+        'en_espera' => ['label' => 'En espera', 'bg' => '#F1F5F9', 'color' => '#334155'],
+        'cerrado' => ['label' => 'Cerrado', 'bg' => '#D1FAE5', 'color' => '#065F46'],
+        'archivado' => ['label' => 'Archivado', 'bg' => '#F1F5F9', 'color' => '#334155'],
+    ];
+    $status = $statusLabels[$case->status] ?? ['label' => ucfirst(str_replace('_', ' ', (string) $case->status)), 'bg' => '#F1F5F9', 'color' => '#334155'];
 
-    {{-- Datos del caso --}}
-    <div class="section">
-        <h3>Informacion del Caso</h3>
-        <div class="info-row"><span class="info-label">Caso:</span> <span class="info-value">{{ $case->case_number }}</span></div>
-        <div class="info-row"><span class="info-label">Titulo:</span> <span class="info-value">{{ $case->title }}</span></div>
-        <div class="info-row"><span class="info-label">Radicado:</span> <span class="info-value">{{ $case->external_case_number ?? 'Sin radicado' }}</span></div>
-        <div class="info-row"><span class="info-label">Tipo:</span> <span class="info-value">{{ $case->caseType->name ?? '-' }}</span></div>
-        <div class="info-row">
-            <span class="info-label">Estado:</span>
-            <span class="badge badge-{{ $case->status === 'abierto' ? 'info' : ($case->status === 'cerrado' ? 'success' : 'warning') }}">
-                {{ ucfirst(str_replace('_', ' ', $case->status)) }}
-            </span>
-        </div>
-        <div class="info-row"><span class="info-label">Despacho:</span> <span class="info-value">{{ $case->court ?? '-' }}</span></div>
-        <div class="info-row"><span class="info-label">Juez/Ponente:</span> <span class="info-value">{{ $case->judge ?? '-' }}</span></div>
-        <div class="info-row"><span class="info-label">Abogado:</span> <span class="info-value">{{ $case->user->name ?? '-' }}</span></div>
-    </div>
+    $eventTypes = [
+        'audiencia' => ['label' => 'Audiencia', 'bg' => '#FEF3C7', 'color' => '#92400E'],
+        'sentencia' => ['label' => 'Sentencia', 'bg' => '#D1FAE5', 'color' => '#065F46'],
+        'notificacion' => ['label' => 'Notificación', 'bg' => '#DBEAFE', 'color' => '#1E40AF'],
+        'actuacion' => ['label' => 'Actuación', 'bg' => '#F1F5F9', 'color' => '#334155'],
+        'memorial' => ['label' => 'Memorial', 'bg' => '#E0E7FF', 'color' => '#3730A3'],
+        'auto' => ['label' => 'Auto', 'bg' => '#EDE9FE', 'color' => '#5B21B6'],
+    ];
 
-    {{-- Cliente --}}
-    <div class="section">
-        <h3>Cliente</h3>
-        <div class="info-row"><span class="info-label">Nombre:</span> <span class="info-value">{{ $client->full_name }}</span></div>
-        <div class="info-row"><span class="info-label">Documento:</span> <span class="info-value">{{ $client->document_type }} {{ $client->document_number }}</span></div>
-    </div>
+    $stepLabels = [
+        'completado' => ['label' => 'Completada', 'bg' => '#D1FAE5', 'color' => '#065F46'],
+        'en_progreso' => ['label' => 'En curso', 'bg' => '#FEF3C7', 'color' => '#92400E'],
+        'pendiente' => ['label' => 'Pendiente', 'bg' => '#F1F5F9', 'color' => '#334155'],
+        'omitido' => ['label' => 'No aplica', 'bg' => '#F1F5F9', 'color' => '#64748B'],
+    ];
 
-    {{-- Resumen del mes --}}
-    @if(!empty($resumen))
-    <div class="section">
-        <h3>Resumen del Periodo</h3>
+    $priorityLabels = [
+        'urgente' => ['label' => 'Urgente', 'bg' => '#FEE2E2', 'color' => '#991B1B'],
+        'alta' => ['label' => 'Alta', 'bg' => '#FEF3C7', 'color' => '#92400E'],
+    ];
+
+    $periodoTitulo = mb_strtoupper(mb_substr($periodo, 0, 1)).mb_substr($periodo, 1);
+    $lawyer = $case->user;
+    $fuente = $case->isSamai() ? 'SAMAI' : 'la Rama Judicial';
+    $documento = $client?->document_number
+        ? trim(($client->document_type ?? '').' terminado en '.mb_substr((string) $client->document_number, -4))
+        : null;
+@endphp
+
+    {{-- Pie fijo en todas las paginas --}}
+    <div class="footer">
         <table>
             <tr>
-                <td style="text-align: center; border: 1px solid #eee; padding: 10px; width: 33%;">
-                    <div style="font-size: 20px; font-weight: bold; color: #3A86FF;">{{ $resumen['nuevas_actuaciones'] }}</div>
-                    <div style="font-size: 9px; color: #888;">Nuevas actuaciones</div>
+                <td>
+                    <strong style="color: #1E3A5F;">{{ $firm?->name }}</strong>
+                    @if($lawyer)
+                        · Su abogado: {{ $lawyer->name }}{{ $lawyer->email ? ' · '.$lawyer->email : '' }}
+                    @endif
                 </td>
-                <td style="text-align: center; border: 1px solid #eee; padding: 10px; width: 33%;">
-                    <div style="font-size: 20px; font-weight: bold; color: #f59e0b;">{{ $resumen['recordatorios_pendientes'] }}</div>
-                    <div style="font-size: 9px; color: #888;">Recordatorios pendientes</div>
-                </td>
-                <td style="text-align: center; border: 1px solid #eee; padding: 10px; width: 33%;">
-                    <div style="font-size: 20px; font-weight: bold; color: #10b981;">{{ $resumen['sincronizaciones'] }}</div>
-                    <div style="font-size: 9px; color: #888;">Sincronizaciones</div>
-                </td>
+                <td style="text-align: right; width: 38%;">Documento informativo · Generado con LegalWeb</td>
             </tr>
         </table>
     </div>
+
+    {{-- Encabezado --}}
+    <table class="brand">
+        <tr>
+            <td style="vertical-align: middle;">
+                @if($firmLogo)
+                    <img src="{{ $firmLogo }}" class="brand__logo" alt="{{ $firm?->name }}">
+                @else
+                    <div class="brand__firm">{{ $firm?->name }}</div>
+                @endif
+            </td>
+            <td class="brand__meta" style="vertical-align: middle; width: 45%;">
+                <div class="brand__title">Informe mensual de su proceso</div>
+                <div class="brand__period">{{ $periodoTitulo }}</div>
+                <div>Generado el {{ $generated_at->translatedFormat('j \d\e F \d\e Y') }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <p class="intro">
+        {{ $client ? $client->full_name.', este' : 'Este' }} es el resumen de su proceso <strong>{{ $case->case_number }}</strong> durante {{ $periodo }}.
+    </p>
+
+    {{-- Datos del proceso --}}
+    <table class="data">
+        <tr>
+            <td class="label">Proceso</td>
+            <td class="value" colspan="3">{{ $case->title }}</td>
+        </tr>
+        <tr>
+            <td class="label">Radicado</td>
+            <td class="value">{{ $case->external_case_number ?: 'Sin radicado' }}</td>
+            <td class="label">Estado</td>
+            <td class="value"><span class="badge" style="background: {{ $status['bg'] }}; color: {{ $status['color'] }};">{{ $status['label'] }}</span></td>
+        </tr>
+        <tr>
+            <td class="label">Despacho</td>
+            <td class="value">{{ $case->court ?: '—' }}</td>
+            <td class="label">Tipo</td>
+            <td class="value">{{ $case->caseType->name ?? '—' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Juez o ponente</td>
+            <td class="value">{{ $case->judge ?: '—' }}</td>
+            <td class="label">Número interno</td>
+            <td class="value">{{ $case->case_number }}</td>
+        </tr>
+        @if($client)
+            <tr>
+                <td class="label">Cliente</td>
+                <td class="value" colspan="3">{{ $client->full_name }}{{ $documento ? ' · '.$documento : '' }}</td>
+            </tr>
+        @endif
+    </table>
+
+    {{-- Resumen --}}
+    <table class="stats">
+        <tr>
+            <td>
+                <div class="stats__num">{{ $actuaciones->count() }}</div>
+                <div class="stats__label">{{ $actuaciones->count() === 1 ? 'Actuación nueva' : 'Actuaciones nuevas' }}</div>
+            </td>
+            <td>
+                <div class="stats__num">{{ $vencimientos->count() }}</div>
+                <div class="stats__label">{{ $vencimientos->count() === 1 ? 'Fecha próxima' : 'Fechas próximas' }}</div>
+            </td>
+            <td>
+                <div class="stats__num">{{ $revisiones }}</div>
+                <div class="stats__label">Revisiones en {{ $fuente }}</div>
+            </td>
+        </tr>
+    </table>
+
+    @if($actuaciones->isEmpty())
+        <div class="notice">
+            Durante {{ $periodo }} no hubo actuaciones nuevas en su proceso.
+            @if($revisiones > 0)
+                Lo revisamos {{ $revisiones }} {{ $revisiones === 1 ? 'vez' : 'veces' }} en {{ $fuente }} y le avisaremos apenas aparezca una novedad.
+            @endif
+        </div>
     @endif
 
-    {{-- Actuaciones del mes --}}
+    {{-- Actuaciones del periodo --}}
     @if($actuaciones->isNotEmpty())
-    <div class="section">
-        <h3>Actuaciones del Periodo ({{ $actuaciones->count() }})</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th style="width: 80px;">Fecha</th>
-                    <th>Actuacion</th>
-                    <th style="width: 80px;">Tipo</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($actuaciones as $event)
-                <tr>
-                    <td>{{ $event->event_date->format('d/m/Y') }}</td>
-                    <td>{{ $event->title }}</td>
-                    <td><span class="badge badge-info">{{ $event->event_type }}</span></td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-    @else
-    <div class="highlight">No se registraron actuaciones nuevas durante este periodo.</div>
+        <div class="section">
+            <h2>Lo que pasó en su proceso</h2>
+            <table class="list">
+                <thead>
+                    <tr>
+                        <th class="date">Fecha</th>
+                        <th>Actuación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($actuaciones as $event)
+                        @php
+                            $type = $eventTypes[$event->event_type] ?? null;
+                            $description = $event->description && ! str_contains($event->description, 'Sincronizado') ? trim($event->description) : null;
+                        @endphp
+                        <tr>
+                            <td class="date">{{ $event->event_date->format('d/m/Y') }}</td>
+                            <td>
+                                @if($type)<span class="badge" style="background: {{ $type['bg'] }}; color: {{ $type['color'] }};">{{ $type['label'] }}</span>&nbsp;@endif
+                                <strong>{{ $event->title }}</strong>
+                                @if($description)
+                                    <div class="desc">{{ \Illuminate\Support\Str::limit($description, 400) }}</div>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @endif
 
-    {{-- Flujo procesal --}}
-    @if($flowProgress->isNotEmpty())
-    <div class="section">
-        <h3>Estado del Flujo Procesal</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th style="width: 30px;">#</th>
-                    <th>Etapa</th>
-                    <th style="width: 80px;">Estado</th>
-                    <th style="width: 80px;">Completado</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($flowProgress as $step)
-                <tr>
-                    <td>{{ $step->flowStep->order ?? '-' }}</td>
-                    <td>{{ $step->flowStep->name ?? '-' }}</td>
-                    <td>
-                        <span class="badge badge-{{ $step->status === 'completado' ? 'success' : ($step->status === 'en_progreso' ? 'warning' : 'info') }}">
-                            {{ ucfirst(str_replace('_', ' ', $step->status)) }}
-                        </span>
-                    </td>
-                    <td>{{ $step->completed_at?->format('d/m/Y') ?? '-' }}</td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-    @endif
-
-    {{-- Proximos vencimientos --}}
+    {{-- Proximas fechas --}}
     @if($vencimientos->isNotEmpty())
-    <div class="section">
-        <h3>Proximos Vencimientos</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th style="width: 80px;">Vence</th>
-                    <th>Descripcion</th>
-                    <th style="width: 60px;">Prioridad</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($vencimientos as $reminder)
-                <tr>
-                    <td>{{ $reminder->due_date->format('d/m/Y') }}</td>
-                    <td>{{ $reminder->title }}</td>
-                    <td>
-                        <span class="badge badge-{{ $reminder->priority === 'urgente' ? 'danger' : ($reminder->priority === 'alta' ? 'warning' : 'info') }}">
-                            {{ ucfirst($reminder->priority) }}
-                        </span>
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+        <div class="section">
+            <h2>Próximas fechas</h2>
+            <table class="list">
+                <thead>
+                    <tr>
+                        <th class="date">Fecha</th>
+                        <th>Qué pasa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($vencimientos as $reminder)
+                        @php $priority = $priorityLabels[$reminder->priority] ?? null; @endphp
+                        <tr>
+                            <td class="date">{{ $reminder->due_date->format('d/m/Y') }}</td>
+                            <td>
+                                {{ $reminder->title }}
+                                @if($priority)&nbsp;<span class="badge" style="background: {{ $priority['bg'] }}; color: {{ $priority['color'] }};">{{ $priority['label'] }}</span>@endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @endif
 
-    <div class="footer">
-        <strong>{{ $firm->name }}</strong> | Reporte generado automaticamente por LegalWeb<br>
-        Este documento es informativo. Para consultas contacte a su abogado: {{ $case->user->email ?? '' }}
-    </div>
+    {{-- Etapas --}}
+    @if($flowProgress->isNotEmpty())
+        <div class="section">
+            <h2>Etapas del proceso</h2>
+            <table class="list">
+                <thead>
+                    <tr>
+                        <th style="width: 24px;">#</th>
+                        <th>Etapa</th>
+                        <th style="width: 80px;">Estado</th>
+                        <th class="date">Terminada</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($flowProgress as $index => $step)
+                        @php $stepStatus = $stepLabels[$step->status] ?? ['label' => ucfirst(str_replace('_', ' ', (string) $step->status)), 'bg' => '#F1F5F9', 'color' => '#334155']; @endphp
+                        <tr>
+                            <td style="color: #64748B;">{{ $index + 1 }}</td>
+                            <td>{{ $step->flowStep->name ?? '—' }}</td>
+                            <td><span class="badge" style="background: {{ $stepStatus['bg'] }}; color: {{ $stepStatus['color'] }};">{{ $stepStatus['label'] }}</span></td>
+                            <td class="date">{{ $step->completed_at?->format('d/m/Y') ?? '—' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+
 </body>
 </html>

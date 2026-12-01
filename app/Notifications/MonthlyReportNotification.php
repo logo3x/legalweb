@@ -44,7 +44,7 @@ class MonthlyReportNotification extends Notification implements ShouldQueue
                 3 => $this->periodo,
                 4 => $sender,
             ],
-            fallbackText: "{$sender} - Estimado(a) {$notifiable->full_name}, el reporte mensual de su caso {$this->case->case_number} correspondiente a {$this->periodo} ya esta disponible. Lo enviamos a su correo electronico.",
+            fallbackText: "{$sender} - Estimado(a) {$notifiable->full_name}, el informe mensual de su proceso {$this->case->case_number} correspondiente a {$this->periodo} ya está disponible. Lo enviamos a su correo electrónico.",
         );
     }
 
@@ -54,17 +54,17 @@ class MonthlyReportNotification extends Notification implements ShouldQueue
         $lawyerName = $this->case->user?->name ?? 'su abogado';
 
         return (new MailMessage)
-            ->subject("Reporte mensual de su caso - {$this->periodo}")
-            ->greeting("Estimado(a) {$notifiable->first_name} {$notifiable->last_name}")
-            ->line("Le compartimos el reporte mensual de su caso **{$this->case->case_number}** correspondiente al periodo **{$this->periodo}**.")
-            ->line('En el documento adjunto encontrara:')
-            ->line('- Estado actual del caso y flujo procesal')
-            ->line('- Actuaciones registradas durante el mes')
-            ->line('- Proximos vencimientos y recordatorios')
-            ->line("Si tiene alguna pregunta, no dude en contactar a {$lawyerName}.")
-            ->salutation("{$firmName} - Control inteligente de sus procesos legales")
+            ->subject("Informe mensual de su proceso - {$this->periodo}")
+            ->greeting("Hola, {$notifiable->first_name}:")
+            ->line("Le compartimos el informe mensual de su proceso **{$this->case->case_number}** correspondiente a **{$this->periodo}**.")
+            ->line('En el PDF adjunto encontrará:')
+            ->line('- Las actuaciones nuevas del mes, si las hubo.')
+            ->line('- Las próximas fechas importantes.')
+            ->line('- Las etapas del proceso y en cuál va.')
+            ->line("Si tiene alguna pregunta, escríbale a {$lawyerName}.")
+            ->salutation($firmName)
             ->attach($this->pdfPath, [
-                'as' => "Reporte_{$this->case->case_number}_{$this->periodo}.pdf",
+                'as' => "Informe_{$this->case->case_number}_".str_replace(' ', '_', $this->periodo).'.pdf',
                 'mime' => 'application/pdf',
             ])
             // Datos para la plantilla (logo y nombre de la firma); with() los agregaria como lineas del texto.
