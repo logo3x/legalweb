@@ -507,11 +507,11 @@ class DemoDataService
         // Caso 1 (Civil - Arrendamiento)
         $case1 = $cases[0];
         $docs1 = [
-            ['name' => 'Cedula de ciudadania del cliente', 'resp' => 'cliente', 'entity' => 'Registraduria Nacional', 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
+            ['name' => 'Cédula de ciudadanía del cliente', 'resp' => 'cliente', 'entity' => 'Registraduría Nacional', 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
             ['name' => 'Contrato de arrendamiento original', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
-            ['name' => 'Certificado de existencia demandado', 'resp' => 'abogado', 'entity' => 'Camara de Comercio', 'cost' => 22000, 'status' => 'recibido', 'priority' => 'alta'],
+            ['name' => 'Certificado de existencia demandado', 'resp' => 'abogado', 'entity' => 'Cámara de Comercio', 'cost' => 22000, 'status' => 'recibido', 'priority' => 'alta'],
             ['name' => 'Estados de cuenta con los pagos pendientes', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'media'],
-            ['name' => 'Poder especial autenticado', 'resp' => 'cliente', 'entity' => 'Notaria', 'cost' => 35000, 'status' => 'recibido', 'priority' => 'urgente'],
+            ['name' => 'Poder especial autenticado', 'resp' => 'cliente', 'entity' => 'Notaría', 'cost' => 35000, 'status' => 'recibido', 'priority' => 'urgente'],
             ['name' => 'Copia de comunicaciones previas', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'en_tramite', 'priority' => 'media'],
         ];
 
@@ -532,12 +532,12 @@ class DemoDataService
         // Caso 2 (Laboral)
         $case2 = $cases[1];
         $docs2 = [
-            ['name' => 'Cedula de ciudadania del cliente', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
+            ['name' => 'Cédula de ciudadanía del cliente', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
             ['name' => 'Contrato laboral', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'urgente'],
             ['name' => 'Certificado laboral con funciones y salario', 'resp' => 'cliente', 'entity' => 'Empleador', 'cost' => 0, 'status' => 'solicitado', 'priority' => 'alta'],
-            ['name' => 'Comprobantes de pago ultimos 12 meses', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'en_tramite', 'priority' => 'alta'],
-            ['name' => 'Carta de terminacion del contrato', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'urgente'],
-            ['name' => 'Historia clinica laboral (si aplica)', 'resp' => 'cliente', 'entity' => 'EPS', 'cost' => 15000, 'status' => 'pendiente', 'priority' => 'baja'],
+            ['name' => 'Comprobantes de pago últimos 12 meses', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'en_tramite', 'priority' => 'alta'],
+            ['name' => 'Carta de terminación del contrato', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'urgente'],
+            ['name' => 'Historia clínica laboral (si aplica)', 'resp' => 'cliente', 'entity' => 'EPS', 'cost' => 15000, 'status' => 'pendiente', 'priority' => 'baja'],
         ];
 
         foreach ($docs2 as $d) {
@@ -557,12 +557,12 @@ class DemoDataService
         // Caso 3 (Familia - Divorcio)
         $case3 = $cases[2];
         $docs3 = [
-            ['name' => 'Registro civil de matrimonio', 'resp' => 'cliente', 'entity' => 'Notaria', 'cost' => 19000, 'status' => 'recibido', 'priority' => 'urgente'],
-            ['name' => 'Cedulas de ambos conyuges', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
-            ['name' => 'Registros civiles de hijos menores', 'resp' => 'cliente', 'entity' => 'Notaria', 'cost' => 38000, 'status' => 'en_tramite', 'priority' => 'alta'],
-            ['name' => 'Declaracion extrajuicio de bienes', 'resp' => 'cliente', 'entity' => 'Notaria', 'cost' => 45000, 'status' => 'solicitado', 'priority' => 'media'],
-            ['name' => 'Certificado de tradicion del inmueble', 'resp' => 'abogado', 'entity' => 'Oficina de Instrumentos Publicos', 'cost' => 17000, 'status' => 'pendiente', 'priority' => 'media'],
-            ['name' => 'Poder especial', 'resp' => 'cliente', 'entity' => 'Notaria', 'cost' => 35000, 'status' => 'recibido', 'priority' => 'urgente'],
+            ['name' => 'Registro civil de matrimonio', 'resp' => 'cliente', 'entity' => 'Notaría', 'cost' => 19000, 'status' => 'recibido', 'priority' => 'urgente'],
+            ['name' => 'Cédulas de ambos cónyuges', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
+            ['name' => 'Registros civiles de hijos menores', 'resp' => 'cliente', 'entity' => 'Notaría', 'cost' => 38000, 'status' => 'en_tramite', 'priority' => 'alta'],
+            ['name' => 'Declaración extrajuicio de bienes', 'resp' => 'cliente', 'entity' => 'Notaría', 'cost' => 45000, 'status' => 'solicitado', 'priority' => 'media'],
+            ['name' => 'Certificado de tradición del inmueble', 'resp' => 'abogado', 'entity' => 'Oficina de Instrumentos Públicos', 'cost' => 17000, 'status' => 'pendiente', 'priority' => 'media'],
+            ['name' => 'Poder especial', 'resp' => 'cliente', 'entity' => 'Notaría', 'cost' => 35000, 'status' => 'recibido', 'priority' => 'urgente'],
         ];
 
         foreach ($docs3 as $d) {

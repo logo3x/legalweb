@@ -54,7 +54,7 @@ class DocumentsTable
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
                         'pendiente' => 'Pendiente',
                         'solicitado' => 'Solicitado',
-                        'en_tramite' => 'En tramite',
+                        'en_tramite' => 'En trámite',
                         'recibido' => 'Recibido',
                         'no_aplica' => 'No aplica',
                         default => '-',
@@ -88,7 +88,7 @@ class DocumentsTable
                     ->options([
                         'pendiente' => 'Pendiente',
                         'solicitado' => 'Solicitado',
-                        'en_tramite' => 'En tramite',
+                        'en_tramite' => 'En trámite',
                         'recibido' => 'Recibido',
                         'no_aplica' => 'No aplica',
                     ]),

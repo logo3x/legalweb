@@ -49,15 +49,15 @@ class DocumentsRelationManager extends RelationManager
                 TextInput::make('name')
                     ->label('Nombre del documento')
                     ->required()
-                    ->placeholder('Ej: Cedula de ciudadania, Certificado laboral, Poder')
+                    ->placeholder('Ej: Cédula de ciudadanía, certificado laboral, poder')
                     ->columnSpanFull(),
                 Textarea::make('description')
-                    ->label('Descripcion')
+                    ->label('Descripción')
                     ->rows(2)
                     ->placeholder('Detalles adicionales')
                     ->columnSpanFull(),
                 Select::make('responsible')
-                    ->label('Quien debe conseguirlo')
+                    ->label('¿Quién debe conseguirlo?')
                     ->options([
                         'cliente' => 'Cliente',
                         'abogado' => 'Abogado',
@@ -75,7 +75,7 @@ class DocumentsRelationManager extends RelationManager
                     ->preload(),
                 TextInput::make('entity')
                     ->label('Entidad donde se consigue')
-                    ->placeholder('Ej: Notaria, Registraduria, EPS'),
+                    ->placeholder('Ej: Notaría, Registraduría, EPS'),
                 TextInput::make('estimated_cost')
                     ->label('Valor aproximado ($)')
                     ->numeric()
@@ -86,7 +86,7 @@ class DocumentsRelationManager extends RelationManager
                     ->options([
                         'pendiente' => 'Pendiente',
                         'solicitado' => 'Solicitado',
-                        'en_tramite' => 'En tramite',
+                        'en_tramite' => 'En trámite',
                         'recibido' => 'Recibido',
                         'no_aplica' => 'No aplica',
                     ])
@@ -104,10 +104,10 @@ class DocumentsRelationManager extends RelationManager
                     ->default('media')
                     ->required(),
                 DatePicker::make('due_date')
-                    ->label('Fecha limite')
-                    ->placeholder('Cuando se necesita'),
+                    ->label('Fecha límite')
+                    ->placeholder('Cuándo se necesita'),
                 DatePicker::make('received_at')
-                    ->label('Fecha de recepcion')
+                    ->label('Fecha de recepción')
                     ->visible(fn ($get) => $get('status') === 'recibido'),
                 TextInput::make('external_url')
                     ->label('Enlace al archivo')
@@ -115,7 +115,7 @@ class DocumentsRelationManager extends RelationManager
                     ->rule('url:http,https')
                     ->placeholder('https://drive.google.com/... o https://1drv.ms/...')
                     ->columnSpanFull()
-                    ->helperText('Guarde el archivo en su Google Drive, OneDrive, Dropbox o similar y pegue el enlace aqui. La plataforma no almacena documentos para proteger la privacidad y confidencialidad de su informacion.'),
+                    ->helperText('Guarde el archivo en su Google Drive, OneDrive, Dropbox o similar y pegue el enlace aquí. La plataforma no almacena documentos, para proteger la privacidad y la confidencialidad de su información.'),
                 Textarea::make('notes')
                     ->label('Notas adicionales')
                     ->rows(2)
@@ -127,9 +127,9 @@ class DocumentsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('name')
-            ->description('Liste aqui los documentos que requiere el caso. Use "Agregar documento" para anadirlos uno a uno.')
-            ->emptyStateHeading('Aun no ha registrado documentos')
-            ->emptyStateDescription('Use el boton "Agregar documento" arriba a la derecha para listar los soportes que necesita el caso (cedula, poder, certificados, etc.). Cada documento se asigna a un responsable: cliente, abogado, firma, juzgado u otro. Si lo asigna al cliente, podra solicitarlo desde el portal del cliente.')
+            ->description('Liste aquí los documentos que requiere el caso con el botón "Agregar documento".')
+            ->emptyStateHeading('Aún no ha registrado documentos')
+            ->emptyStateDescription('Use el botón "Agregar documento" para listar los soportes que necesita el caso (cédula, poder, certificados, etc.). Cada documento se asigna a un responsable: cliente, abogado, firma, juzgado u otro. Si lo asigna al cliente, lo verá en su portal y podrá enviarle el enlace desde allí.')
             ->emptyStateIcon('heroicon-o-document-plus')
             ->columns([
                 TextColumn::make('name')
@@ -177,7 +177,7 @@ class DocumentsRelationManager extends RelationManager
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
                         'pendiente' => 'Pendiente',
                         'solicitado' => 'Solicitado',
-                        'en_tramite' => 'En tramite',
+                        'en_tramite' => 'En trámite',
                         'recibido' => 'Recibido',
                         'no_aplica' => 'No aplica',
                         default => '-',
@@ -223,7 +223,7 @@ class DocumentsRelationManager extends RelationManager
                     ->options([
                         'pendiente' => 'Pendiente',
                         'solicitado' => 'Solicitado',
-                        'en_tramite' => 'En tramite',
+                        'en_tramite' => 'En trámite',
                         'recibido' => 'Recibido',
                         'no_aplica' => 'No aplica',
                     ]),
