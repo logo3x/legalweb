@@ -143,6 +143,8 @@ class N8nController extends Controller
                         'last_login_at' => $admin->last_login_at?->toIso8601String(),
                         'login_count' => (int) $admin->login_count,
                         'marketing_opt_out' => $admin->mass_email_opt_out_at !== null,
+                        // Todo correo de seguimiento que n8n envie debe incluir este enlace de baja.
+                        'unsubscribe_url' => URL::signedRoute('mass-email.unsubscribe', ['user' => $admin->id]),
                     ] : null,
                 ];
             })

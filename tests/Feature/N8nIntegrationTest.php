@@ -154,10 +154,16 @@ class N8nIntegrationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('count', 2);
 
-        $this->getJson('/n8n/firmas', $headers)
+        $firms = $this->getJson('/n8n/firmas', $headers)
             ->assertOk()
             ->assertJsonPath('count', 2)
-            ->assertJsonMissing(['name' => 'Firma Sin Correos']);
+            ->assertJsonMissing(['name' => 'Firma Sin Correos'])
+            ->json('data');
+
+        // Cada administrador trae su enlace de baja firmado para los correos de seguimiento.
+        $unsubscribeUrl = collect($firms)->firstWhere('name', 'Firma Dormida')['admin']['unsubscribe_url'];
+        $this->get($unsubscribeUrl)->assertOk();
+        $this->get(str_replace('signature=', 'signature=x', $unsubscribeUrl))->assertForbidden();
     }
 
     public function test_api_filters_trials_ending_soon(): void
