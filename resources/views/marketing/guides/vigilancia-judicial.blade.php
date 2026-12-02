@@ -36,7 +36,7 @@
     <h2>Cómo funciona la vigilancia automática en LegalWeb</h2>
     <ol>
         <li><strong>Importa sus procesos</strong> con el radicado, uno por uno o en lote desde Excel.</li>
-        <li><strong>Cada noche</strong>, LegalWeb consulta la Rama Judicial y SAMAI para todos sus procesos.</li>
+        <li><strong>Cada noche</strong>, LegalWeb consulta la Rama Judicial para todos sus procesos. De los procesos de SAMAI revisa los datos generales (ponente, despacho, si se archiva); sus actuaciones se consultan en SAMAI, que las protege con una verificación «No soy un robot».</li>
         <li><strong>Le avisa por correo</strong> solo cuando hay una actuación nueva o un cambio en el proceso.</li>
         <li><strong>Cuenta los términos</strong> en días hábiles, con festivos y vacancia, y le recuerda los vencimientos.</li>
         <li>Con la <strong>vigilancia de clientes</strong>, también le avisa si a uno de sus clientes le aparece un proceso nuevo.</li>

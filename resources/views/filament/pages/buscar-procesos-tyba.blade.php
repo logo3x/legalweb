@@ -6,11 +6,11 @@
             <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </div>
         <div style="flex: 1; min-width: 0;">
-            <h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 700; color: #1E3A5F;">Encuentra procesos en la Rama Judicial y en SAMAI</h3>
+            <h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 700; color: #1E3A5F;">Encuentre procesos en la Rama Judicial y en SAMAI</h3>
             <p style="margin: 0; font-size: 13.5px; color: #475569; line-height: 1.55;">
-                Escribe el <strong>nombre</strong>, el <strong>número de radicado</strong> o la <strong>cédula / NIT de uno de tus clientes</strong> en un solo campo: detectamos el tipo de búsqueda.
+                Escriba el <strong>nombre</strong>, el <strong>número de radicado</strong> o la <strong>cédula / NIT de uno de sus clientes</strong> en un solo campo: detectamos el tipo de búsqueda.
                 Por defecto buscamos en <strong>todas las fuentes</strong> (Rama Judicial y SAMAI) a la vez.
-                Luego importas el proceso completo con un clic: actuaciones, sujetos, despacho y vigilancia automática.
+                Luego importa el proceso con un clic. Los de la Rama Judicial llegan con sus actuaciones y quedan con vigilancia automática; los de SAMAI, con sus datos generales y el enlace para ver sus actuaciones.
             </p>
         </div>
     </div>

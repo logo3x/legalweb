@@ -52,7 +52,7 @@ class InvitarColegas extends Page
 
     public function getShareMessage(): string
     {
-        return 'Le recomiendo LegalWeb: vigila nuestros procesos en la Rama Judicial y SAMAI cada noche, '
+        return 'Le recomiendo LegalWeb: vigila nuestros procesos en la Rama Judicial cada noche, '
             .'avisa por correo de cada actuación y cuenta los términos. Con mi enlace tiene '
             .ReferralProgram::DISCOUNT_PERCENT.' % de descuento en su primer pago: '.$this->getReferralUrl();
     }

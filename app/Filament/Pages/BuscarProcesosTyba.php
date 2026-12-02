@@ -716,7 +716,7 @@ class BuscarProcesosTyba extends Page implements HasForms
 
         $accion = $this->debeRegistrarPersona() ? 'traeremos' : 'Traemos';
 
-        return "{$para}{$accion} de la Rama Judicial (o SAMAI) los datos, las partes y las actuaciones de cada proceso. Después LegalWeb consulta las actuaciones nuevas cada noche.{$lote}";
+        return "{$para}{$accion} de la Rama Judicial los datos, las partes y las actuaciones de cada proceso, y después LegalWeb consulta las actuaciones nuevas cada noche. De SAMAI traemos los datos generales y el enlace para ver sus actuaciones.{$lote}";
     }
 
     /**

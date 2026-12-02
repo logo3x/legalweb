@@ -31,5 +31,5 @@
         <li>Cada vez que encuentre una providencia, anote el término en su agenda con la fecha de vencimiento ya calculada.</li>
         <li>Si el auto exige algo del cliente (documentos, pagos), pídaselo ese mismo día.</li>
     </ol>
-    <p>LegalWeb revisa cada noche las actuaciones de sus procesos en la Rama Judicial y SAMAI y le avisa por correo cuando aparece algo nuevo. Así la revisión diaria no depende de que usted se acuerde de hacerla.</p>
+    <p>LegalWeb revisa cada noche las actuaciones de sus procesos en la Rama Judicial y le avisa por correo cuando aparece algo nuevo. Así la revisión diaria no depende de que usted se acuerde de hacerla.</p>
 @endsection

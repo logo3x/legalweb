@@ -72,7 +72,7 @@ class GettingStarted extends Widget
             ],
             [
                 'title' => 'Importe su primer proceso',
-                'description' => 'Pegue el radicado y traemos el expediente desde la Rama Judicial o SAMAI. Desde esta noche lo vigilamos.',
+                'description' => 'Pegue el radicado y traemos el expediente desde la Rama Judicial o SAMAI. Desde esta noche lo consultamos y, si es de la Rama, le avisamos de cada actuación nueva.',
                 'done' => (clone $realCases)->whereNotNull('external_case_number')->where('external_case_number', '!=', '')->exists(),
                 'url' => LegalCaseResource::getUrl('index'),
                 'cta' => 'Importar proceso',

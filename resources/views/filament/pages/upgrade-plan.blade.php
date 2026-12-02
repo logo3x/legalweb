@@ -104,7 +104,7 @@
         @endif
 
         <p class="lw-explain">
-            <strong>¿Qué es un proceso vigilado?</strong> Uno que LegalWeb consulta cada madrugada en la Rama Judicial o en SAMAI para avisarle de cada actuación nueva. Si tiene más procesos de los que cubre su plan, no se borra ninguno: los demás se guardan completos, sin revisión diaria, y usted elige cuáles vigilar.
+            <strong>¿Qué es un proceso vigilado?</strong> Uno que LegalWeb consulta cada madrugada: en la Rama Judicial le avisa de cada actuación nueva; en SAMAI revisa los datos generales (ponente, despacho, si se archiva). Si tiene más procesos de los que cubre su plan, no se borra ninguno: los demás se guardan completos, sin revisión diaria, y usted elige cuáles vigilar.
         </p>
 
         <div class="lw-plans-grid" style="grid-template-columns: repeat({{ max(1, $gridPlans->count()) }}, minmax(0, 1fr));">

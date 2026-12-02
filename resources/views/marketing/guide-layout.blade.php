@@ -34,7 +34,7 @@
 
         <section class="mk-cta" aria-labelledby="cta-guide">
             <h2 id="cta-guide" style="font-size: 1.3rem;">Deje que LegalWeb revise sus procesos por usted</h2>
-            <p>Importe el radicado y LegalWeb consulta la Rama Judicial y SAMAI cada noche, le avisa por correo de cada actuación nueva y cuenta los términos en días hábiles. Puede empezar gratis, sin tarjeta.</p>
+            <p>Importe el radicado y LegalWeb consulta la Rama Judicial cada noche, le avisa por correo de cada actuación nueva y cuenta los términos en días hábiles. Sus procesos de SAMAI quedan en el mismo lugar. Puede empezar gratis, sin tarjeta.</p>
             <a href="{{ route('auth.google') }}" class="mk-btn mk-btn--light">Probar LegalWeb gratis</a>
         </section>
 

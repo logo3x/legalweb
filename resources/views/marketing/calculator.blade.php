@@ -170,7 +170,7 @@
 
         <section class="mk-cta" aria-labelledby="cta-calc" style="max-width: 1120px;">
             <h2 id="cta-calc" style="font-size: 1.3rem;">¿Lleva muchos procesos? Que los términos se cuenten solos</h2>
-            <p>LegalWeb vigila sus procesos en la Rama Judicial y SAMAI cada noche, le avisa de cada actuación nueva y le recuerda los vencimientos. Puede empezar gratis, sin tarjeta.</p>
+            <p>LegalWeb vigila sus procesos en la Rama Judicial cada noche, le avisa de cada actuación nueva y le recuerda los vencimientos. Sus procesos de SAMAI quedan en el mismo lugar. Puede empezar gratis, sin tarjeta.</p>
             <a href="{{ route('auth.google') }}" class="mk-btn mk-btn--light">Probar LegalWeb gratis</a>
         </section>
     </div>

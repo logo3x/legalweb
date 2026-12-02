@@ -34,5 +34,5 @@
     <p>Aunque el proceso se rige por el CPACA, los términos de días se cuentan en días hábiles y no corren en vacancia judicial ni cuando el despacho está cerrado. Para un conteo rápido use la <a href="{{ route('marketing.calculator') }}">calculadora de términos</a>, y revise las reglas especiales del CPACA para cada actuación, como la notificación electrónica de su artículo 199.</p>
 
     <h2>Si lleva procesos en la Rama y en SAMAI</h2>
-    <p>Revisar dos plataformas por separado duplica el trabajo. LegalWeb vigila sus procesos de la Rama Judicial y de SAMAI en un solo lugar y le avisa por correo de cada novedad, sin importar de qué sistema venga.</p>
+    <p>Revisar dos plataformas por separado duplica el trabajo. En LegalWeb tiene sus procesos de la Rama Judicial y de SAMAI en un solo lugar. De la Rama le avisa por correo de cada actuación nueva; de SAMAI revisa los datos generales (ponente, despacho, si se archiva) y le deja el enlace directo para ver sus actuaciones.</p>
 @endsection

@@ -1077,13 +1077,13 @@
             <div class="lw-plan-gratis lw-reveal before">
                 <div class="lw-plan-gratis__texto">
                     <h3 class="lw-plan__nombre">Gratuito <span class="lw-plan-gratis__precio">$0 para siempre</span></h3>
-                    <p>3 meses con todo incluido. Después, LegalWeb sigue vigilando <strong>3 procesos</strong>: los consulta cada día en la Rama Judicial y SAMAI y le avisa de cada actuación. Solo usted, 5 consultas de IA al mes y sin tarjeta.</p>
+                    <p>3 meses con todo incluido. Después, LegalWeb sigue vigilando <strong>3 procesos</strong>: los consulta cada día y le avisa de cada actuación nueva en la Rama Judicial. Solo usted, 5 consultas de IA al mes y sin tarjeta.</p>
                 </div>
                 <a href="{{ route('auth.google') }}" class="lw-plan__cta lw-plan__cta--solido lw-plan-gratis__cta">{!! $googleIcon !!} Comenzar gratis</a>
             </div>
 
             <p class="lw-planes-explica">
-                <strong>¿Qué es un proceso vigilado?</strong> Uno que LegalWeb consulta cada madrugada en la Rama Judicial o en SAMAI para avisarle por correo cada actuación nueva. Si tiene más procesos de los que cubre su plan, no se borra ninguno: los demás se guardan completos, solo que sin vigilancia, y usted elige cuáles vigilar.
+                <strong>¿Qué es un proceso vigilado?</strong> Uno que LegalWeb consulta cada madrugada: en la Rama Judicial le avisa por correo de cada actuación nueva; en SAMAI revisa los datos generales (ponente, despacho, si se archiva). Si tiene más procesos de los que cubre su plan, no se borra ninguno: los demás se guardan completos, solo que sin vigilancia, y usted elige cuáles vigilar.
             </p>
 
             <div class="lw-planes lw-reveal before lw-stagger">
