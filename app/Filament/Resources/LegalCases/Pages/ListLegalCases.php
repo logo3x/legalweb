@@ -141,7 +141,7 @@ class ListLegalCases extends ListRecords
                     }
 
                     Notification::make()
-                        ->title($result['imported'] ? 'Importacion exitosa' : 'Caso creado')
+                        ->title($result['imported'] ? 'Importación exitosa' : 'Caso creado')
                         ->body($result['message'])
                         ->color($result['imported'] ? 'success' : 'warning')
                         ->persistent()
@@ -194,7 +194,7 @@ class ListLegalCases extends ListRecords
                     ->icon('heroicon-o-arrow-down-on-square-stack')
                     ->color('gray')
                     ->modalWidth('xl')
-                    ->modalHeading('Importacion Masiva de Procesos')
+                    ->modalHeading('Importación masiva de procesos')
                     ->modalDescription('Pegue una lista de radicados (uno por linea). Se importaran todos los procesos encontrados en la Rama Judicial.')
                     ->modalSubmitActionLabel('Importar Todos')
                     ->extraModalFooterActions([])
@@ -289,8 +289,8 @@ class ListLegalCases extends ListRecords
                         $this->importResults = $results;
 
                         Notification::make()
-                            ->title("Importacion completada: {$imported} de ".count($results))
-                            ->body('Vea el detalle en "Historial de Importaciones".')
+                            ->title("Importación completada: {$imported} de ".count($results))
+                            ->body('Vea el detalle en "Historial de importaciones".')
                             ->color($imported > 0 ? 'success' : 'warning')
                             ->persistent()
                             ->send();
@@ -301,7 +301,7 @@ class ListLegalCases extends ListRecords
                     ->icon('heroicon-o-clipboard-document-list')
                     ->color('success')
                     ->modalWidth('2xl')
-                    ->modalHeading('Resultado de Ultima Importacion')
+                    ->modalHeading('Resultado de la última importación')
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Cerrar')
                     ->modalContent(fn () => view('filament.modals.import-results', [
@@ -314,7 +314,7 @@ class ListLegalCases extends ListRecords
                     ->icon('heroicon-o-clock')
                     ->color('gray')
                     ->modalWidth('2xl')
-                    ->modalHeading('Historial de Importaciones Masivas')
+                    ->modalHeading('Historial de importaciones masivas')
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Cerrar')
                     ->modalContent(function () {

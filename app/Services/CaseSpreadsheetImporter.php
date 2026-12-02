@@ -185,7 +185,7 @@ class CaseSpreadsheetImporter
         return [
             'radicado' => $label,
             'status' => 'ok',
-            'msg' => $radicado !== '' ? 'Creado. Las actuaciones llegan en la proxima sincronizacion.' : 'Creado sin radicado.',
+            'msg' => $radicado !== '' ? 'Creado. Las actuaciones llegan en la próxima sincronización.' : 'Creado sin radicado.',
             'case_number' => $case->case_number,
             'case_id' => $case->id,
         ];
