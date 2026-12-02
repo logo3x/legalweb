@@ -13,9 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 #[Fillable(['name', 'email', 'password', 'firm_id', 'role', 'google_id', 'avatar', 'terms_accepted_at', 'terms_ip', 'tour_completed_at', 'last_login_at', 'login_count', 'security_email_enabled', 'whatsapp_phone', 'whatsapp_enabled'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'calendar_token'])]
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
@@ -87,6 +88,27 @@ class User extends Authenticatable implements FilamentUser
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->firm_id !== null || $this->role === 'superadmin';
+    }
+
+    /**
+     * Enlace privado del calendario (.ics) para suscribirse desde Google Calendar, Outlook o el celular.
+     * Se crea la primera vez que se pide.
+     */
+    public function calendarFeedUrl(): string
+    {
+        if (! $this->calendar_token) {
+            $this->regenerateCalendarToken();
+        }
+
+        return route('calendar.feed', ['token' => $this->calendar_token]);
+    }
+
+    /**
+     * Cambia el enlace del calendario; el anterior deja de funcionar.
+     */
+    public function regenerateCalendarToken(): void
+    {
+        $this->forceFill(['calendar_token' => Str::random(48)])->save();
     }
 
     /**

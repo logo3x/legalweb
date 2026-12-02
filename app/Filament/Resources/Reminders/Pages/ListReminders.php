@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Reminders\Pages;
 
+use App\Filament\Resources\Reminders\Actions\CalendarFeedAction;
 use App\Filament\Resources\Reminders\ReminderResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -13,6 +14,7 @@ class ListReminders extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            CalendarFeedAction::make(),
             CreateAction::make()
                 ->label('Nuevo recordatorio'),
         ];

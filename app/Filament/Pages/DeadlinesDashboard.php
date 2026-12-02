@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\LegalCases\LegalCaseResource;
+use App\Filament\Resources\Reminders\Actions\CalendarFeedAction;
 use App\Models\LegalCase;
 use App\Services\CasePendingSummary;
 use BackedEnum;
@@ -26,6 +27,13 @@ class DeadlinesDashboard extends Page
     protected static ?string $title = 'Vencimientos';
 
     protected static ?int $navigationSort = 3;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            CalendarFeedAction::make(),
+        ];
+    }
 
     public function getSubheading(): ?string
     {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\CalendarFeedController;
 use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\N8nController;
 use App\Http\Controllers\PortalController;
@@ -215,6 +216,12 @@ Route::post('/admin/tour/reset', function () {
 })->middleware('auth')->name('tour.reset');
 
 // Documentos de la Rama Judicial: se descargan a traves de LegalWeb para explicar cuando la Rama no los entrega.
+// Calendario privado (.ics) para Google Calendar, Outlook o el celular.
+Route::get('/calendario/{token}.ics', CalendarFeedController::class)
+    ->where('token', '[A-Za-z0-9]{48}')
+    ->middleware('throttle:30,1')
+    ->name('calendar.feed');
+
 Route::get('/rama/documento/{documentId}', RamaDocumentController::class)
     ->whereNumber('documentId')
     ->middleware(['auth', 'throttle:30,1'])
