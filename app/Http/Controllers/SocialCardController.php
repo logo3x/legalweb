@@ -25,8 +25,11 @@ class SocialCardController extends Controller
             (string) $request->query('f', 'post'),
         );
 
+        // Content-Length explicito: sin el, LiteSpeed responde por partes (chunked) y
+        // Telegram rechaza la descarga ("failed to get HTTP URL content").
         return response($jpeg, 200, [
             'Content-Type' => 'image/jpeg',
+            'Content-Length' => (string) strlen($jpeg),
             'Cache-Control' => 'public, max-age=86400',
             'X-Robots-Tag' => 'noindex',
         ]);

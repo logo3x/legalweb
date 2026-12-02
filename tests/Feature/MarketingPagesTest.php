@@ -212,6 +212,9 @@ class MarketingPagesTest extends TestCase
         $size = getimagesizefromstring($response->getContent());
         $this->assertSame([1080, 1350], [$size[0], $size[1]]);
 
+        // Telegram e Instagram necesitan el tamano para descargar la imagen.
+        $response->assertHeader('Content-Length', (string) strlen($response->getContent()));
+
         // Cambiar el texto invalida la firma: nadie puede crear imagenes con la marca.
         $this->get(str_replace('vacancia', 'otra', $url))->assertForbidden();
     }
