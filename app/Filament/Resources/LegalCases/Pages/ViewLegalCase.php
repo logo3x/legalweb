@@ -207,8 +207,8 @@ class ViewLegalCase extends ViewRecord
                     ->requiresConfirmation()
                     ->modalHeading(fn (): string => 'Sincronizar con '.$this->record->judicialSourceLabel())
                     ->modalDescription(fn () => $this->record->isSamai()
-                        ? "Se consultara el radicado {$this->record->external_case_number} en SAMAI para detectar cambios de ponente, partes o estado. Las actuaciones se revisan en SAMAI."
-                        : "Se consultara el radicado {$this->record->external_case_number} en la API de la Rama Judicial para actualizar datos del proceso y registrar nuevas actuaciones.")
+                        ? "Se consultará el radicado {$this->record->external_case_number} en SAMAI para detectar cambios de ponente, partes o estado. Las actuaciones se revisan en SAMAI."
+                        : "Se consultará el radicado {$this->record->external_case_number} en la API de la Rama Judicial para actualizar datos del proceso y registrar nuevas actuaciones.")
                     ->modalSubmitActionLabel('Sincronizar')
                     ->action(function () {
                         if (! UsageLimiter::attempt('judicial')) {
@@ -221,7 +221,7 @@ class ViewLegalCase extends ViewRecord
                         if ($log->status === 'error') {
                             Notification::make()
                                 ->title('No se pudo consultar')
-                                ->body('Verifique que el radicado sea correcto o intente mas tarde.')
+                                ->body('Verifique que el radicado sea correcto o intente más tarde.')
                                 ->danger()
                                 ->send();
 
@@ -235,8 +235,8 @@ class ViewLegalCase extends ViewRecord
                         $hasNews = $log->status === 'ok';
 
                         Notification::make()
-                            ->title($hasNews ? 'Sincronizacion con novedades' : 'Caso actualizado')
-                            ->body($log->mensaje.($detalleCampos ? '. '.$detalleCampos : '').($hasNews ? '. Vea el detalle en "Historial de Sincronizacion".' : ''))
+                            ->title($hasNews ? 'Sincronización con novedades' : 'Caso actualizado')
+                            ->body($log->mensaje.($detalleCampos ? '. '.$detalleCampos : '').($hasNews ? '. Vea el detalle en la pestaña "Consultas".' : ''))
                             ->status($hasNews ? 'success' : 'info')
                             ->persistent($hasNews)
                             ->send();
@@ -353,16 +353,16 @@ class ViewLegalCase extends ViewRecord
                     ->requiresConfirmation()
                     ->modalHeading(fn () => $this->record->auto_report_enabled ? 'Desactivar reporte mensual' : 'Activar reporte mensual')
                     ->modalDescription(fn () => $this->record->auto_report_enabled
-                        ? 'El cliente dejara de recibir el reporte mensual por correo electronico.'
-                        : "El dia 1 de cada mes se enviara automaticamente un PDF con el resumen del caso al correo del cliente ({$this->record->client->email}). Incluye actuaciones, flujo procesal y vencimientos.")
+                        ? 'El cliente dejará de recibir el reporte mensual por correo electrónico.'
+                        : "El día 1 de cada mes se enviará automáticamente un PDF con el resumen del caso al correo del cliente ({$this->record->client->email}). Incluye actuaciones, flujo procesal y vencimientos.")
                     ->action(function () {
                         $this->record->update(['auto_report_enabled' => ! $this->record->auto_report_enabled]);
                         $status = $this->record->fresh()->auto_report_enabled ? 'activado' : 'desactivado';
 
                         Notification::make()->title("Reporte mensual {$status}")
                             ->body($this->record->auto_report_enabled
-                                ? "El dia 1 de cada mes se enviara un PDF al correo del cliente ({$this->record->client->email})."
-                                : 'No se enviaran reportes automaticos para este caso.')
+                                ? "El día 1 de cada mes se enviará un PDF al correo del cliente ({$this->record->client->email})."
+                                : 'No se enviarán reportes automáticos para este caso.')
                             ->success()
                             ->send();
                     }),
