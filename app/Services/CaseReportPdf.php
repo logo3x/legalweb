@@ -19,6 +19,13 @@ use Illuminate\Support\Facades\Storage;
 class CaseReportPdf
 {
     /**
+     * Tipos de recordatorio que el cliente puede ver en su informe.
+     *
+     * @var list<string>
+     */
+    public const CLIENT_REMINDER_TYPES = ['audiencia', 'vencimiento'];
+
+    /**
      * Genera el PDF del periodo indicado.
      */
     public function render(LegalCase $case, Carbon $from, Carbon $to, string $periodo): DomPdf
@@ -43,8 +50,10 @@ class CaseReportPdf
             ->orderBy('event_date')
             ->get();
 
+        // Solo audiencias y vencimientos: las tareas y reuniones son notas internas del abogado.
         $vencimientos = Reminder::query()
             ->where('legal_case_id', $case->id)
+            ->whereIn('type', self::CLIENT_REMINDER_TYPES)
             ->where('is_completed', false)
             ->where('due_date', '>=', now())
             ->orderBy('due_date')

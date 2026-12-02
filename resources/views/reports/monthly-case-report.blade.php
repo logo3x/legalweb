@@ -232,6 +232,7 @@
                         <tr>
                             <td class="date">{{ $reminder->due_date->format('d/m/Y') }}</td>
                             <td>
+                                <span class="badge" style="background: {{ $reminder->type === 'audiencia' ? '#FEF3C7' : '#DBEAFE' }}; color: {{ $reminder->type === 'audiencia' ? '#92400E' : '#1E40AF' }};">{{ $reminder->type === 'audiencia' ? 'Audiencia' : 'Vencimiento' }}</span>&nbsp;
                                 {{ $reminder->title }}
                                 @if($priority)&nbsp;<span class="badge" style="background: {{ $priority['bg'] }}; color: {{ $priority['color'] }};">{{ $priority['label'] }}</span>@endif
                             </td>

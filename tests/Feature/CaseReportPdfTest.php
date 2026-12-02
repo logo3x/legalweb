@@ -50,7 +50,7 @@ class CaseReportPdfTest extends TestCase
     {
         CaseEvent::factory()->create(['legal_case_id' => $this->case->id, 'event_date' => '2026-11-18', 'event_type' => 'notificacion', 'title' => 'Fijación en estado']);
         CaseEvent::factory()->create(['legal_case_id' => $this->case->id, 'event_date' => '2026-10-02', 'title' => 'Actuación de octubre']);
-        Reminder::factory()->create(['firm_id' => $this->case->firm_id, 'legal_case_id' => $this->case->id, 'due_date' => '2026-12-09', 'priority' => 'alta', 'title' => 'Vence el traslado']);
+        Reminder::factory()->create(['firm_id' => $this->case->firm_id, 'legal_case_id' => $this->case->id, 'due_date' => '2026-12-09', 'type' => 'vencimiento', 'priority' => 'alta', 'title' => 'Vence el traslado']);
         TybaSyncLog::create(['legal_case_id' => $this->case->id, 'status' => 'ok', 'nuevas_actuaciones' => 1, 'origen' => 'automatico']);
 
         $html = $this->renderReport();
@@ -76,6 +76,26 @@ class CaseReportPdfTest extends TestCase
 
         $this->assertStringContainsString('no hubo actuaciones nuevas', $html);
         $this->assertStringContainsString('Lo revisamos 2 veces en la Rama Judicial', $html);
+    }
+
+    public function test_report_only_shows_hearings_and_deadlines_to_the_client(): void
+    {
+        foreach (['audiencia' => 'Audiencia inicial', 'vencimiento' => 'Vence el traslado', 'tarea' => 'Cobrar honorarios', 'reunion' => 'Reunión interna del equipo'] as $type => $title) {
+            Reminder::factory()->create([
+                'firm_id' => $this->case->firm_id,
+                'legal_case_id' => $this->case->id,
+                'type' => $type,
+                'title' => $title,
+                'due_date' => '2026-12-15',
+            ]);
+        }
+
+        $html = $this->renderReport();
+
+        $this->assertStringContainsString('Audiencia inicial', $html);
+        $this->assertStringContainsString('Vence el traslado', $html);
+        $this->assertStringNotContainsString('Cobrar honorarios', $html);
+        $this->assertStringNotContainsString('Reunión interna del equipo', $html);
     }
 
     public function test_report_masks_the_client_document_number(): void
