@@ -64,6 +64,23 @@ class CaseFlowCatalogViewTest extends TestCase
         $this->actingAs($lawyer)->get(CaseTypeResource::getUrl('edit', ['record' => $this->type]))->assertForbidden();
     }
 
+    public function test_lawyer_can_open_the_process_type_and_flow_lists(): void
+    {
+        $lawyer = $this->lawyer();
+
+        $this->actingAs($lawyer)
+            ->get(CaseFlowResource::getUrl('index'))
+            ->assertOk()
+            ->assertSee('Proceso Verbal Sumario')
+            ->assertSee('Ver pasos');
+
+        $this->actingAs($lawyer)
+            ->get(CaseTypeResource::getUrl('index'))
+            ->assertOk()
+            ->assertSee('Civil')
+            ->assertSee('Ver flujos');
+    }
+
     public function test_superadmin_can_edit_flows(): void
     {
         $superadmin = User::factory()->create(['role' => 'superadmin']);
