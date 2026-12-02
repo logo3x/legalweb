@@ -514,7 +514,8 @@ class ViewLegalCase extends ViewRecord
 
         return [
             Textarea::make('ai_result')
-                ->label('')
+                ->label('Resultado')
+                ->hiddenLabel()
                 ->default($initial['result'])
                 ->rows($rows)
                 ->readOnly(),
@@ -538,7 +539,8 @@ class ViewLegalCase extends ViewRecord
             Hidden::make('ai_meta')
                 ->default($initial['meta']),
             Placeholder::make('provider')
-                ->label('')
+                ->label('Proveedor')
+                ->hiddenLabel()
                 ->content(fn (Get $get): string => (string) $get('ai_meta')),
         ];
     }
@@ -547,7 +549,7 @@ class ViewLegalCase extends ViewRecord
     {
         return new HtmlString(
             '<span class="text-xs text-gray-400">Los datos personales (cliente, partes, documentos y contacto) se ocultan antes de enviar el caso al proveedor de IA y se restauran en el resultado. '
-            .'<a href="'.route('portal.terms').'#ia" target="_blank" class="underline hover:text-gray-600">Mas informacion</a></span>'
+            .'<a href="'.route('portal.terms').'#ia" target="_blank" class="underline hover:text-gray-600">Más información</a></span>'
         );
     }
 
