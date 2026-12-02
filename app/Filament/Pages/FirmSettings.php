@@ -9,6 +9,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -62,6 +63,11 @@ class FirmSettings extends Page
             'website' => $firm->website,
             'description' => $firm->description,
             'logo_path' => $firm->logo_path,
+            'bank_name' => $firm->bank_name,
+            'bank_account_type' => $firm->bank_account_type,
+            'bank_account_number' => $firm->bank_account_number,
+            'bank_account_holder' => $firm->bank_account_holder,
+            'billing_notes' => $firm->billing_notes,
             'security_email_enabled' => DbSchema::hasColumn('users', 'security_email_enabled')
                 ? (auth()->user()->getAttribute('security_email_enabled') ?? true)
                 : true,
@@ -154,6 +160,34 @@ class FirmSettings extends Page
                             ->placeholder('Areas de practica, experiencia, etc.')
                             ->columnSpanFull()
                             ->rows(3),
+                    ]),
+                Section::make('Cuentas de cobro')
+                    ->visible(fn (): bool => (bool) auth()->user()?->isAdmin())
+                    ->description('Se imprimen en las cuentas de cobro que genera desde cada caso. Quien cobra es la firma: use el NIT (o su cédula si trabaja como persona natural) y la razón social de Datos adicionales.')
+                    ->collapsible()
+                    ->collapsed(fn (): bool => filled(auth()->user()->firm?->bank_account_number))
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('bank_name')
+                            ->label('Banco')
+                            ->placeholder('Ej: Bancolombia')
+                            ->maxLength(255),
+                        Select::make('bank_account_type')
+                            ->label('Tipo de cuenta')
+                            ->options(['ahorros' => 'Ahorros', 'corriente' => 'Corriente']),
+                        TextInput::make('bank_account_number')
+                            ->label('Número de cuenta')
+                            ->maxLength(40),
+                        TextInput::make('bank_account_holder')
+                            ->label('Titular de la cuenta')
+                            ->placeholder('Si lo deja vacío se usa la razón social')
+                            ->maxLength(255),
+                        Textarea::make('billing_notes')
+                            ->label('Notas al pie de la cuenta de cobro')
+                            ->rows(3)
+                            ->maxLength(1000)
+                            ->helperText('Por ejemplo, su régimen tributario o la declaración para la retención en la fuente. Revise el texto con su contador: depende de su situación.')
+                            ->columnSpanFull(),
                     ]),
                 Section::make('Seguridad de la cuenta')
                     ->description('Configuraciones relacionadas con su cuenta personal.')

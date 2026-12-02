@@ -120,7 +120,7 @@ class BillingRelationManager extends RelationManager
         return $table
             ->description('Registre las horas trabajadas, gastos y conceptos de este caso. Use "Registrar" arriba a la derecha para anadir la primera entrada.')
             ->emptyStateHeading('Aun no ha registrado entradas de facturacion')
-            ->emptyStateDescription('Use el boton "Registrar" para anotar horas trabajadas, gastos del proceso (notarias, copias, transporte) o conceptos a cobrar al cliente. Marque cada entrada como facturable o no facturable. Al final podra generar la cuenta de cobro con lo facturable.')
+            ->emptyStateDescription('Use el boton "Registrar" para anotar horas trabajadas, gastos del proceso (notarias, copias, transporte) o conceptos a cobrar al cliente. Marque cada entrada como facturable o no facturable. Luego genere la cuenta de cobro desde la pestaña Cuentas de cobro.')
             ->emptyStateIcon('heroicon-o-banknotes')
             ->columns([
                 TextColumn::make('entry_date')
@@ -162,6 +162,10 @@ class BillingRelationManager extends RelationManager
                 IconColumn::make('is_billed')
                     ->label('Cobrado')
                     ->boolean(),
+                TextColumn::make('collectionAccount.number')
+                    ->label('Cuenta de cobro')
+                    ->formatStateUsing(fn ($state): string => 'N.º '.str_pad((string) $state, 4, '0', STR_PAD_LEFT))
+                    ->placeholder('—'),
                 TextColumn::make('user.name')
                     ->label('Abogado')
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -198,6 +202,8 @@ class BillingRelationManager extends RelationManager
             ])
             ->recordActions([
                 EditAction::make()
+                    // Una entrada incluida en una cuenta de cobro no se edita: el documento ya salio con ese valor.
+                    ->hidden(fn ($record): bool => $record->collection_account_id !== null)
                     ->modalHeading('Editar entrada de facturacion')
                     ->modalSubmitActionLabel('Guardar cambios')
                     ->modalCancelActionLabel('Cancelar')
@@ -209,6 +215,7 @@ class BillingRelationManager extends RelationManager
                         return $data;
                     }),
                 DeleteAction::make()
+                    ->hidden(fn ($record): bool => $record->collection_account_id !== null)
                     ->modalHeading('Eliminar entrada')
                     ->modalDescription('Esta accion no se puede deshacer.')
                     ->modalSubmitActionLabel('Si, eliminar')

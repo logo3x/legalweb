@@ -266,4 +266,9 @@ class LegalCase extends Model
     {
         return $this->hasMany(BillingEntry::class);
     }
+
+    public function collectionAccounts(): HasMany
+    {
+        return $this->hasMany(CollectionAccount::class);
+    }
 }
