@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Firm;
 use App\Models\Prospect;
 use App\Models\User;
+use App\Services\ProspectCsvImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -88,5 +89,63 @@ class ProspectingTest extends TestCase
             ->assertSee('Prospectos y alianzas');
 
         $this->actingAs($admin)->get('/admin/prospects')->assertForbidden();
+    }
+
+    public function test_csv_import_creates_institutions_with_ally_codes_and_skips_duplicates(): void
+    {
+        Prospect::factory()->create(['name' => 'Ya existe', 'email' => 'repetido@colegio.org']);
+
+        $csv = "\u{FEFF}tipo,nombre,ciudad,email,telefono,sitio_web,linkedin_url,persona_cargo,fuente,nota\n"
+            ."colegio_abogados,Colegio de Abogados de Prueba,Medellín,INFO@colegio.org,604 000,https://colegio.org,,,https://colegio.org/contacto,\"Gremio grande, 800 miembros\"\n"
+            ."consultorio_juridico,Universidad de Prueba,Cali,consultorio@u.edu.co,,https://u.edu.co,https://linkedin.com/school/u,Dirección del Consultorio Jurídico,https://u.edu.co/c,\n"
+            ."facultad_derecho,Facultad Sin Correo,Bogotá,correo-malo,,https://f.edu.co,,,https://f.edu.co,\n"
+            ."colegio_abogados,Colegio Repetido,Cali,repetido@colegio.org,,,,,,\n"
+            ."otro,,Cali,,,,,,,\n";
+
+        $result = $this->importCsv($csv);
+
+        $this->assertSame(3, $result['created']);
+        $this->assertSame(1, $result['skipped']);
+        $this->assertCount(1, $result['errors']);
+
+        $colegio = Prospect::where('name', 'Colegio de Abogados de Prueba')->firstOrFail();
+        $this->assertSame('colegio', $colegio->type);
+        $this->assertNull($colegio->organization);
+        $this->assertSame('info@colegio.org', $colegio->email);
+        $this->assertSame('correo', $colegio->channel);
+        $this->assertSame('ALIADO-COLEGIO', $colegio->discount_code);
+        $this->assertSame('por_contactar', $colegio->status);
+        $this->assertStringContainsString('800 miembros', $colegio->notes);
+        $this->assertStringContainsString('Fuente: https://colegio.org/contacto', $colegio->notes);
+
+        $consultorio = Prospect::where('organization', 'Universidad de Prueba')->firstOrFail();
+        $this->assertSame('Dirección del Consultorio Jurídico', $consultorio->name);
+        $this->assertSame('ALIADO-CONSULTORIO', $consultorio->discount_code);
+        $this->assertSame('https://linkedin.com/school/u', $consultorio->profile_url);
+
+        $withoutEmail = Prospect::where('name', 'Facultad Sin Correo')->firstOrFail();
+        $this->assertNull($withoutEmail->email);
+        $this->assertSame('presencial', $withoutEmail->channel);
+        $this->assertSame('ALIADO-POSGRADO', $withoutEmail->discount_code);
+
+        // Importar el mismo archivo otra vez no duplica nada.
+        $again = $this->importCsv($csv);
+        $this->assertSame(0, $again['created']);
+        $this->assertSame(4, $again['skipped']);
+    }
+
+    /**
+     * @return array{created: int, skipped: int, errors: list<string>}
+     */
+    private function importCsv(string $csv): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'csv');
+        file_put_contents($path, $csv);
+
+        try {
+            return app(ProspectCsvImporter::class)->import($path);
+        } finally {
+            unlink($path);
+        }
     }
 }
