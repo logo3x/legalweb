@@ -45,8 +45,8 @@ class PortalAccessNotification extends Notification implements ShouldQueue
                 ? "{$client} entró al portal del cliente"
                 : "{$client} volvió a consultar el portal")
             ->body($this->acceptedTerms
-                ? "{$caseLabel}. Aceptó los términos de uso del portal."
-                : "{$caseLabel}.")
+                ? rtrim($caseLabel, '.').'. Aceptó los términos de uso del portal.'
+                : rtrim($caseLabel, '.').'.')
             ->icon('heroicon-o-eye')
             ->iconColor('info')
             ->actions([

@@ -47,7 +47,7 @@ class PortalAccessLogsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->description('Registro de cada vez que un cliente accede al portal de su caso. Se registra la fecha, la IP y la accion realizada (visitar portal, aceptar terminos, consultar caso). Util para trazabilidad y cumplimiento del secreto profesional (Art. 74 CP).')
+            ->description('Cada vez que su cliente entra al portal de este caso queda registrada aquí, con la fecha, la IP y lo que hizo (visitó el portal, aceptó los términos o consultó el caso). Le sirve como constancia y para cuidar el secreto profesional (art. 74 de la Constitución).')
             ->columns([
                 TextColumn::make('created_at')
                     ->label('Fecha')
@@ -56,7 +56,7 @@ class PortalAccessLogsRelationManager extends RelationManager
                 TextColumn::make('ip_address')
                     ->label('IP'),
                 TextColumn::make('action')
-                    ->label('Accion')
+                    ->label('Acción')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'accept_terms' => 'success',
@@ -65,9 +65,9 @@ class PortalAccessLogsRelationManager extends RelationManager
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'accept_terms' => 'Acepto terminos',
-                        'view' => 'Consulto caso',
-                        'landing' => 'Visito portal',
+                        'accept_terms' => 'Aceptó términos',
+                        'view' => 'Consultó el caso',
+                        'landing' => 'Visitó el portal',
                         default => $state,
                     }),
                 TextColumn::make('user_agent')
