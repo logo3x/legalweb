@@ -25,7 +25,7 @@
                 Buscar
             </x-filament::button>
             <x-filament::button color="gray" tag="a" href="{{ url('/admin') }}">
-                Volver al dashboard
+                Volver al escritorio
             </x-filament::button>
         </div>
     </form>
