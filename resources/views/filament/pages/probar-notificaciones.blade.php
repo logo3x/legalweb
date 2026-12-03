@@ -1,6 +1,6 @@
 <x-filament-panels::page>
     <div style="margin-bottom: 24px; padding: 16px 20px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; color: #1e40af; font-size: 14px; line-height: 1.6;">
-        <p style="margin: 0;"><strong>&iquest;C&oacute;mo funciona?</strong> Seleccione el tipo de notificaci&oacute;n y reciba en su correo (<strong>{{ auth()->user()->email }}</strong>) un ejemplo de c&oacute;mo le llegar&aacute; cuando ocurra el evento real. Usa los datos de su caso m&aacute;s reciente o, si a&uacute;n no tiene casos, un caso de ejemplo.</p>
+        <p style="margin: 0;"><strong>&iquest;C&oacute;mo funciona?</strong> Seleccione el tipo de notificaci&oacute;n y reciba en su correo (<strong>{{ auth()->user()->email }}</strong>) un ejemplo de c&oacute;mo le llegar&aacute; cuando ocurra el evento real. Usa un caso de demostraci&oacute;n de su firma, as&iacute; que no toca sus casos reales.</p>
     </div>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;">

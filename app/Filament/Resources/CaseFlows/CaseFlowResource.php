@@ -30,9 +30,11 @@ class CaseFlowResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Configuración';
 
-    protected static ?string $modelLabel = 'Flujo de Proceso';
+    protected static ?string $modelLabel = 'Flujo de proceso';
 
-    protected static ?string $pluralModelLabel = 'Flujos de Proceso';
+    protected static ?string $pluralModelLabel = 'Flujos de proceso';
+
+    protected static ?string $navigationLabel = 'Flujos de proceso';
 
     protected static ?int $navigationSort = 34;
 

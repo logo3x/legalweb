@@ -30,9 +30,11 @@ class CaseTypeResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Configuración';
 
-    protected static ?string $modelLabel = 'Tipo de Proceso';
+    protected static ?string $modelLabel = 'Tipo de proceso';
 
-    protected static ?string $pluralModelLabel = 'Tipos de Proceso';
+    protected static ?string $pluralModelLabel = 'Tipos de proceso';
+
+    protected static ?string $navigationLabel = 'Tipos de proceso';
 
     protected static ?int $navigationSort = 33;
 
