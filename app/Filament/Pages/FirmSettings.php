@@ -88,7 +88,7 @@ class FirmSettings extends Page
                     ->visible(fn (): bool => (bool) auth()->user()?->isAdmin())
                     ->schema([
                         Section::make('Logo')
-                            ->description('Aparecera en el panel, correos y portal del cliente.')
+                            ->description('Aparece en el panel, en los correos a sus clientes, en el portal del cliente y en los documentos y PDF que genera.')
                             ->columnSpan(1)
                             ->schema([
                                 FileUpload::make('logo_path')
@@ -104,10 +104,10 @@ class FirmSettings extends Page
                                     ->helperText(new HtmlString(
                                         '<div style="font-size:12px;line-height:1.5;color:#475569;">'
                                         .'<strong style="color:#1E3A5F;">Recomendaciones:</strong><br>'
-                                        .'&bull; <strong>Formato:</strong> PNG con fondo transparente (ideal), JPG o WebP.<br>'
-                                        .'&bull; <strong>Proporcion:</strong> horizontal (ej. 600&times;200 px) o cuadrada (400&times;400 px).<br>'
-                                        .'&bull; <strong>Resolucion minima:</strong> 400 px en su lado mas largo.<br>'
-                                        .'&bull; <strong>Tamano maximo:</strong> 2 MB.<br>'
+                                        .'&bull; <strong>Formato:</strong> PNG con fondo transparente (ideal) o JPG. Un logo WebP se ve en el panel, pero no sale en los PDF.<br>'
+                                        .'&bull; <strong>Proporción:</strong> horizontal (ej. 600&times;200 px) o cuadrada (400&times;400 px).<br>'
+                                        .'&bull; <strong>Resolución mínima:</strong> 400 px en su lado más largo.<br>'
+                                        .'&bull; <strong>Tamaño máximo:</strong> 2 MB.<br>'
                                         .'&bull; Recorte el logo cerca del contenido (sin mucho espacio en blanco alrededor).'
                                         .'</div>'
                                     )),
@@ -117,8 +117,8 @@ class FirmSettings extends Page
                             ->columns(2)
                             ->schema([
                                 TextInput::make('name')
-                                    ->label('Nombre de la Firma')
-                                    ->placeholder('Ej: Rodriguez & Asociados')
+                                    ->label('Nombre de la firma')
+                                    ->placeholder('Ej: Rodríguez & Asociados')
                                     ->required()
                                     ->columnSpanFull(),
                                 TextInput::make('email')
@@ -126,14 +126,14 @@ class FirmSettings extends Page
                                     ->email()
                                     ->required(),
                                 TextInput::make('phone')
-                                    ->label('Telefono')
+                                    ->label('Teléfono')
                                     ->tel()
                                     ->placeholder('Ej: 3101234567'),
                             ]),
                     ]),
                 Section::make('Datos adicionales')
                     ->visible(fn (): bool => (bool) auth()->user()?->isAdmin())
-                    ->description('Esta informacion es opcional. Puede completarla despues.')
+                    ->description('Esta información es opcional. Puede completarla después. El NIT, la razón social, la ciudad y la dirección salen en sus cuentas de cobro y documentos.')
                     ->collapsible()
                     ->collapsed(fn () => auth()->user()->firm?->onboarding_completed ?? false)
                     ->columns(2)
@@ -141,23 +141,23 @@ class FirmSettings extends Page
                         TextInput::make('nit')
                             ->label('NIT'),
                         TextInput::make('legal_name')
-                            ->label('Razon Social'),
+                            ->label('Razón social'),
                         TextInput::make('city')
                             ->label('Ciudad')
-                            ->placeholder('Ej: Bogota'),
+                            ->placeholder('Ej: Bogotá'),
                         TextInput::make('department')
                             ->label('Departamento')
                             ->placeholder('Ej: Cundinamarca'),
                         TextInput::make('address')
-                            ->label('Direccion')
+                            ->label('Dirección')
                             ->columnSpanFull(),
                         TextInput::make('website')
-                            ->label('Sitio Web')
+                            ->label('Sitio web')
                             ->url()
                             ->placeholder('https://'),
                         Textarea::make('description')
-                            ->label('Descripcion')
-                            ->placeholder('Areas de practica, experiencia, etc.')
+                            ->label('Descripción')
+                            ->placeholder('Áreas de práctica, experiencia, etc.')
                             ->columnSpanFull()
                             ->rows(3),
                     ]),
@@ -194,8 +194,8 @@ class FirmSettings extends Page
                     ->visible(fn () => DbSchema::hasColumn('users', 'security_email_enabled'))
                     ->schema([
                         Toggle::make('security_email_enabled')
-                            ->label('Recibir alerta por correo cada que inicie sesion')
-                            ->helperText('Le llegara un correo con la fecha, IP y navegador del inicio de sesion. Es una capa adicional de seguridad similar a la que usan los bancos. Recomendamos mantenerla activa.')
+                            ->label('Recibir un correo cada vez que inicie sesión')
+                            ->helperText('Le llegará un correo con la fecha, la IP y el navegador de cada inicio de sesión. Es una capa adicional de seguridad, como la que usan los bancos. Le recomendamos mantenerla activa.')
                             ->default(true)
                             ->live(),
                     ]),
@@ -207,8 +207,8 @@ class FirmSettings extends Page
                         Placeholder::make('whatsapp_status')
                             ->label('')
                             ->content(fn (): HtmlString => app(WhatsAppService::class)->isConfigured()
-                                ? new HtmlString('<span style="color:#15803d;font-weight:600;">El servicio de WhatsApp esta activo en la plataforma.</span>')
-                                : new HtmlString('<span style="color:#92400e;font-weight:600;">El servicio de WhatsApp aun no esta activo en la plataforma. Puede dejar su numero configurado y empezara a recibir mensajes cuando se active.</span>')),
+                                ? new HtmlString('<span style="color:#15803d;font-weight:600;">El servicio de WhatsApp está activo en la plataforma.</span>')
+                                : new HtmlString('<span style="color:#92400e;font-weight:600;">El servicio de WhatsApp aún no está activo en la plataforma. Puede dejar su número configurado y empezará a recibir mensajes cuando se active.</span>')),
                         Toggle::make('whatsapp_enabled')
                             ->label('Recibir notificaciones por WhatsApp')
                             ->live(),
@@ -216,11 +216,11 @@ class FirmSettings extends Page
                             ->label('Celular de WhatsApp')
                             ->tel()
                             ->placeholder('Ej: 3001234567')
-                            ->helperText('Numero colombiano de 10 digitos o internacional con indicativo (+57...).')
+                            ->helperText('Número colombiano de 10 dígitos o internacional con indicativo (+57...).')
                             ->required(fn (Get $get): bool => (bool) $get('whatsapp_enabled'))
                             ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail): void {
                                 if (filled($value) && ! WhatsAppService::normalizePhone($value)) {
-                                    $fail('El numero de celular no es valido.');
+                                    $fail('El número de celular no es válido.');
                                 }
                             }),
                     ]),
@@ -293,8 +293,8 @@ class FirmSettings extends Page
             $this->js("
                 Swal.fire({
                     icon: 'success',
-                    title: '!Bienvenido a LegalWeb!',
-                    html: '<b>".e($firm->name)."</b> esta lista.<br>Hemos cargado datos de ejemplo para que explores la plataforma.',
+                    title: '¡Bienvenido a LegalWeb!',
+                    html: '<b>".e($firm->name)."</b> está lista.<br>Hemos cargado datos de ejemplo para que explore la plataforma.',
                     confirmButtonText: 'Comenzar',
                     confirmButtonColor: '#3A86FF',
                     showConfirmButton: true,
@@ -337,7 +337,7 @@ class FirmSettings extends Page
                 ->visible(fn (): bool => app(WhatsAppService::class)->isConfigured() && filled(auth()->user()->whatsapp_phone))
                 ->requiresConfirmation()
                 ->modalHeading('Enviar mensaje de prueba')
-                ->modalDescription(fn (): string => 'Se enviara un WhatsApp de prueba a '.auth()->user()->whatsapp_phone.'. Si no tiene plantilla aprobada, el mensaje solo llega si usted escribio al numero de LegalWeb en las ultimas 24 horas.')
+                ->modalDescription(fn (): string => 'Se enviará un WhatsApp de prueba a '.auth()->user()->whatsapp_phone.'. Si no tiene plantilla aprobada, el mensaje solo llega si usted escribió al número de LegalWeb en las últimas 24 horas.')
                 ->action(function (WhatsAppService $whatsApp): void {
                     $user = auth()->user();
 
@@ -358,23 +358,23 @@ class FirmSettings extends Page
                         $user->whatsapp_phone,
                         'reminder.due.lawyer',
                         [1 => $user->name, 2 => 'Mensaje de prueba', 3 => now()->format('d/m/Y H:i'), 4 => url('/admin')],
-                        "LegalWeb - Hola {$user->name}, este es un mensaje de prueba. Sus notificaciones por WhatsApp estan funcionando.",
+                        "LegalWeb - Hola {$user->name}, este es un mensaje de prueba. Sus notificaciones por WhatsApp están funcionando.",
                     );
 
                     Notification::make()
                         ->title($sent ? 'Mensaje enviado' : 'No se pudo enviar')
-                        ->body($sent ? 'Revise su WhatsApp.' : 'Twilio rechazo el mensaje. El detalle quedo en el log del sistema.')
+                        ->body($sent ? 'Revise su WhatsApp.' : 'Twilio rechazó el mensaje. El detalle quedó en el registro del sistema.')
                         ->status($sent ? 'success' : 'danger')
                         ->send();
                 }),
             Action::make('replay_tour')
-                ->label('Volver a ver tour')
+                ->label('Volver a ver el tour')
                 ->icon('heroicon-o-academic-cap')
                 ->color('gray')
                 ->requiresConfirmation()
                 ->modalHeading('Reiniciar el tour guiado')
-                ->modalDescription('Le mostraremos nuevamente el tour introductorio con las funcionalidades principales de la plataforma.')
-                ->modalSubmitActionLabel('Si, mostrar tour')
+                ->modalDescription('Le mostraremos de nuevo el recorrido por las funciones principales de la plataforma.')
+                ->modalSubmitActionLabel('Sí, mostrar el tour')
                 ->action(function () {
                     try {
                         auth()->user()->update(['tour_completed_at' => null]);

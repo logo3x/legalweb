@@ -1,5 +1,8 @@
 {{-- Estilos de pulido para el panel admin: motion, jerarquia, micro-interacciones --}}
 <style>
+    /* Vista previa del logo al subirlo: fondo claro para que se vean los logos oscuros o con fondo transparente */
+    .filepond--image-preview { background: #F1F5F9 !important; }
+
     /* Curves premium */
     .fi-section, .fi-wi, .fi-card, .fi-btn, .fi-link,
     .fi-ta-row, .fi-input, .fi-select-input {

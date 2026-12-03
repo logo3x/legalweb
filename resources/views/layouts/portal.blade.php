@@ -20,13 +20,13 @@
 <body style="background: #f8fafc; min-height: 100vh; margin: 0;">
     {{-- Header --}}
     <header class="portal-gradient" style="padding: 0;">
-        <div style="max-width: 900px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;">
+        <div style="max-width: 900px; margin: 0 auto; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;">
             <div style="display: flex; align-items: center; gap: 12px;">
                 @if(isset($portalToken))
                     <a href="{{ route('portal.show', $portalToken) }}" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
                 @endif
                     @if(isset($firmLogo) && $firmLogo)
-                        <img src="{{ $firmLogo }}" alt="Logo" style="height: 36px; width: 36px; border-radius: 8px; object-fit: cover; border: 2px solid rgba(255,255,255,0.3);">
+                        <img src="{{ $firmLogo }}" alt="Logo" style="height: 40px; width: auto; max-width: 130px; object-fit: contain; background: #fff; border-radius: 8px; padding: 4px 6px; box-sizing: border-box;">
                     @endif
                     <div>
                         <div style="font-size: 15px; font-weight: 700; color: #fff;">
@@ -42,7 +42,7 @@
                     </a>
                 @endif
             </div>
-            <div style="display: flex; align-items: center; gap: 16px; font-size: 12px;">
+            <div style="display: flex; align-items: center; gap: 16px; font-size: 12px; white-space: nowrap;">
                 @if(isset($portalToken))
                     <a href="{{ route('portal.show', $portalToken) }}" style="color: rgba(255,255,255,0.8); text-decoration: none; display: flex; align-items: center; gap: 4px;">
                         <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
