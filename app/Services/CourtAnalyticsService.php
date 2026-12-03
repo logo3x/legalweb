@@ -123,8 +123,17 @@ class CourtAnalyticsService
         return $values === [] ? null : round(array_sum($values) / count($values), 1);
     }
 
+    /**
+     * Une variantes del mismo despacho ("JUZGADO 01  CIVIL" y "Juzgado 01 Civil") y deja los conectores en minuscula.
+     */
     private function normalizeCourt(string $court): string
     {
-        return mb_convert_case(trim(preg_replace('/\s+/', ' ', $court)), MB_CASE_TITLE, 'UTF-8');
+        $title = mb_convert_case(trim(preg_replace('/\s+/', ' ', $court)), MB_CASE_TITLE, 'UTF-8');
+
+        return preg_replace_callback(
+            '/(?<=\s)(De|Del|La|Las|Los|El|Y|E|En|Para|Con)(?=\s)/u',
+            fn (array $match): string => mb_strtolower($match[1], 'UTF-8'),
+            $title,
+        );
     }
 }

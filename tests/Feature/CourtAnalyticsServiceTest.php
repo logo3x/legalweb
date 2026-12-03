@@ -59,6 +59,19 @@ class CourtAnalyticsServiceTest extends TestCase
         $this->assertSame('Juzgado 02 Laboral', $data['fastest']['court']);
     }
 
+    public function test_court_names_keep_connectors_in_lowercase(): void
+    {
+        $firm = Firm::factory()->create();
+        LegalCase::factory()->create(['firm_id' => $firm->id, 'court' => 'JUZGADO 005 CIVIL DEL CIRCUITO DE BOGOTA']);
+        LegalCase::factory()->create(['firm_id' => $firm->id, 'court' => 'Juzgado 005 Civil del Circuito de Bogota']);
+        LegalCase::factory()->create(['firm_id' => $firm->id, 'court' => 'JUZGADO 002 DE FAMILIA DE BOGOTA']);
+
+        $data = app(CourtAnalyticsService::class)->forFirm($firm->id);
+        $courts = collect($data['courts'])->pluck('court')->all();
+
+        $this->assertSame(['Juzgado 005 Civil del Circuito de Bogota', 'Juzgado 002 de Familia de Bogota'], $courts);
+    }
+
     public function test_firm_without_cases_returns_empty_stats(): void
     {
         $data = app(CourtAnalyticsService::class)->forFirm(Firm::factory()->create()->id);
