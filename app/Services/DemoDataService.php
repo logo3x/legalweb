@@ -587,7 +587,7 @@ class DemoDataService
             'legal_case_id' => $cases[0]->id,
             'status' => 'ok',
             'nuevas_actuaciones' => 12,
-            'mensaje' => '12 nueva(s) actuacion(es) de 12 totales',
+            'mensaje' => '12 nueva(s) actuación(es) de 12 totales',
             'origen' => 'manual',
             'created_at' => now()->subDays(7),
         ]);
@@ -605,7 +605,7 @@ class DemoDataService
             'legal_case_id' => $cases[0]->id,
             'status' => 'ok',
             'nuevas_actuaciones' => 1,
-            'mensaje' => '1 nueva(s) actuacion(es) de 12 totales',
+            'mensaje' => '1 nueva(s) actuación(es) de 12 totales',
             'origen' => 'automatico',
             'created_at' => now()->subHours(6),
         ]);
@@ -615,7 +615,7 @@ class DemoDataService
             'legal_case_id' => $cases[1]->id,
             'status' => 'ok',
             'nuevas_actuaciones' => 4,
-            'mensaje' => '4 nueva(s) actuacion(es) de 4 totales',
+            'mensaje' => '4 nueva(s) actuación(es) de 4 totales',
             'origen' => 'manual',
             'created_at' => now()->subDays(3),
         ]);

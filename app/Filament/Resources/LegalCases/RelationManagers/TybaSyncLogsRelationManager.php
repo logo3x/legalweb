@@ -39,7 +39,7 @@ class TybaSyncLogsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->description(fn () => 'Sincronizacion automatica diaria a las 3:00 AM. Notificaciones al correo del abogado ('.$this->getOwnerRecord()->user?->email.') cuando hay novedades. Las actuaciones importantes generan recordatorios en su agenda.')
+            ->description(fn () => 'LegalWeb consulta este proceso cada noche a las 3:00 a. m. Si hay novedades, le avisa al correo ('.$this->getOwnerRecord()->user?->email.') y en la campanita. Las actuaciones importantes crean recordatorios en su agenda.')
             ->columns([
                 TextColumn::make('created_at')
                     ->label('Fecha')
@@ -75,6 +75,11 @@ class TybaSyncLogsRelationManager extends RelationManager
                         'manual' => 'info',
                         'automatico' => 'gray',
                         default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'manual' => 'Manual',
+                        'automatico' => 'Automática',
+                        default => $state,
                     }),
             ])
             ->recordActions([

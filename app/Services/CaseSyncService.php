@@ -205,7 +205,7 @@ class CaseSyncService
         $hasChanges = $newCount > 0 || $fieldChanges !== [];
 
         $mensaje = match (true) {
-            $newCount > 0 => "{$newCount} nueva(s) actuacion(es) de {$total} totales",
+            $newCount > 0 => "{$newCount} nueva(s) actuación(es) de {$total} totales",
             $fieldChanges !== [] => count($fieldChanges).' dato(s) del proceso cambiaron',
             default => "Sin novedades. {$total} actuaciones verificadas",
         };
@@ -549,7 +549,7 @@ class CaseSyncService
 
         if (! empty($actuacion['fecha_final'])) {
             $dueDate = $this->parseDate($actuacion['fecha_final']);
-            $fuenteFecha = 'Termino tomado de la Rama Judicial';
+            $fuenteFecha = 'Término tomado de la Rama Judicial';
         }
 
         if (! $dueDate && ! empty($actuacion['anotacion'])) {
@@ -560,11 +560,11 @@ class CaseSyncService
                 $dueDate = $this->extractScheduledDate($actuacion['anotacion'], $date);
 
                 if ($dueDate) {
-                    $fuenteFecha = 'Fecha detectada en la anotacion de la actuacion';
+                    $fuenteFecha = 'Fecha detectada en la anotación de la actuación';
                     $isScheduledEvent = true;
                     $alertRules ??= [
                         'dias' => 0, 'tipo_recordatorio' => 'audiencia', 'prioridad_minima' => 'alta',
-                        'descripcion' => 'Se programo una diligencia. Verificar fecha y preparar.',
+                        'descripcion' => 'Se programó una diligencia. Verificar fecha y preparar.',
                     ];
                 }
             }
