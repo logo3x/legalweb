@@ -57,7 +57,7 @@ class ListLegalCases extends ListRecords
 
         return "Su plan vigila {$limit} procesos. {$paused} ".($paused === 1 ? 'proceso queda' : 'procesos quedan')
             .' sin vigilancia: se conservan completos, pero no los consultamos en la Rama ni le avisamos. '
-            .'Elija cuáles vigilar con el filtro «Sin vigilancia por el plan», o pase al plan '.$monitoring->recommendedPlanName().' en «Mi plan».';
+            .'Elija cuáles vigilar con el filtro «Sin vigilancia por el plan», o pase al plan '.$monitoring->recommendedPlanName().' en «Mi Plan».';
     }
 
     public function getTabs(): array
@@ -405,7 +405,7 @@ class ListLegalCases extends ListRecords
         }
 
         Notification::make()
-            ->title('Alcanzo el limite de casos activos')
+            ->title('Alcanzó el límite de casos activos')
             ->body($message)
             ->warning()
             ->persistent()

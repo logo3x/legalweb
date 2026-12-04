@@ -138,7 +138,7 @@ class PlanLimitsTest extends TestCase
             ->fillForm(['status' => 'abierto'])
             ->call('save')
             ->assertHasNoFormErrors()
-            ->assertNotified('Alcanzo el limite de casos activos');
+            ->assertNotified('Alcanzó el límite de casos activos');
 
         $this->assertSame('cerrado', $closed->fresh()->status);
     }
@@ -178,7 +178,7 @@ class PlanLimitsTest extends TestCase
 
         Livewire::test(TeamMembers::class)
             ->callAction('invite', ['email' => 'nuevo@example.com', 'role' => 'abogado'])
-            ->assertNotified('Alcanzo el limite de usuarios de su plan');
+            ->assertNotified('Alcanzó el límite de usuarios de su plan');
 
         $this->assertDatabaseMissing('firm_invitations', ['email' => 'nuevo@example.com']);
     }
@@ -275,7 +275,7 @@ class PlanLimitsTest extends TestCase
         Livewire::test(PlanOverview::class)->assertSee('Prueba gratuita')->assertSee('20 días de prueba');
 
         $subscription->update(['trial_ends_at' => now()->subDay()]);
-        Livewire::test(PlanOverview::class)->assertSee('Plan Gratuito')->assertSee('0 de 5 casos activos')->assertSee('Mejorar plan');
+        Livewire::test(PlanOverview::class)->assertSee('Plan Gratuito')->assertSee('0 de 5 procesos vigilados')->assertSee('Mejorar plan');
 
         // En un plan pagado holgado el bloque no aparece en el Escritorio: no hay nada que decidir.
         $this->subscribe($this->firmPlan);

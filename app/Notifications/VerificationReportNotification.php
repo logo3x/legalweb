@@ -49,7 +49,7 @@ class VerificationReportNotification extends Notification implements ShouldQueue
             ->line("**{$s['ok']}** al día · **{$s['error']}** con error de consulta · **{$s['stale']}** sin consulta reciente · **{$s['new_events']}** actuaciones nuevas en la semana.");
 
         if (($s['paused'] ?? 0) > 0) {
-            $mail->line("**{$s['paused']}** ".($s['paused'] === 1 ? 'proceso está' : 'procesos están').' sin vigilancia porque su plan no alcanza: no los consultamos ni le avisamos. Elija cuáles vigilar en Casos o mejore su plan en «Mi plan».');
+            $mail->line("**{$s['paused']}** ".($s['paused'] === 1 ? 'proceso está' : 'procesos están').' sin vigilancia porque su plan no alcanza: no los consultamos ni le avisamos. Elija cuáles vigilar en Casos o mejore su plan en «Mi Plan».');
         }
 
         if ($attention > 0) {

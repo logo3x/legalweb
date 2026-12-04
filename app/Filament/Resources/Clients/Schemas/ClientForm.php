@@ -65,7 +65,7 @@ class ClientForm
                                     ->disabled(fn (): bool => ! self::firmHasMonitoring())
                                     ->helperText(fn (): string => self::firmHasMonitoring()
                                         ? 'Viene activa. Cada noche buscamos al cliente en la Rama Judicial (por su nombre, porque la Rama ya no permite buscar por cédula) y le avisamos por correo si aparece en un proceso que aún no está en LegalWeb. Para desactivarla, apague este interruptor; para varios clientes a la vez, selecciónelos en la lista de Clientes y use «Desactivar vigilancia».'
-                                        : 'La vigilancia de clientes está incluida en los planes Profesional y Firma. Mejore su plan en «Mi plan».')
+                                        : 'La vigilancia de clientes está incluida en los planes Profesional y Firma. Mejore su plan en «Mi Plan».')
                                     ->columnSpanFull(),
                                 Toggle::make('whatsapp_enabled')
                                     ->visible(fn (): bool => WhatsAppService::isEnabled())

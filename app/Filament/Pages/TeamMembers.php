@@ -106,7 +106,7 @@ class TeamMembers extends Page
 
                     if (! $firm->planLimits()->canInviteUser()) {
                         Notification::make()
-                            ->title('Alcanzo el limite de usuarios de su plan')
+                            ->title('Alcanzó el límite de usuarios de su plan')
                             ->body(FirmPlan::upgradeMessage('Su plan permite '.$firm->planLimits()->maxUsers().' usuario(s), contando las invitaciones pendientes.'))
                             ->warning()
                             ->persistent()

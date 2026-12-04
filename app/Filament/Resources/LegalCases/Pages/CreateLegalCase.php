@@ -19,7 +19,7 @@ class CreateLegalCase extends CreateRecord
 
         if ($firm && ! $firm->planLimits()->canAddActiveCase()) {
             Notification::make()
-                ->title('Alcanzo el limite de casos activos')
+                ->title('Alcanzó el límite de casos activos')
                 ->body(FirmPlan::upgradeMessage('El plan '.$firm->planLimits()->label().' permite '.$firm->planLimits()->maxActiveCases().' casos activos. Puede cerrar o archivar un caso, o'))
                 ->warning()
                 ->persistent()

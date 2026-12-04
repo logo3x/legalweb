@@ -146,7 +146,7 @@ class CaseSpreadsheetImporter
         $status = $this->status($values['estado'] ?? null);
 
         if (in_array($status, FirmPlan::ACTIVE_STATUSES, true) && ! $firm->planLimits()->canAddActiveCase()) {
-            return $fail('Alcanzo el limite de casos activos de su plan.', 'limite');
+            return $fail('Alcanzó el límite de casos activos de su plan.', 'limite');
         }
 
         $client = $this->resolveClient($values, $firm);

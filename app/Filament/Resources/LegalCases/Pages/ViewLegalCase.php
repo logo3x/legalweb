@@ -494,7 +494,7 @@ class ViewLegalCase extends ViewRecord
 
         $generate = function (?string $modelKey) use ($task, $failureMessage): array {
             if (! $this->aiAllowed()) {
-                return ['result' => 'Alcanzo el limite de consultas de IA. Revise "Mi Plan" o intente de nuevo mas tarde.', 'meta' => '', 'model' => $modelKey];
+                return ['result' => 'Alcanzó el límite de consultas de IA. Revise «Mi Plan» o intente de nuevo más tarde.', 'meta' => '', 'model' => $modelKey];
             }
 
             $ai = app(AIService::class)->usingModel($modelKey);
@@ -562,7 +562,7 @@ class ViewLegalCase extends ViewRecord
 
         if ($limits && ! $limits->canUseAi()) {
             Notification::make()
-                ->title('Uso las consultas de IA de este mes')
+                ->title('Usó las consultas de IA de este mes')
                 ->body(FirmPlan::upgradeMessage('El plan '.$limits->label().' incluye '.$limits->aiMonthlyLimit().' consultas de IA al mes.'))
                 ->warning()
                 ->persistent()

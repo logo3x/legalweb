@@ -216,6 +216,6 @@ class FirmPlan
      */
     public static function upgradeMessage(string $what): string
     {
-        return "{$what} Mejore su plan en \"Mi Plan\" para seguir sin limites.";
+        return "{$what} Mejore su plan en «Mi Plan» para seguir sin límites.";
     }
 }

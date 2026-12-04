@@ -5,8 +5,10 @@
     $planName = $limits?->label() ?? 'Sin plan';
     $showUpgrade = in_array($tier, ['trial', 'free'], true);
 
-    $activeCases = $limits?->activeCasesCount() ?? 0;
+    $monitoring = $firm ? \App\Services\CaseMonitoring::for($firm) : null;
     $maxCases = $limits?->maxActiveCases();
+    $monitored = $monitoring?->monitoredCount() ?? 0;
+    $paused = $maxCases !== null ? ($monitoring?->pausedCount() ?? 0) : 0;
     $maxUsers = $limits?->maxUsers();
     $seats = $limits?->seatsUsed() ?? 1;
     $aiLimit = $limits?->aiMonthlyLimit();
@@ -21,20 +23,21 @@
         $leftNote = "<strong>{$daysLeft} días</strong> restantes";
         $rightNote = 'Desde el '.$limitsStart->format('d/m/Y').': plan Gratuito';
     } elseif ($maxCases !== null) {
-        $percent = min(100, max(3, round(($activeCases / max(1, $maxCases)) * 100)));
-        $barColor = $percent >= 100 ? '#ef4444' : ($percent >= 80 ? '#f59e0b' : '#10b981');
-        $subtitle = "{$activeCases} de {$maxCases} casos activos";
-        $leftNote = "<strong>{$activeCases}</strong> casos activos";
-        $rightNote = "Límite: <strong>{$maxCases}</strong>";
+        // Procesos vigilados frente al cupo del plan; los que no caben se conservan, sin vigilancia.
+        $percent = min(100, max(3, round(($monitored / max(1, $maxCases)) * 100)));
+        $barColor = $paused > 0 ? '#ef4444' : ($percent >= 80 ? '#f59e0b' : '#10b981');
+        $subtitle = "{$monitored} de {$maxCases} procesos vigilados";
+        $leftNote = "<strong>{$monitored}</strong> vigilados".($paused > 0 ? " · <strong>{$paused}</strong> sin vigilancia" : '');
+        $rightNote = "Su plan vigila <strong>{$maxCases}</strong>";
     } else {
         $percent = null;
-        $subtitle = 'Casos ilimitados'.($maxUsers ? " · {$seats} de {$maxUsers} usuarios" : '');
+        $subtitle = 'Todos sus procesos vigilados'.($maxUsers ? " · {$seats} de {$maxUsers} usuarios" : '');
     }
 
     $features = [
-        ['label' => $maxCases === null ? 'Casos ilimitados' : "{$maxCases} casos activos", 'active' => true],
-        ['label' => ($maxUsers ?? 'Usuarios').($maxUsers ? ' usuario(s)' : ' ilimitados'), 'active' => true],
-        ['label' => $aiLimit === null ? 'Asistente IA' : "IA: {$aiUsed}/{$aiLimit} este mes", 'active' => true],
+        ['label' => $maxCases === null ? 'Todos sus procesos vigilados' : "{$maxCases} procesos vigilados", 'active' => true],
+        ['label' => $maxUsers === null ? 'Usuarios sin límite' : ($maxUsers === 1 ? '1 usuario' : "{$maxUsers} usuarios"), 'active' => true],
+        ['label' => $aiLimit === null ? 'Asistente IA sin límite' : "IA: {$aiUsed} de {$aiLimit} este mes", 'active' => true],
         ...(\App\Services\WhatsAppService::isEnabled() ? [['label' => 'Avisos por WhatsApp', 'active' => $limits?->hasWhatsApp() ?? true]] : []),
         ['label' => 'Vigilancia de clientes', 'active' => $limits?->hasClientMonitoring() ?? true],
         ['label' => ($limits?->syncEveryDays() ?? 1) > 1 ? 'Rama Judicial semanal' : 'Rama Judicial diaria', 'active' => true],
