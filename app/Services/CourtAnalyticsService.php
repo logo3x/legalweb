@@ -45,7 +45,7 @@ class CourtAnalyticsService
             ->map(fn (Collection $events): Collection => $events->pluck('event_date'));
 
         $courts = $cases
-            ->groupBy(fn (LegalCase $case): string => $this->normalizeCourt($case->court))
+            ->groupBy(fn (LegalCase $case): string => self::normalizeCourt($case->court))
             ->map(fn (Collection $courtCases, string $court): array => $this->courtStats($court, $courtCases, $eventDates))
             ->sortByDesc('total_cases')
             ->values();
@@ -126,7 +126,7 @@ class CourtAnalyticsService
     /**
      * Une variantes del mismo despacho ("JUZGADO 01  CIVIL" y "Juzgado 01 Civil") y deja los conectores en minuscula.
      */
-    private function normalizeCourt(string $court): string
+    public static function normalizeCourt(string $court): string
     {
         $title = mb_convert_case(trim(preg_replace('/\s+/', ' ', $court)), MB_CASE_TITLE, 'UTF-8');
 

@@ -9,6 +9,11 @@ class CreateClient extends CreateRecord
 {
     protected static string $resource = ClientResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Crear cliente';
+    }
+
     /**
      * Desde Buscar procesos llega el documento (y el nombre) de la persona consultada.
      */

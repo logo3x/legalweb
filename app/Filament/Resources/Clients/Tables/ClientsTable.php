@@ -36,11 +36,12 @@ class ClientsTable
                     ->weight('medium')
                     ->description(fn (Client $record): string => trim("{$record->document_type} {$record->document_number}").($record->is_demo ? ' · Ejemplo' : '')),
                 // Sin correo no se le pueden enviar avisos: se marca para que el abogado lo complete.
+                // El texto «Sin correo» va en el estado (no como placeholder) para que lleve el color y el icono de alerta.
                 TextColumn::make('email')
                     ->label('Contacto')
+                    ->state(fn (Client $record): string => $record->email ?: 'Sin correo')
                     ->searchable(['email', 'phone'])
                     ->description(fn (Client $record): ?string => $record->phone ?: null)
-                    ->placeholder('Sin correo')
                     ->color(fn (Client $record): ?string => blank($record->email) ? 'warning' : null)
                     ->icon(fn (Client $record): ?string => blank($record->email) ? 'heroicon-m-exclamation-circle' : null)
                     ->tooltip(fn (Client $record): ?string => blank($record->email) ? 'Agregue el correo para poder avisarle de sus actuaciones.' : null),
@@ -56,7 +57,7 @@ class ClientsTable
                     ->placeholder('—')
                     ->tooltip(fn (Client $record): ?string => $record->process_monitoring_enabled
                         ? ($record->process_monitoring_last_at ? 'Última revisión: '.$record->process_monitoring_last_at->format('d/m/Y H:i') : 'Aún sin revisar')
-                        : 'Cada noche buscamos su documento en la Rama Judicial y le avisamos si aparece en procesos nuevos.'),
+                        : 'Cada noche buscamos al cliente por su nombre en la Rama Judicial y le avisamos si aparece en procesos nuevos.'),
                 TextColumn::make('city')
                     ->label('Ciudad')
                     ->sortable()

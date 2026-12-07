@@ -20,7 +20,8 @@ class ListClients extends ListRecords
                 ->color('gray')
                 ->url(route('filament.admin.pages.buscar-procesos-tyba'))
                 ->tooltip('Consultar procesos en la Rama Judicial por nombre, sin necesidad de tener al cliente registrado'),
-            CreateAction::make(),
+            CreateAction::make()
+                ->label('Crear cliente'),
         ];
     }
 }
