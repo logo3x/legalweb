@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\CaseEvents\Schemas;
 
 use App\Filament\Resources\CaseEvents\CaseEventResource;
+use App\Models\CaseEvent;
 use App\Models\LegalCase;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -55,24 +56,18 @@ class CaseEventForm
                     ->label('Descripción')
                     ->columnSpanFull(),
                 DateTimePicker::make('event_date')
-                    ->label('Fecha del Evento')
+                    ->label('Fecha')
                     ->required(),
                 Select::make('event_type')
-                    ->label('Tipo de Evento')
-                    ->options([
-                        'actuacion' => 'Actuación',
-                        'audiencia' => 'Audiencia',
-                        'notificacion' => 'Notificación',
-                        'memorial' => 'Memorial',
-                        'auto' => 'Auto',
-                        'sentencia' => 'Sentencia',
-                    ])
+                    ->label('Tipo')
+                    ->options(CaseEvent::TYPE_LABELS)
                     ->required()
                     ->default('actuacion'),
                 Toggle::make('is_milestone')
                     ->label('Hito importante'),
                 Select::make('user_id')
                     ->label('Registrado por')
+                    ->default(fn (): ?int => auth()->id())
                     ->relationship('user', 'name', fn ($query) => $query->where('firm_id', auth()->user()->firm_id))
                     ->searchable()
                     ->preload(),

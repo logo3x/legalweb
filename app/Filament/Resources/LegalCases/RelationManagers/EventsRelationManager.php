@@ -84,24 +84,18 @@ class EventsRelationManager extends RelationManager
                             }),
                     ]),
                 DateTimePicker::make('event_date')
-                    ->label('Fecha del Evento')
+                    ->label('Fecha')
                     ->required(),
                 Select::make('event_type')
                     ->label('Tipo')
-                    ->options([
-                        'actuacion' => 'Actuación',
-                        'audiencia' => 'Audiencia',
-                        'notificacion' => 'Notificación',
-                        'memorial' => 'Memorial',
-                        'auto' => 'Auto',
-                        'sentencia' => 'Sentencia',
-                    ])
+                    ->options(CaseEvent::TYPE_LABELS)
                     ->required()
                     ->default('actuacion'),
                 Toggle::make('is_milestone')
                     ->label('Hito importante'),
                 Select::make('user_id')
                     ->label('Registrado por')
+                    ->default(fn (): ?int => auth()->id())
                     ->relationship('user', 'name', fn ($query) => $query->where('firm_id', auth()->user()->firm_id))
                     ->searchable()
                     ->preload(),
@@ -123,10 +117,11 @@ class EventsRelationManager extends RelationManager
                     ->weight(fn ($record) => $record->created_at?->gt(now()->subHours(24)) ? 'bold' : null)
                     ->icon(fn ($record) => $record->created_at?->gt(now()->subHours(24)) ? 'heroicon-s-sparkles' : null)
                     ->iconColor('warning')
-                    ->tooltip(fn ($record) => $record->created_at?->gt(now()->subHours(24)) ? 'Nueva - detectada en ultima sincronizacion' : null),
+                    ->tooltip(fn ($record) => $record->created_at?->gt(now()->subHours(24)) ? 'Nueva: llegó en la última sincronización' : null),
                 TextColumn::make('event_type')
                     ->label('Tipo')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => CaseEvent::TYPE_LABELS[$state] ?? ucfirst($state))
                     ->color(fn (string $state): string => match ($state) {
                         'audiencia' => 'warning',
                         'sentencia' => 'success',
@@ -148,7 +143,7 @@ class EventsRelationManager extends RelationManager
             ->defaultSort('event_date', 'desc')
             ->headerActions([
                 CreateAction::make()
-                    ->label('Nueva Actuación'),
+                    ->label('Nueva actuación'),
             ])
             ->recordActions([
                 $this->ramaDocumentsAction(),

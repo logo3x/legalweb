@@ -27,6 +27,18 @@ class CaseEvent extends Model
     /** @use HasFactory<CaseEventFactory> */
     use HasFactory;
 
+    /**
+     * Nombre visible de cada tipo de actuación.
+     */
+    public const TYPE_LABELS = [
+        'actuacion' => 'Actuación',
+        'audiencia' => 'Audiencia',
+        'notificacion' => 'Notificación',
+        'memorial' => 'Memorial',
+        'auto' => 'Auto',
+        'sentencia' => 'Sentencia',
+    ];
+
     protected function casts(): array
     {
         return [
