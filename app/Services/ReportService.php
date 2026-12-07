@@ -11,6 +11,16 @@ use App\Models\User;
 
 class ReportService
 {
+    /**
+     * Orden en que se muestran los estados: del caso recién creado al archivado.
+     */
+    private const STATUS_ORDER = ['abierto', 'en_progreso', 'en_espera', 'cerrado', 'archivado'];
+
+    /**
+     * Orden en que se muestran las prioridades: de la más urgente a la más baja.
+     */
+    private const PRIORITY_ORDER = ['urgente', 'alta', 'media', 'baja'];
+
     public function getFirmReport(Firm $firm): array
     {
         $firmFilter = fn ($q) => $q->withoutGlobalScopes()->where('firm_id', $firm->id);
@@ -24,6 +34,7 @@ class ReportService
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status')
+            ->sortBy(fn ($total, $status): int => array_search($status, self::STATUS_ORDER, true) === false ? 99 : array_search($status, self::STATUS_ORDER, true))
             ->toArray();
 
         $casesByType = LegalCase::withoutGlobalScopes()
@@ -39,6 +50,7 @@ class ReportService
             ->selectRaw('priority, count(*) as total')
             ->groupBy('priority')
             ->pluck('total', 'priority')
+            ->sortBy(fn ($total, $priority): int => array_search($priority, self::PRIORITY_ORDER, true) === false ? 99 : array_search($priority, self::PRIORITY_ORDER, true))
             ->toArray();
 
         $casesByLawyer = LegalCase::withoutGlobalScopes()
@@ -64,40 +76,16 @@ class ReportService
             ->count();
 
         $closedCases = $casesByStatus['cerrado'] ?? 0;
-        $avgDaysPerCase = 0;
 
-        if ($closedCases > 0) {
-            $avgDays = LegalCase::withoutGlobalScopes()
-                ->where('firm_id', $firm->id)
-                ->where('status', 'cerrado')
-                ->whereNotNull('started_at')
-                ->whereNotNull('closed_at')
-                ->selectRaw('AVG(DATEDIFF(closed_at, started_at)) as avg_days')
-                ->value('avg_days');
-
-            $avgDaysPerCase = round($avgDays ?? 0);
-        }
-
-        // Analitica de despachos
-        $courtStats = LegalCase::withoutGlobalScopes()
+        $closedDurations = LegalCase::withoutGlobalScopes()
             ->where('firm_id', $firm->id)
-            ->whereNotNull('court')
-            ->where('court', '!=', '')
-            ->selectRaw('court, count(*) as total_cases,
-                SUM(CASE WHEN status = "cerrado" THEN 1 ELSE 0 END) as cerrados,
-                AVG(CASE WHEN status = "cerrado" AND started_at IS NOT NULL AND closed_at IS NOT NULL THEN DATEDIFF(closed_at, started_at) ELSE NULL END) as avg_dias')
-            ->groupBy('court')
-            ->orderByDesc('total_cases')
-            ->limit(10)
-            ->get()
-            ->map(fn ($c) => [
-                'despacho' => $c->court,
-                'total_cases' => $c->total_cases,
-                'cerrados' => $c->cerrados,
-                'activos' => $c->total_cases - $c->cerrados,
-                'avg_dias' => $c->avg_dias ? round($c->avg_dias) : null,
-            ])
-            ->toArray();
+            ->where('status', 'cerrado')
+            ->whereNotNull('started_at')
+            ->whereNotNull('closed_at')
+            ->get(['started_at', 'closed_at'])
+            ->map(fn (LegalCase $case): int => (int) $case->started_at->diffInDays($case->closed_at));
+
+        $avgDaysPerCase = $closedDurations->isEmpty() ? 0 : (int) round($closedDurations->avg());
 
         // Actuaciones por tipo (top 10)
         $eventsByType = CaseEvent::whereIn('legal_case_id', $caseIds)
@@ -108,13 +96,12 @@ class ReportService
             ->pluck('total', 'title')
             ->toArray();
 
-        // Actividad por mes (ultimos 6 meses)
+        // Actividad por mes (los últimos 6 meses, contando el actual). Se agrupa en PHP para que funcione igual en MySQL y en SQLite.
         $monthlyActivity = CaseEvent::whereIn('legal_case_id', $caseIds)
-            ->where('event_date', '>=', now()->subMonths(6))
-            ->selectRaw('DATE_FORMAT(event_date, "%Y-%m") as mes, count(*) as total')
-            ->groupBy('mes')
-            ->orderBy('mes')
-            ->pluck('total', 'mes')
+            ->where('event_date', '>=', now()->subMonthsNoOverflow(5)->startOfMonth())
+            ->pluck('event_date')
+            ->countBy(fn ($date): string => $date->format('Y-m'))
+            ->sortKeys()
             ->toArray();
 
         return [
@@ -134,8 +121,8 @@ class ReportService
             'avg_days_per_case' => $avgDaysPerCase,
             'status_labels' => [
                 'abierto' => 'Abierto',
-                'en_progreso' => 'En Progreso',
-                'en_espera' => 'En Espera',
+                'en_progreso' => 'En progreso',
+                'en_espera' => 'En espera',
                 'cerrado' => 'Cerrado',
                 'archivado' => 'Archivado',
             ],
@@ -145,7 +132,6 @@ class ReportService
                 'alta' => 'Alta',
                 'urgente' => 'Urgente',
             ],
-            'court_stats' => $courtStats,
             'events_by_type' => $eventsByType,
             'monthly_activity' => $monthlyActivity,
         ];

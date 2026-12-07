@@ -66,7 +66,7 @@ class AdminPagesRenderTest extends TestCase
         $this->actingAs($this->user)
             ->get('/admin/analitica-despachos')
             ->assertOk()
-            ->assertSee('Aun no hay casos con despacho asignado');
+            ->assertSee('Aún no hay casos con despacho asignado');
     }
 
     public function test_case_view_renders_with_sync_changes(): void

@@ -9,7 +9,7 @@ class CasesByStatusChart extends ApexChartWidget
 {
     protected static ?string $chartId = 'casesByStatusChart';
 
-    protected static ?string $heading = 'Casos por Estado';
+    protected static ?string $heading = 'Casos por estado';
 
     protected static ?int $sort = 3;
 
@@ -40,8 +40,8 @@ class CasesByStatusChart extends ApexChartWidget
 
         $labels = [
             'abierto' => 'Abierto',
-            'en_progreso' => 'En Progreso',
-            'en_espera' => 'En Espera',
+            'en_progreso' => 'En progreso',
+            'en_espera' => 'En espera',
             'cerrado' => 'Cerrado',
             'archivado' => 'Archivado',
         ];
@@ -53,6 +53,8 @@ class CasesByStatusChart extends ApexChartWidget
             'cerrado' => '#10B981',
             'archivado' => '#EF4444',
         ];
+
+        $statuses = $statuses->sortBy(fn ($count, $status): int => array_search($status, array_keys($labels), true) === false ? 99 : array_search($status, array_keys($labels), true));
 
         $data = $statuses->mapWithKeys(fn ($count, $status) => [
             $labels[$status] ?? $status => (int) $count,
@@ -70,7 +72,8 @@ class CasesByStatusChart extends ApexChartWidget
             'xaxis' => ['categories' => $data->keys()->toArray()],
             'colors' => collect($statuses->keys())->map(fn ($s) => $colors[$s] ?? '#6B7280')->values()->toArray() ?: ['#6B7280'],
             'plotOptions' => [
-                'bar' => ['distributed' => true, 'borderRadius' => 4],
+                // Barras horizontales: en el celular los nombres de los estados no se montan.
+                'bar' => ['distributed' => true, 'borderRadius' => 4, 'horizontal' => true],
             ],
             'legend' => ['show' => false],
         ];

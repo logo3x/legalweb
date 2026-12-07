@@ -9,7 +9,7 @@ class CasesByTypeChart extends ApexChartWidget
 {
     protected static ?string $chartId = 'casesByTypeChart';
 
-    protected static ?string $heading = 'Casos por Tipo de Proceso';
+    protected static ?string $heading = 'Casos por tipo de proceso';
 
     protected static ?int $sort = 2;
 

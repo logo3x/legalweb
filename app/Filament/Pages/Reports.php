@@ -22,7 +22,7 @@ class Reports extends Page
 
     protected static ?string $navigationLabel = 'Reportes';
 
-    protected static ?string $title = 'Reportes y Analytics';
+    protected static ?string $title = 'Reportes';
 
     protected static ?int $navigationSort = 22;
 
