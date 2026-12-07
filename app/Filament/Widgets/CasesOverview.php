@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Models\CaseEvent;
 use App\Models\Client;
 use App\Models\LegalCase;
+use App\Services\FirmPlan;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -13,7 +14,7 @@ class CasesOverview extends StatsOverviewWidget
     protected static ?int $sort = 1;
 
     /**
-     * Cifras de toda la firma: solo para administradores. Lo urgente del dia esta en "Mi dia".
+     * Cifras de toda la firma: solo para administradores. Lo urgente del día está en «Mi día».
      */
     public static function canView(): bool
     {
@@ -25,14 +26,14 @@ class CasesOverview extends StatsOverviewWidget
         $firmId = auth()->user()->firm_id;
 
         $totalCases = LegalCase::where('firm_id', $firmId)->count();
-        $activeCases = LegalCase::where('firm_id', $firmId)->whereIn('status', ['abierto', 'en_progreso'])->count();
+        $activeCases = LegalCase::where('firm_id', $firmId)->whereIn('status', FirmPlan::ACTIVE_STATUSES)->count();
         $totalClients = Client::where('firm_id', $firmId)->count();
         $recentEvents = CaseEvent::whereHas('legalCase', fn ($q) => $q->where('firm_id', $firmId))
             ->where('event_date', '>=', now()->subDays(30))
             ->count();
 
         return [
-            Stat::make('Casos Activos', $activeCases)
+            Stat::make('Casos activos', $activeCases)
                 ->description("{$totalCases} en total")
                 ->descriptionIcon('heroicon-m-briefcase')
                 ->color('gray')
@@ -43,7 +44,7 @@ class CasesOverview extends StatsOverviewWidget
                 ->color('gray')
                 ->url(route('filament.admin.resources.clients.index')),
             Stat::make('Actuaciones', $recentEvents)
-                ->description('Ultimos 30 dias')
+                ->description('Últimos 30 días')
                 ->descriptionIcon('heroicon-m-calendar-days')
                 ->color('gray')
                 ->url(route('filament.admin.resources.case-events.index')),

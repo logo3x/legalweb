@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\Clients\Pages\CreateClient;
+use App\Filament\Widgets\CasesOverview;
 use App\Filament\Widgets\GettingStarted;
 use App\Filament\Widgets\MyDay;
 use App\Models\CaseEvent;
@@ -59,7 +60,7 @@ class MyDayAndLifecycleTest extends TestCase
         Livewire::test(MyDay::class)
             ->assertSee('Andrea')
             ->assertSee('Subsanar demanda')
-            ->assertSee('En 2 día(s) hábil(es)', false)
+            ->assertSee('En 2 días hábiles', false)
             ->assertSee('Audiencia inicial')
             ->assertSee('Auto admite demanda')
             ->assertSee('Poder firmado')
@@ -158,5 +159,21 @@ class MyDayAndLifecycleTest extends TestCase
             ->assertOk()
             ->assertSee('Todo al día')
             ->assertSee('Primeros pasos en LegalWeb');
+    }
+
+    public function test_cases_overview_counts_cases_on_hold_as_active(): void
+    {
+        $this->case->update(['status' => 'cerrado']);
+
+        foreach (['abierto', 'en_progreso', 'en_espera', 'cerrado'] as $status) {
+            LegalCase::factory()->create(['firm_id' => $this->firm->id, 'status' => $status]);
+        }
+
+        $this->actingAs($this->admin);
+
+        Livewire::test(CasesOverview::class)
+            ->assertSee('Casos activos')
+            ->assertSee('Últimos 30 días')
+            ->assertSeeInOrder(['Casos activos', '3', '5 en total']);
     }
 }

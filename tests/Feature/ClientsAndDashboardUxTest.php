@@ -96,6 +96,6 @@ class ClientsAndDashboardUxTest extends TestCase
         $this->assertSame('2026-11-30', $item['date']->toDateString(), 'Vence en día inhábil: pasa al lunes.');
         $this->assertSame(1, $item['remaining']);
 
-        Livewire::test(MyDay::class)->assertSee('En 1 día(s) hábil(es)', false)->assertDontSee('Vence hoy');
+        Livewire::test(MyDay::class)->assertSee('En 1 día hábil', false)->assertDontSee('Vence hoy');
     }
 }

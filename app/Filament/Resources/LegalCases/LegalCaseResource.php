@@ -366,7 +366,8 @@ class LegalCaseResource extends Resource
 
         $remaining = $deadline['remaining'];
         $when = match (true) {
-            $remaining < 0 => 'venció hace '.abs($remaining).' día(s) hábil(es)',
+            $remaining === -1 => 'venció hace 1 día hábil',
+            $remaining < 0 => 'venció hace '.abs($remaining).' días hábiles',
             $remaining === 0 => 'vence hoy',
             $remaining === 1 => 'vence mañana (1 día hábil)',
             default => "faltan {$remaining} días hábiles",

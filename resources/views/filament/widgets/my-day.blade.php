@@ -8,7 +8,7 @@
     $columns = [
         ['key' => 'deadlines', 'title' => 'Vencimientos', 'subtitle' => 'Próximos 3 días hábiles', 'urgent' => true, 'empty' => 'Ningún término por vencer.', 'link' => url('/admin/vencimientos')],
         ['key' => 'agenda', 'title' => 'Agenda', 'subtitle' => 'Hoy y mañana', 'urgent' => false, 'empty' => 'Sin audiencias ni reuniones.', 'link' => url('/admin/reminders')],
-        ['key' => 'news', 'title' => 'Novedades judiciales', 'subtitle' => 'Últimas 24 horas', 'urgent' => false, 'empty' => 'Sin actuaciones nuevas.', 'link' => url('/admin/case-events')],
+        ['key' => 'news', 'title' => 'Novedades judiciales', 'subtitle' => 'Llegaron en las últimas 24 horas', 'urgent' => false, 'empty' => 'Sin actuaciones nuevas.', 'link' => url('/admin/case-events')],
         ['key' => 'documents', 'title' => 'Documentos de clientes', 'subtitle' => 'Últimos 3 días', 'urgent' => false, 'empty' => 'Ningún documento nuevo.', 'link' => url('/admin/documents')],
     ];
 @endphp
@@ -47,11 +47,11 @@
                             <div style="font-size: 11.5px; color: #6b7280; margin-top: 2px;">
                                 @if($column['key'] === 'deadlines')
                                     @if($item['days'] < 0)
-                                        <strong style="color: #b91c1c;">Venció hace {{ abs($item['days']) }} día(s) hábil(es)</strong>
+                                        <strong style="color: #b91c1c;">Venció hace {{ abs($item['days']) }} {{ abs($item['days']) === 1 ? 'día hábil' : 'días hábiles' }}</strong>
                                     @elseif($item['days'] === 0)
                                         <strong style="color: #b91c1c;">Vence hoy</strong>
                                     @else
-                                        En {{ $item['days'] }} día(s) hábil(es) · {{ $item['when']->format('d/m') }}
+                                        En {{ $item['days'] }} {{ $item['days'] === 1 ? 'día hábil' : 'días hábiles' }} · {{ $item['when']->format('d/m') }}
                                     @endif
                                 @elseif($column['key'] === 'agenda')
                                     {{ $item['kind'] }} · {{ $item['when']->isToday() ? 'Hoy' : 'Mañana' }} {{ $item['when']->format('g:i a') }}
