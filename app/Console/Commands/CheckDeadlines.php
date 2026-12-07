@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\CaseFlowProgress;
 use App\Notifications\TermDeadlineNotification;
+use App\Services\FirmPlan;
 use App\Services\JudicialCalendarService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -22,8 +23,10 @@ class CheckDeadlines extends Command
     public function handle(JudicialCalendarService $calendar): void
     {
         // Solo pasos iniciados: el plazo corre en dias habiles desde que el abogado inicia el paso.
+        // Los casos cerrados o archivados ya no avisan terminos.
         $progress = CaseFlowProgress::with(['legalCase.user', 'flowStep'])
             ->where('status', 'en_progreso')
+            ->whereHas('legalCase', fn ($q) => $q->whereIn('status', FirmPlan::ACTIVE_STATUSES))
             ->whereNotNull('started_at')
             ->whereHas('flowStep', fn ($q) => $q->whereNotNull('days_limit')->where('days_limit', '>', 0))
             ->get();

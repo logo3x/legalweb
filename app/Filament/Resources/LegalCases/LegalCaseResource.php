@@ -134,27 +134,32 @@ class LegalCaseResource extends Resource
                             ->weight('medium')
                             ->state(fn (LegalCase $record): string => match (true) {
                                 blank($record->external_case_number) => 'Sin radicado: no se vigila',
+                                $record->isClosed() => 'No se consulta: caso '.($record->status === 'archivado' ? 'archivado' : 'cerrado'),
                                 ! $record->isMonitored() => 'Sin vigilancia',
                                 $record->sync_failed_at !== null => 'No pudimos consultarlo',
                                 $record->last_tyba_sync === null => 'Aún no consultado',
                                 default => 'Al día',
                             })
                             ->icon(fn (LegalCase $record): Heroicon => match (true) {
+                                $record->isClosed() => Heroicon::OutlinedArchiveBox,
                                 ! $record->isMonitored() => Heroicon::OutlinedPauseCircle,
                                 $record->sync_failed_at !== null => Heroicon::OutlinedExclamationTriangle,
                                 default => Heroicon::OutlinedArrowPath,
                             })
                             ->iconColor(fn (LegalCase $record): string => match (true) {
+                                $record->isClosed() => 'gray',
                                 ! $record->isMonitored() => 'warning',
                                 $record->sync_failed_at !== null => 'danger',
                                 default => 'gray',
                             })
                             ->color(fn (LegalCase $record): ?string => match (true) {
+                                $record->isClosed() => null,
                                 ! $record->isMonitored() => 'warning',
                                 $record->sync_failed_at !== null => 'danger',
                                 default => null,
                             })
                             ->belowContent(fn (LegalCase $record): ?string => match (true) {
+                                $record->isClosed() => 'Si lo reabre, volvemos a consultarlo.',
                                 ! $record->isMonitored() => 'Su plan no alcanza para vigilarlo: no lo consultamos ni le avisamos. Use «Vigilar este proceso» arriba o mejore su plan.',
                                 $record->sync_failed_at !== null => "{$record->sync_error} (desde {$record->sync_failed_at->format('d/m/Y H:i')}). Revíselo directamente en ".($record->isSamai() ? 'SAMAI' : 'la Rama Judicial').'; reintentamos cada hora.',
                                 $record->last_tyba_sync !== null => 'Última consulta exitosa '.$record->last_tyba_sync->diffForHumans(),

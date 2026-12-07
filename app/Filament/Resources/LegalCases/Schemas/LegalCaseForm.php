@@ -156,7 +156,7 @@ class LegalCaseForm
                                         ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Fecha en que inició el proceso o se presentó la demanda.'),
                                     DatePicker::make('closed_at')
                                         ->label('Fecha de cierre')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Fecha en que se cerró o archivó el caso. Déjela vacía si el caso sigue activo.'),
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Fecha en que se cerró o archivó el caso. Si la deja vacía, se anota la de hoy al cerrarlo o archivarlo; al reabrir el caso se borra.'),
                                 ]),
                         ])->columnSpan(['default' => 1, 'lg' => 1]),
                     ]),

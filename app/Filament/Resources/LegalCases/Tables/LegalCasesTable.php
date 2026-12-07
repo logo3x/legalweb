@@ -52,6 +52,7 @@ class LegalCasesTable
                     ->label('Consulta')
                     ->state(fn (LegalCase $record): ?string => match (true) {
                         blank($record->external_case_number) => null,
+                        $record->isClosed() => 'No se consulta',
                         ! $record->isMonitored() && in_array($record->status, FirmPlan::ACTIVE_STATUSES, true) => 'Sin vigilancia',
                         $record->sync_failed_at !== null => 'Con error',
                         default => 'Al día',
@@ -67,9 +68,11 @@ class LegalCasesTable
                         'Sin vigilancia' => 'heroicon-m-pause-circle',
                         default => null,
                     })
-                    ->tooltip(fn (LegalCase $record): ?string => ! $record->isMonitored()
+                    ->tooltip(fn (LegalCase $record): ?string => $record->isClosed()
+                        ? 'Caso cerrado o archivado: ya no lo consultamos en la Rama. Si lo reabre, volvemos a consultarlo.'
+                        : (! $record->isMonitored()
                         ? 'Su plan no alcanza para vigilar este proceso: no lo consultamos en la Rama ni le avisamos. Use "Vigilar este proceso" o mejore su plan.'
-                        : $record->sync_error)
+                        : $record->sync_error))
                     ->placeholder('Sin radicado'),
                 TextColumn::make('events_max_event_date')
                     ->label('Última actuación')

@@ -178,7 +178,7 @@ class DemoDataService
             'is_demo' => true,
             'case_number' => sprintf('LW-%04d-2026', $firm->id * 100 + 2),
             'external_case_number' => sprintf('050013105013%011d', $firm->id * 100 + 2),
-            'title' => 'Demanda laboral - Maria Lopez vs Textiles del Sur S.A.',
+            'title' => 'Demanda laboral - María López vs Textiles del Sur S.A.',
             'description' => "Importado desde Rama Judicial\nTipo: Codigo Procesal del Trabajo\nClase: PROCESO ORDINARIO LABORAL\nDepartamento: ANTIOQUIA\nDespacho: JUZGADO 013 LABORAL DEL CIRCUITO DE MEDELLIN\n\nSujetos procesales:\n- Demandante/accionante: MARIA LOPEZ HERNANDEZ\n- Demandado/indiciado/causante: TEXTILES DEL SUR S.A.",
             'case_type_id' => $laboralType->id,
             'case_flow_id' => $laboralFlow?->id,

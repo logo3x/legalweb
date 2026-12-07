@@ -27,6 +27,10 @@ class CasePendingSummary
      */
     public function nextDeadline(LegalCase $case): ?array
     {
+        if ($case->isClosed()) {
+            return null;
+        }
+
         return $this->runningSteps()
             ->where('legal_case_id', $case->getKey())
             ->get()

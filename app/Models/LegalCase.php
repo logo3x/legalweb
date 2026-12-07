@@ -70,6 +70,21 @@ class LegalCase extends Model
 
     protected static function booted(): void
     {
+        // Al cerrar o archivar se anota la fecha de cierre si quedo vacia; al reabrir se quita.
+        static::saving(function (LegalCase $case): void {
+            if (! $case->isDirty('status')) {
+                return;
+            }
+
+            $isActive = in_array($case->status, FirmPlan::ACTIVE_STATUSES, true);
+
+            if (! $isActive && $case->closed_at === null) {
+                $case->closed_at = now()->startOfDay();
+            } elseif ($isActive && $case->exists && ! in_array($case->getOriginal('status'), FirmPlan::ACTIVE_STATUSES, true)) {
+                $case->closed_at = null;
+            }
+        });
+
         // Limite de casos activos del plan (plan Gratuito despues de la prueba).
         // Solo para acciones de usuarios: cron, colas y comandos no se bloquean.
         static::saving(function (LegalCase $case): void {
@@ -140,6 +155,14 @@ class LegalCase extends Model
     public function isMonitored(): bool
     {
         return $this->monitoring_paused_at === null;
+    }
+
+    /**
+     * Cerrado o archivado: ya no se consulta en la Rama, no avisa términos ni cuenta en el plan.
+     */
+    public function isClosed(): bool
+    {
+        return ! in_array($this->status ?? 'abierto', FirmPlan::ACTIVE_STATUSES, true);
     }
 
     public function becomesActive(): bool
