@@ -35,7 +35,7 @@ class LegalCaseForm
                                 ->schema([
                                     TextInput::make('title')
                                         ->label('Título')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Nombre descriptivo del caso. Ej: "Demanda laboral contra Empresa XYZ".')
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Nombre descriptivo del caso. Ej.: «Demanda laboral contra Empresa XYZ».')
                                         ->required()
                                         ->columnSpanFull(),
                                     Textarea::make('description')
@@ -44,7 +44,7 @@ class LegalCaseForm
                                         ->columnSpanFull(),
                                     Select::make('case_type_id')
                                         ->label('Tipo de proceso')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Categoria del proceso: civil, laboral, penal, etc. Determina los flujos disponibles.')
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Categoría del proceso: civil, laboral, penal, etc. Determina los flujos disponibles.')
                                         ->relationship('caseType', 'name')
                                         ->required()
                                         ->searchable()
@@ -52,14 +52,14 @@ class LegalCaseForm
                                         ->live(),
                                     Select::make('case_flow_id')
                                         ->label('Flujo de proceso')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Define las etapas procesales del caso. Al asignar un flujo se generan automaticamente los pasos a seguir. Puede configurar flujos en Configuracion > Flujos de Proceso.')
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Define las etapas procesales del caso. Al elegir un flujo se crean automáticamente los pasos y sus términos en la pestaña «Etapas y términos» del caso.')
                                         ->options(fn ($get) => CaseFlow::query()
                                             ->where('case_type_id', $get('case_type_id'))
                                             ->where('is_active', true)
                                             ->pluck('name', 'id'))
                                         ->searchable()
                                         ->preload()
-                                        ->placeholder('Seleccionar flujo (opcional)'),
+                                        ->placeholder('Elija un flujo (opcional)'),
                                 ]),
                             Section::make('Partes involucradas')
                                 ->description('Cliente, abogado a cargo y contraparte.')
@@ -68,7 +68,7 @@ class LegalCaseForm
                                 ->schema([
                                     Select::make('client_id')
                                         ->label('Cliente')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Persona natural o juridica que contrata los servicios del abogado.')
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Persona natural o jurídica que contrata los servicios del abogado. Si no existe, créela con el botón + sin salir del formulario.')
                                         ->relationship('client', 'first_name')
                                         ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->first_name} {$record->last_name} ({$record->document_number})")
                                         ->required()
@@ -91,7 +91,7 @@ class LegalCaseForm
                                         ->preload(),
                                     TextInput::make('opposing_party')
                                         ->label('Contraparte')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Nombre de la parte contraria en el proceso (demandado, demandante segun el caso).')
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Nombre de la parte contraria en el proceso (demandado o demandante, según el caso).')
                                         ->columnSpanFull(),
                                 ]),
                         ])->columnSpan(['default' => 1, 'lg' => 2]),
@@ -103,13 +103,13 @@ class LegalCaseForm
                                     TextInput::make('case_number')
                                         ->label('Número de caso')
                                         ->default(fn (): string => LegalCase::nextCaseNumber())
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Identificador interno unico del caso dentro de la plataforma.')
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Identificador interno único del caso en LegalWeb. Se genera solo.')
                                         ->required()
                                         ->unique(ignoreRecord: true)
                                         ->maxLength(50),
                                     Select::make('status')
                                         ->label('Estado')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Estado actual del caso. Abierto: recien creado. En Progreso: en curso. En Espera: detenido temporalmente. Cerrado: finalizado.')
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Estado actual del caso. Abierto: recién creado. En progreso: en curso. En espera: detenido temporalmente. Cerrado o Archivado: terminado; ya no se consulta en la Rama ni cuenta en el límite de su plan.')
                                         ->options([
                                             'abierto' => 'Abierto',
                                             'en_progreso' => 'En progreso',
@@ -121,7 +121,7 @@ class LegalCaseForm
                                         ->default('abierto'),
                                     Select::make('priority')
                                         ->label('Prioridad')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Nivel de urgencia. Urgente: requiere atencion inmediata (terminos proximos a vencer).')
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Nivel de urgencia. Urgente: requiere atención inmediata (términos próximos a vencer).')
                                         ->options([
                                             'baja' => 'Baja',
                                             'media' => 'Media',
@@ -136,13 +136,13 @@ class LegalCaseForm
                                 ->schema([
                                     TextInput::make('external_case_number')
                                         ->label('Radicado judicial')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Numero de radicado asignado por el despacho judicial. Dejelo vacio si aun no ha sido radicado.')
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Número de radicado (23 dígitos) asignado por el despacho. Déjelo vacío si aún no se ha radicado.')
                                         ->maxLength(50)
                                         ->regex('/^[0-9\- ]*$/')
                                         ->validationMessages(['regex' => 'El radicado solo puede tener numeros, guiones y espacios.']),
                                     TextInput::make('court')
                                         ->label('Juzgado / Despacho')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Despacho judicial donde se tramita el proceso. Ej: "Juzgado 5 Civil del Circuito de Bogota".'),
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Despacho judicial donde se tramita el proceso. Ej.: «Juzgado 5 Civil del Circuito de Bogotá».'),
                                     TextInput::make('judge')
                                         ->label('Juez')
                                         ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Nombre del juez o magistrado asignado al caso.'),
@@ -153,10 +153,10 @@ class LegalCaseForm
                                 ->schema([
                                     DatePicker::make('started_at')
                                         ->label('Fecha de inicio')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Fecha en que se inicio el proceso o se presento la demanda.'),
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Fecha en que inició el proceso o se presentó la demanda.'),
                                     DatePicker::make('closed_at')
                                         ->label('Fecha de cierre')
-                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Fecha en que se cerro o archivo el caso. Dejelo vacio si el caso sigue activo.'),
+                                        ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Fecha en que se cerró o archivó el caso. Déjela vacía si el caso sigue activo.'),
                                 ]),
                         ])->columnSpan(['default' => 1, 'lg' => 1]),
                     ]),

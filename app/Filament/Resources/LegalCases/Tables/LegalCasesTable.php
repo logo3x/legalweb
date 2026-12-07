@@ -194,7 +194,7 @@ class LegalCasesTable
                     ForceDeleteBulkAction::make()
                         ->visible(fn () => auth()->user()->isAdmin())
                         ->modalHeading('Eliminar permanentemente')
-                        ->modalDescription('ADVERTENCIA IRREVERSIBLE: Se eliminaran permanentemente todos los casos seleccionados con sus documentos, actuaciones y registros. Esta accion NO se puede deshacer.'),
+                        ->modalDescription('Esta acción no se puede deshacer: se borran para siempre los casos seleccionados con sus documentos, actuaciones y registros.'),
                     RestoreBulkAction::make()
                         ->visible(fn () => auth()->user()->isAdmin()),
                 ]),

@@ -31,7 +31,7 @@ trait ChecksCasePermissions
     public function getAuthorizationResponse(string $action, ?Model $record = null): Response
     {
         if (! static::userHasCasePermission($this->getOwnerRecord(), static::casePermissionFor($action))) {
-            return Response::deny('No tiene permiso para esta accion en este caso.');
+            return Response::deny('No tiene permiso para esta acción en este caso.');
         }
 
         return parent::getAuthorizationResponse($action, $record);

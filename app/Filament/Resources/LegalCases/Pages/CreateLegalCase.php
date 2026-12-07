@@ -13,6 +13,11 @@ class CreateLegalCase extends CreateRecord
 {
     protected static string $resource = LegalCaseResource::class;
 
+    public function getTitle(): string
+    {
+        return 'Crear caso';
+    }
+
     public function mount(): void
     {
         $firm = auth()->user()->firm;

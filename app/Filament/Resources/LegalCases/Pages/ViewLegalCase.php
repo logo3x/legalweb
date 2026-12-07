@@ -164,7 +164,7 @@ class ViewLegalCase extends ViewRecord
 
                         $this->js('window.location.href = '.json_encode(route('download.file', $fileName)));
 
-                        Notification::make()->title('Borrador generado')->body('La descarga iniciara automaticamente.')->success()->send();
+                        Notification::make()->title('Borrador generado')->body('La descarga iniciará automáticamente.')->success()->send();
                     }),
             ])
                 ->label('Asistente IA')
