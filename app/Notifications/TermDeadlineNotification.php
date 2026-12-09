@@ -46,7 +46,7 @@ class TermDeadlineNotification extends Notification implements ShouldQueue
 
         return FilamentNotification::make()
             ->title('Término procesal: '.$this->statusLabel())
-            ->body($this->case->case_number.' - '.$this->progress->flowStep->name)
+            ->body('Caso '.$this->case->case_number.' · '.$this->progress->flowStep->name)
             ->icon('heroicon-o-clock')
             ->iconColor($color)
             ->actions([

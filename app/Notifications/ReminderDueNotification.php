@@ -37,16 +37,28 @@ class ReminderDueNotification extends Notification implements ShouldQueue
 
         return FilamentNotification::make()
             ->title($this->reminder->title)
-            ->body('Vence: '.$this->reminder->due_date->format('d/m/Y H:i'))
+            ->body($this->databaseBody())
             ->icon('heroicon-o-bell-alert')
             ->iconColor($color)
             ->actions([
                 Action::make('ver')
-                    ->label('Ver detalle')
+                    ->label($this->reminder->legal_case_id ? 'Ver caso' : 'Ver recordatorios')
                     ->url($url)
                     ->markAsRead(),
             ])
             ->getDatabaseMessage();
+    }
+
+    /**
+     * "Caso LW-0102-2026 · Vence el 11/12/2026 a las 17:00": dice de qué caso es el recordatorio.
+     */
+    private function databaseBody(): string
+    {
+        $this->reminder->loadMissing('legalCase');
+        $due = 'Vence el '.$this->reminder->due_date->format('d/m/Y').' a las '.$this->reminder->due_date->format('H:i');
+        $caseNumber = $this->reminder->legalCase?->case_number;
+
+        return $caseNumber ? "Caso {$caseNumber} · {$due}" : $due;
     }
 
     public function toMail(object $notifiable): MailMessage

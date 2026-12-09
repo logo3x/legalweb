@@ -205,13 +205,13 @@ class CaseSyncService
         $hasChanges = $newCount > 0 || $fieldChanges !== [];
 
         $mensaje = match (true) {
-            $newCount > 0 => "{$newCount} nueva(s) actuación(es) de {$total} totales",
-            $fieldChanges !== [] => count($fieldChanges).' dato(s) del proceso cambiaron',
+            $newCount > 0 => ($newCount === 1 ? '1 actuación nueva' : "{$newCount} actuaciones nuevas")." de {$total} en total",
+            $fieldChanges !== [] => self::changedFieldsText(count($fieldChanges)),
             default => "Sin novedades. {$total} actuaciones verificadas",
         };
 
         if ($newCount > 0 && $fieldChanges !== []) {
-            $mensaje .= ' y '.count($fieldChanges).' dato(s) del proceso cambiaron';
+            $mensaje .= ' y '.lcfirst(self::changedFieldsText(count($fieldChanges)));
         }
 
         $log = TybaSyncLog::create([
@@ -311,7 +311,7 @@ class CaseSyncService
             'status' => $hasChanges ? 'ok' : 'sin_cambios',
             'nuevas_actuaciones' => count($newEvents),
             'mensaje' => $hasChanges
-                ? count($fieldChanges).' dato(s) del proceso cambiaron en SAMAI'
+                ? self::changedFieldsText(count($fieldChanges)).' en SAMAI'
                 : 'Sin novedades en SAMAI',
             'cambios' => $hasChanges ? ['actuaciones' => $newEvents, 'campos' => $fieldChanges] : null,
             'origen' => $origen,
@@ -869,5 +869,13 @@ class CaseSyncService
         }
 
         return null;
+    }
+
+    /**
+     * "1 dato del proceso cambió" / "3 datos del proceso cambiaron".
+     */
+    public static function changedFieldsText(int $count): string
+    {
+        return $count === 1 ? '1 dato del proceso cambió' : "{$count} datos del proceso cambiaron";
     }
 }

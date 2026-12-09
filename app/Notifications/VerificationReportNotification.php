@@ -62,7 +62,7 @@ class VerificationReportNotification extends Notification implements ShouldQueue
                 'stale' => '🟠',
                 default => '🟢',
             };
-            $events = $row['new_events'] > 0 ? " · {$row['new_events']} actuación(es) nueva(s)" : '';
+            $events = $row['new_events'] > 0 ? ' · '.($row['new_events'] === 1 ? '1 actuación nueva' : "{$row['new_events']} actuaciones nuevas") : '';
             $mail->line("{$icon} **{$row['case_number']}** · {$row['radicado']} — {$row['detail']}{$events}");
         }
 

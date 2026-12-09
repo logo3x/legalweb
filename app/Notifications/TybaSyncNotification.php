@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Models\LegalCase;
 use App\Notifications\Concerns\SendsWhatsApp;
 use App\Notifications\Messages\WhatsAppMessage;
+use App\Services\CaseSyncService;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
@@ -34,7 +35,7 @@ class TybaSyncNotification extends Notification implements ShouldQueue
     {
         return FilamentNotification::make()
             ->title($this->headline())
-            ->body("Caso {$this->case->case_number} - Rama Judicial detecto novedades")
+            ->body(rtrim(trim("Caso {$this->case->case_number} · ".($this->case->title ?? ''), ' ·'), '.').'. Novedades '.($this->case->isSamai() ? 'en SAMAI.' : 'en la Rama Judicial.'))
             ->icon('heroicon-o-arrow-path')
             ->iconColor('warning')
             ->actions([
@@ -88,9 +89,9 @@ class TybaSyncNotification extends Notification implements ShouldQueue
     private function headline(): string
     {
         if ($this->newActuaciones > 0 || empty($this->cambios['campos'])) {
-            return "{$this->newActuaciones} nueva(s) actuación(es)";
+            return $this->newActuaciones === 1 ? '1 actuación nueva' : "{$this->newActuaciones} actuaciones nuevas";
         }
 
-        return count($this->cambios['campos']).' dato(s) del proceso cambiaron';
+        return CaseSyncService::changedFieldsText(count($this->cambios['campos']));
     }
 }
