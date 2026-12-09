@@ -21,7 +21,7 @@ class CaseFlowsTable
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('caseType.name')
-                    ->label('Tipo de Proceso')
+                    ->label('Tipo de proceso')
                     ->badge()
                     ->sortable(),
                 TextColumn::make('steps_count')

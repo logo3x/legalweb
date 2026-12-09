@@ -23,7 +23,7 @@ class SubscriptionResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Super Admin';
 
-    protected static ?string $modelLabel = 'Suscripcion';
+    protected static ?string $modelLabel = 'Suscripción';
 
     protected static ?string $pluralModelLabel = 'Suscripciones';
 

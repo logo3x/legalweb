@@ -18,7 +18,7 @@ class ListCaseFlows extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Nuevo Flujo'),
+                ->label('Nuevo flujo'),
         ];
     }
 
@@ -26,12 +26,12 @@ class ListCaseFlows extends ListRecords
     {
         return $schema
             ->components([
-                Section::make('Acerca de los Flujos de Proceso')
+                Section::make('Acerca de los flujos de proceso')
                     ->icon('heroicon-o-information-circle')
                     ->schema([
-                        Text::make('Los flujos precargados estan basados en las etapas procesales de la legislacion colombiana vigente, incluyendo el Codigo General del Proceso (CGP), el Codigo Procesal del Trabajo (CPT), la Ley 906 de 2004 (Sistema Penal Acusatorio), el CPACA (Ley 1437 de 2011), la Ley 1116 de 2006 (Insolvencia) y la Ley 25 de 1992 (Familia).')
+                        Text::make('Los flujos precargados siguen las etapas procesales de la legislación colombiana vigente: el Código General del Proceso (CGP), el Código Procesal del Trabajo (CPT), la Ley 906 de 2004 (sistema penal acusatorio), el CPACA (Ley 1437 de 2011), la Ley 1116 de 2006 (insolvencia) y la Ley 25 de 1992 (familia).')
                             ->color('neutral'),
-                        Text::make('Estos flujos son completamente editables. Puede modificar los pasos existentes, agregar nuevos, eliminar los que no apliquen o reordenarlos. Tambien puede crear flujos adicionales para otros tipos de proceso o variantes especificas de su practica juridica usando el boton "Nuevo Flujo".')
+                        Text::make('LegalWeb los mantiene al día y son los mismos para todas las firmas. Para usarlos, abra un caso y, en la pestaña «Etapas y términos», asígnele un flujo; si el proceso ya va avanzado, puede indicar en qué etapa está. Si le falta un flujo o una etapa, escríbanos a legalwebco@gmail.com.')
                             ->color('neutral'),
                     ])
                     ->collapsible()

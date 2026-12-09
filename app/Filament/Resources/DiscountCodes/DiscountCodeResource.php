@@ -23,9 +23,14 @@ class DiscountCodeResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Super Admin';
 
-    protected static ?string $modelLabel = 'Codigo de descuento';
+    protected static ?string $modelLabel = 'Código de descuento';
 
-    protected static ?string $pluralModelLabel = 'Codigos de descuento';
+    protected static ?string $pluralModelLabel = 'Códigos de descuento';
+
+    /**
+     * Los nombres se muestran tal como estan escritos ("Flujos de proceso", no "Flujos De Proceso").
+     */
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $navigationLabel = 'Códigos de descuento';
 

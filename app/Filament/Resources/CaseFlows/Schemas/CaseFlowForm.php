@@ -16,13 +16,13 @@ class CaseFlowForm
         return $schema
             ->components([
                 Select::make('case_type_id')
-                    ->label('Tipo de Proceso')
+                    ->label('Tipo de proceso')
                     ->relationship('caseType', 'name')
                     ->required()
                     ->searchable()
                     ->preload(),
                 TextInput::make('name')
-                    ->label('Nombre del Flujo')
+                    ->label('Nombre del flujo')
                     ->required(),
                 Textarea::make('description')
                     ->label('Descripción')
@@ -31,7 +31,7 @@ class CaseFlowForm
                     ->label('Activo')
                     ->default(true),
                 Repeater::make('steps')
-                    ->label('Pasos del Flujo')
+                    ->label('Pasos del flujo')
                     ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Los pasos se basan en las etapas procesales de la legislacion colombiana (CGP, CPT, Ley 906/2004, CPACA). Son completamente editables: puede agregar, eliminar o reordenar segun las necesidades del proceso.')
                     ->relationship()
                     ->orderColumn('order')
@@ -39,12 +39,12 @@ class CaseFlowForm
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('name')
-                            ->label('Nombre del Paso')
+                            ->label('Nombre del paso')
                             ->required(),
                         Textarea::make('description')
                             ->label('Descripción'),
                         TextInput::make('days_limit')
-                            ->label('Días Límite')
+                            ->label('Días límite')
                             ->numeric()
                             ->minValue(1),
                         Toggle::make('is_required')

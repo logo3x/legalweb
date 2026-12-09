@@ -20,9 +20,14 @@ class PortalAccessLogResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Super Admin';
 
-    protected static ?string $modelLabel = 'Acceso Portal';
+    protected static ?string $modelLabel = 'Acceso al portal';
 
-    protected static ?string $pluralModelLabel = 'Accesos al Portal';
+    protected static ?string $pluralModelLabel = 'Accesos al portal';
+
+    /**
+     * Los nombres se muestran tal como estan escritos ("Flujos de proceso", no "Flujos De Proceso").
+     */
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?int $navigationSort = 34;
 

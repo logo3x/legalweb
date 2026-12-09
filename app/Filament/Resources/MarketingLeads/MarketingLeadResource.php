@@ -30,6 +30,11 @@ class MarketingLeadResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Contactos de la calculadora';
 
+    /**
+     * Los nombres se muestran tal como estan escritos ("Flujos de proceso", no "Flujos De Proceso").
+     */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $navigationLabel = 'Contactos (marketing)';
 
     protected static ?int $navigationSort = 72;

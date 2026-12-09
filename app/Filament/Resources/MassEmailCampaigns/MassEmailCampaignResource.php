@@ -27,6 +27,11 @@ class MassEmailCampaignResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Correos masivos';
 
+    /**
+     * Los nombres se muestran tal como estan escritos ("Flujos de proceso", no "Flujos De Proceso").
+     */
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $navigationLabel = 'Correos masivos';
 
     protected static ?int $navigationSort = 40;

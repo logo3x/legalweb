@@ -72,13 +72,19 @@ class CaseFlowCatalogViewTest extends TestCase
             ->get(CaseFlowResource::getUrl('index'))
             ->assertOk()
             ->assertSee('Proceso Verbal Sumario')
-            ->assertSee('Ver pasos');
+            ->assertSee('Ver pasos')
+            ->assertSee('Flujos de proceso')
+            ->assertDontSee('Flujos De Proceso')
+            ->assertSee('LegalWeb los mantiene al día y son los mismos para todas las firmas.')
+            ->assertDontSee('completamente editables');
 
         $this->actingAs($lawyer)
             ->get(CaseTypeResource::getUrl('index'))
             ->assertOk()
             ->assertSee('Civil')
-            ->assertSee('Ver flujos');
+            ->assertSee('Ver flujos')
+            ->assertSee('Tipos de proceso')
+            ->assertDontSee('Tipos De Proceso');
     }
 
     public function test_superadmin_can_edit_flows(): void
