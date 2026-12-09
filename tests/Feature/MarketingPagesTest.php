@@ -236,6 +236,27 @@ class MarketingPagesTest extends TestCase
         $this->assertSame([1080, 1920], [$size[0], $size[1]]);
     }
 
+    public function test_social_images_support_the_square_format_for_linkedin(): void
+    {
+        $headers = ['Authorization' => 'Bearer '.self::TOKEN];
+
+        $url = $this->postJson('/n8n/publicaciones/imagen', [
+            'titulo' => 'Cómo contar un término en días hábiles sin equivocarse con festivos ni vacancia judicial',
+            'subtitulo' => 'Cinco pasos con el artículo 118 del Código General del Proceso y la Ley 2213 de 2022.',
+            'etiqueta' => 'Minimanual',
+            'estilo' => 'azul',
+            'formato' => 'cuadrado',
+        ], $headers)
+            ->assertOk()
+            ->assertJsonPath('formato', 'cuadrado')
+            ->assertJsonPath('width', 1200)
+            ->assertJsonPath('height', 1200)
+            ->json('image_url');
+
+        $size = getimagesizefromstring($this->get($url)->assertOk()->getContent());
+        $this->assertSame([1200, 1200], [$size[0], $size[1]]);
+    }
+
     public function test_n8n_status_reports_whether_social_images_are_available(): void
     {
         $this->getJson('/n8n/estado', ['Authorization' => 'Bearer '.self::TOKEN])

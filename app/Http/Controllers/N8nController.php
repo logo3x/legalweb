@@ -32,8 +32,9 @@ class N8nController extends Controller
     }
 
     /**
-     * Crea la imagen de una publicacion (1080 x 1350, JPEG) y devuelve una URL publica
-     * firmada que vence en 7 dias, para que Telegram e Instagram la descarguen.
+     * Crea la imagen de una publicacion (JPEG; 1080 x 1350 por defecto, o el formato pedido:
+     * historia, o cuadrado para LinkedIn) y devuelve una URL publica firmada que vence en
+     * 7 dias, para que Telegram e Instagram la descarguen.
      */
     public function socialImage(Request $request): JsonResponse
     {

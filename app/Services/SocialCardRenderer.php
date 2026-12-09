@@ -6,8 +6,9 @@ use GdImage;
 use RuntimeException;
 
 /**
- * Dibuja las imagenes de las publicaciones en redes con la marca de LegalWeb: feed (1080 x 1350)
- * o historia (1080 x 1920), en estilo claro, oscuro o azul: etiqueta, titulo, texto de apoyo y sitio.
+ * Dibuja las imagenes de las publicaciones en redes con la marca de LegalWeb: feed (1080 x 1350),
+ * historia (1080 x 1920) o cuadrada para LinkedIn (1200 x 1200), en estilo claro, oscuro o azul:
+ * etiqueta, titulo, texto de apoyo y sitio.
  * Se entregan en JPEG porque Instagram solo publica JPEG por su API.
  */
 class SocialCardRenderer
@@ -36,13 +37,15 @@ class SocialCardRenderer
     ];
 
     /**
-     * Formatos: publicacion del feed (4:5) e historia (9:16).
+     * Formatos: publicacion del feed (4:5), historia (9:16) y cuadrada (1:1, la que LinkedIn
+     * muestra completa en computador y celular).
      *
      * @var array<string, array{0: int, 1: int}>
      */
     public const FORMATS = [
         'post' => [1080, 1350],
         'historia' => [1080, 1920],
+        'cuadrado' => [1200, 1200],
     ];
 
     /**

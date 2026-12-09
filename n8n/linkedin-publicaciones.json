@@ -1,0 +1,234 @@
+{
+  "name": "LinkedIn: publicaciones de LegalWeb a Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## LinkedIn: publicaciones para la página de LegalWeb\n\nLunes, miércoles y viernes a las 7:30 a.m. (hora de Colombia) le llega a Telegram una imagen cuadrada (1200 x 1200) y, en otro mensaje, el texto listo para copiar en LinkedIn. Alterna **minimanual** y **actividad**: 24 publicaciones, 8 semanas; después vuelve a empezar con otro estilo de imagen.\n\n**Antes de activarlo**\n1. **Configuración**: escriba su `chat_id` de Telegram.\n2. **Crear imagen**: elija la credencial *Header Auth* con el token de LegalWeb (la misma del flujo de Instagram: nombre `Authorization`, valor `Bearer SU_TOKEN`).\n3. **Enviar imagen** y **Enviar texto**: elija su credencial del bot de Telegram.\n4. Pruebe con *Probar flujo*: verá la publicación que sigue, sin avanzar el contador.\n\n**Para ver una publicación específica** ponga su número (1 a 24) en `publicacion_numero` de Configuración y pruebe. Déjelo en 0 para el orden normal.\n\n**Para cambiar los textos o agregar publicaciones** abra **Elegir publicación**: cada una es un bloque con título, pasos y enlace.\n\nLa imagen cuadrada necesita la versión de LegalWeb que incluye el formato `cuadrado`.",
+        "height": 620,
+        "width": 520
+      },
+      "id": "de7d77f7-e7b7-58ef-8034-299748c3d518",
+      "name": "Instrucciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 7 * * 1,3,5"
+            }
+          ]
+        }
+      },
+      "id": "b0602e66-f607-550f-8db4-43a0b3d21044",
+      "name": "Lunes, miércoles y viernes 7:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -180,
+        -60
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ecebf764-b961-5906-816a-5f6298134c89",
+      "name": "Probar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61ab14be-97cc-519a-891d-72bf883afcde",
+              "name": "chat_id",
+              "value": "ESCRIBA_AQUI_SU_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "e6f624d8-8e37-5c59-bddf-8caecf85d6fd",
+              "name": "sitio",
+              "value": "https://legalweb.com.co",
+              "type": "string"
+            },
+            {
+              "id": "e7df8320-2a92-5d4e-acc4-258d9d5586bb",
+              "name": "publicacion_numero",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "353da4b8-2fd5-5fe2-9490-22143adb6753",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        60,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Banco de publicaciones para la página de LinkedIn de LegalWeb.\n// Se alternan: minimanual, actividad, minimanual, actividad...\n// Para agregar una publicación, copie un bloque y cambie los textos.\n// titulo: máximo 140 caracteres · subtitulo: máximo 220 · etiqueta: máximo 24.\n\nconst cfg = $input.first().json;\nconst SITIO = String(cfg.sitio || 'https://legalweb.com.co').replace(/\\/+$/, '');\nconst utm = (campana) => `?utm_source=linkedin&utm_medium=organico&utm_campaign=${campana}`;\nconst guia = (slug) => `${SITIO}/guias/${slug}${utm('minimanual')}`;\nconst calculadora = `${SITIO}/herramientas/calculadora-de-terminos${utm('minimanual')}`;\nconst inicio = `${SITIO}/${utm('actividad')}`;\n\nconst MINIMANUALES = [\n  {\n    titulo: 'Cómo contar un término en días hábiles',\n    subtitulo: '5 pasos con el artículo 118 del CGP y la Ley 2213 de 2022',\n    gancho: 'Un término mal contado puede costar un recurso, una contestación o el proceso entero.',\n    pasos: [\n      'Ubique la fecha de notificación de la providencia. Ese día no se cuenta.',\n      'Empiece a contar el día hábil siguiente (artículo 118 del CGP).',\n      'No cuente sábados, domingos ni festivos, incluidos los que la Ley 51 de 1983 traslada al lunes.',\n      'Descuente la vacancia judicial (20 de diciembre a 10 de enero) y la Semana Santa.',\n      'Revise si el despacho tuvo cierres extraordinarios: ninguna calculadora los conoce de antemano.',\n    ],\n    cierre: 'Si la notificación fue por mensaje de datos, recuerde que se entiende realizada dos días hábiles después del envío (artículo 8 de la Ley 2213).',\n    enlace: calculadora,\n    textoEnlace: 'Calculadora de términos gratuita, con festivos y vacancia',\n    hashtags: '#DerechoProcesal #CGP #Abogados #Colombia',\n  },\n  {\n    titulo: 'Qué dicen los 23 dígitos de un radicado',\n    subtitulo: 'Departamento, despacho, año y consecutivo, en orden',\n    gancho: 'El radicado no es un consecutivo al azar: describe dónde y cuándo se radicó el proceso.',\n    pasos: [\n      'Dígitos 1 a 5: departamento y municipio (código DANE).',\n      'Dígitos 6 a 9: corporación o tipo de despacho y especialidad.',\n      'Dígitos 10 a 12: número del despacho.',\n      'Dígitos 13 a 16: año de radicación.',\n      'Dígitos 17 a 21: consecutivo del proceso en ese despacho y año.',\n      'Dígitos 22 y 23: instancia o recurso; suele ser 00 en la radicación inicial.',\n    ],\n    cierre: 'Si le dieron un número de menos de 23 dígitos, es probable que falten los dos últimos. Pruebe agregando 00 al final.',\n    enlace: guia('consultar-proceso-por-radicado'),\n    textoEnlace: 'Guía completa',\n    hashtags: '#RamaJudicial #Abogados #Litigio #Colombia',\n  },\n  {\n    titulo: '«El proceso no aparece»: 5 cosas que revisar',\n    subtitulo: 'Antes de concluir que no existe en la consulta de la Rama Judicial',\n    gancho: 'Que un proceso no aparezca en la consulta pública casi nunca significa que no exista.',\n    pasos: [\n      'Revise los dígitos: un solo número cambiado lleva a otro proceso o a ninguno.',\n      'Busque con «Todos los procesos». La opción de actuaciones recientes solo muestra los que se movieron en los últimos 30 días.',\n      'Confirme el sistema: algunos despachos registran en TYBA, otros migraron al SIUGJ y lo contencioso administrativo está en SAMAI.',\n      'Si el proceso es recién repartido, puede tardar unos días en aparecer.',\n      'Si tiene reserva (por ejemplo, familia o menores), no muestra toda la información al público.',\n    ],\n    cierre: 'El error más frecuente es el segundo: un proceso quieto hace más de un mes parece que «no existe».',\n    enlace: guia('consultar-proceso-por-radicado'),\n    textoEnlace: 'Guía paso a paso',\n    hashtags: '#RamaJudicial #ConsultaDeProcesos #Abogados',\n  },\n  {\n    titulo: 'La Rama ya no busca por cédula: 4 alternativas',\n    subtitulo: 'Cómo encontrar hoy los procesos de un cliente',\n    gancho: 'La búsqueda pública por número de identificación dejó de estar disponible en la Consulta de Procesos de la Rama Judicial.',\n    pasos: [\n      'Busque por nombre o razón social, con los dos apellidos y en «Todos los procesos».',\n      'Cuide los homónimos: abra cada resultado y confirme ciudad, contraparte y tipo de proceso.',\n      'Consiga el radicado: suele estar en la citación, el auto admisorio o el asunto de los correos del despacho.',\n      'Para lo contencioso administrativo use SAMAI, que sí permite buscar por parte.',\n    ],\n    cierre: 'Para empresas, pruebe la razón social completa y también la sigla o el nombre comercial.',\n    enlace: guia('rama-judicial-no-busca-por-cedula'),\n    textoEnlace: 'Las alternativas, explicadas',\n    hashtags: '#RamaJudicial #Abogados #Litigio #Colombia',\n  },\n  {\n    titulo: 'Notificar por correo según la Ley 2213',\n    subtitulo: '4 requisitos del artículo 8 que evitan una nulidad',\n    gancho: 'La notificación personal por correo es rápida y barata, pero tiene requisitos que, si se omiten, abren la puerta a una nulidad.',\n    pasos: [\n      'Envíe a la dirección que utiliza la persona por notificar, no a cualquier correo asociado a su nombre.',\n      'Afirme bajo juramento que esa dirección le corresponde e informe cómo la obtuvo.',\n      'Aporte las evidencias, en particular las comunicaciones remitidas a esa persona.',\n      'Adjunte la providencia y, si es el auto admisorio o el mandamiento de pago, los anexos del traslado.',\n    ],\n    cierre: 'La notificación se entiende realizada dos días hábiles después del envío, y el término corre desde el día siguiente. Conserve el acuse de recibo.',\n    enlace: guia('notificacion-por-correo-ley-2213'),\n    textoEnlace: 'Guía con los errores más frecuentes',\n    hashtags: '#Ley2213 #DerechoProcesal #Abogados #Colombia',\n  },\n  {\n    titulo: 'Estados electrónicos: dónde mirar y cuándo',\n    subtitulo: 'Nadie lo llama para avisarle que el término empezó a correr',\n    gancho: 'Si el despacho publica un estado con un auto que le corre traslado, el término empieza a correr aunque usted no lo haya visto.',\n    pasos: [\n      'Consulte el micrositio del despacho en la página de la Rama Judicial: los estados están por año y mes.',\n      'Para lo contencioso administrativo, revise SAMAI.',\n      'Tome la consulta unificada como informativa: ante la duda prevalece el estado publicado por el despacho.',\n      'Cuente el término desde el día siguiente a la publicación (artículo 118 del CGP).',\n      'Revise también el correo que registró en el proceso: un traslado enviado por la contraparte puede iniciar un término (parágrafo del artículo 9 de la Ley 2213).',\n    ],\n    cierre: 'Revisar una vez por semana no basta: un traslado de tres días puede vencer antes de la siguiente revisión.',\n    enlace: guia('estados-electronicos'),\n    textoEnlace: 'Guía de estados electrónicos',\n    hashtags: '#EstadosElectronicos #Ley2213 #Abogados #Litigio',\n  },\n  {\n    titulo: 'Términos de los recursos en el CGP',\n    subtitulo: 'Reposición, apelación, súplica y casación, de un vistazo',\n    gancho: 'Los términos de los recursos son cortos y no admiten prórroga. Vale la pena tenerlos a mano.',\n    pasos: [\n      'Reposición (arts. 318 y 319): en audiencia, de inmediato; fuera de audiencia, dentro de los 3 días siguientes a la notificación.',\n      'Apelación de autos (arts. 321 y 322): en audiencia, de inmediato; fuera de audiencia, dentro de los 3 días siguientes.',\n      'Apelación de sentencias (art. 322): en la audiencia, o dentro de los 3 días siguientes a la notificación si se dictó por escrito.',\n      'Súplica (arts. 331 y 332): dentro de los 3 días siguientes a la notificación del auto.',\n      'Casación (art. 337): dentro de los 5 días siguientes a la notificación de la sentencia.',\n    ],\n    cierre: 'Todos son días hábiles. En civil y familia, la apelación de sentencias se sustenta por escrito según el artículo 12 de la Ley 2213.',\n    enlace: guia('terminos-recursos-cgp'),\n    textoEnlace: 'Tabla completa, con la queja y la sustentación',\n    hashtags: '#CGP #Recursos #DerechoProcesal #Abogados',\n  },\n  {\n    titulo: 'Acción de tutela: los plazos que más se consultan',\n    subtitulo: 'Fallo, impugnación, segunda instancia y desacato',\n    gancho: 'La tutela tiene plazos más cortos que cualquier proceso ordinario, y reglas propias.',\n    pasos: [\n      'Fallo de primera instancia: no pueden pasar más de 10 días entre la solicitud y su resolución (art. 86 de la Constitución).',\n      'Impugnación: dentro de los 3 días siguientes a la notificación del fallo (art. 31 del Decreto 2591 de 1991).',\n      'Segunda instancia: dentro de los 20 días siguientes a la recepción del expediente (art. 32).',\n      'Desacato: la sanción se consulta con el superior, que decide dentro de los 3 días siguientes (art. 52).',\n    ],\n    cierre: 'Si su caso no puede esperar el fallo, pida medidas provisionales de forma expresa y explique la urgencia (art. 7 del Decreto 2591).',\n    enlace: guia('plazos-accion-de-tutela'),\n    textoEnlace: 'Guía de plazos de la tutela',\n    hashtags: '#AccionDeTutela #DerechoConstitucional #Abogados #Colombia',\n  },\n  {\n    titulo: 'Cómo consultar un proceso en SAMAI',\n    subtitulo: 'La jurisdicción contencioso administrativa, en 4 pasos',\n    gancho: 'Muchos procesos de lo contencioso administrativo no están en la consulta unificada de la Rama. Están en SAMAI.',\n    pasos: [\n      'Entre a samai.consejodeestado.gov.co y abra la consulta de procesos.',\n      'Busque por radicado (23 dígitos) si lo tiene: es la búsqueda exacta.',\n      'Si no lo tiene, busque por parte, con el nombre de la persona o la entidad.',\n      'Filtre por corporación o despacho si aparecen demasiados resultados, y abra el proceso para ver actuaciones y providencias.',\n    ],\n    cierre: 'Al abrir el detalle, SAMAI puede pedir la verificación «No soy un robot». Es normal.',\n    enlace: guia('consultar-procesos-samai'),\n    textoEnlace: 'Guía de SAMAI',\n    hashtags: '#SAMAI #ContenciosoAdministrativo #Abogados #Colombia',\n  },\n  {\n    titulo: '«¿Cómo va lo mío?»: qué contarle al cliente',\n    subtitulo: '4 datos que sí le sirven, en lugar de la lista de actuaciones',\n    gancho: 'La pregunta que más recibe un abogado litigante no es jurídica: es «¿cómo va lo mío?».',\n    pasos: [\n      'En qué etapa va el proceso, en una frase.',\n      'Qué pasó desde la última vez.',\n      'Qué sigue y más o menos cuándo, sin prometer fechas que dependen del despacho.',\n      'Qué necesita de él: documentos, pagos o asistir a una audiencia.',\n    ],\n    cierre: 'Y un resumen mensual aunque no haya novedades: «el expediente está al despacho desde el 3 de marzo» tranquiliza más que el silencio.',\n    enlace: guia('informar-clientes-estado-proceso'),\n    textoEnlace: 'Guía para informar a sus clientes',\n    hashtags: '#Abogados #AtencionAlCliente #FirmasDeAbogados #Colombia',\n  },\n  {\n    titulo: 'Actuaciones en lenguaje claro para su cliente',\n    subtitulo: 'Cinco traducciones que ahorran llamadas',\n    gancho: 'Al cliente no le sirve la lista de actuaciones tal como aparece en la consulta. Le sirve entenderla.',\n    pasos: [\n      '«Auto admite demanda»: el juez aceptó la demanda y el proceso arrancó formalmente.',\n      '«Al despacho»: el expediente está en manos del juez para que decida algo. Es normal que tome tiempo.',\n      '«Traslado» o «fijación en lista»: una de las partes tiene unos días para pronunciarse sobre un escrito.',\n      '«Auto fija fecha de audiencia»: ya hay fecha; le confirmaré si debe asistir.',\n      '«Sentencia»: el juez decidió el caso en esta instancia. Le explicaré el resultado y los pasos siguientes.',\n    ],\n    cierre: 'Por escrito siempre: lo que se dice por teléfono se olvida; lo escrito queda como constancia para usted y para el cliente.',\n    enlace: guia('informar-clientes-estado-proceso'),\n    textoEnlace: 'Guía completa',\n    hashtags: '#LenguajeClaro #Abogados #AtencionAlCliente',\n  },\n  {\n    titulo: 'Qué revisar en cada proceso, cada vez',\n    subtitulo: 'La lista de la vigilancia judicial, y cuánto cuesta hacerla a mano',\n    gancho: 'La vigilancia judicial es la tarea más repetitiva del litigio, y la que más consecuencias tiene cuando falla.',\n    pasos: [\n      'Actuaciones nuevas: autos, providencias y constancias.',\n      'Notificaciones por estado, que activan términos aunque nadie le avise.',\n      'Traslados y fijaciones en lista.',\n      'Fechas de audiencia y sus reprogramaciones.',\n      'Cambios de despacho: remisiones, impedimentos, conflictos de competencia.',\n      'Procesos nuevos contra sus clientes, que no están en ninguna lista suya hasta que alguien los busca.',\n    ],\n    cierre: 'Haga la cuenta: a 2 o 3 minutos por proceso, 60 procesos revisados dos veces por semana son entre 4 y 6 horas semanales.',\n    enlace: guia('vigilancia-judicial'),\n    textoEnlace: 'Qué es la vigilancia judicial y cómo automatizarla',\n    hashtags: '#VigilanciaJudicial #Abogados #Litigio #Colombia',\n  },\n];\n\nconst ACTIVIDADES = [\n  {\n    titulo: 'A las 3:00 a.m. alguien ya revisó sus procesos',\n    subtitulo: 'Y a primera hora tiene en su correo solo lo que cambió',\n    gancho: 'Abrir la consulta de procesos, pegar el radicado, revisar las actuaciones. Y otra vez, con el siguiente.',\n    cuerpo: [\n      'En LegalWeb usted importa sus procesos con el radicado y cada madrugada el sistema consulta la Rama Judicial por usted.',\n      'Si aparece una actuación nueva, le llega un correo con el proceso, el despacho y la fecha. Si no hay nada nuevo, no le escribimos.',\n      'La consulta pública es informativa: los términos corren desde la notificación. La vigilancia sirve para enterarse pronto.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Pruébelo 3 meses gratis, sin tarjeta',\n    hashtags: '#VigilanciaJudicial #LegalTech #Abogados #Colombia',\n  },\n  {\n    titulo: 'Si una consulta falla, usted se entera ese mismo día',\n    subtitulo: 'Y cada lunes recibe un informe con la última consulta exitosa de cada proceso',\n    gancho: 'El peor aviso de una herramienta de vigilancia es el silencio que parece «sin novedades».',\n    cuerpo: [\n      'Las páginas de la Rama Judicial a veces no responden. Cuando LegalWeb no logra consultar uno de sus procesos, se lo dice ese mismo día para que lo revise a mano.',\n      'Y cada lunes recibe un informe de verificación: proceso por proceso, la fecha de la última consulta exitosa.',\n      'Así puede comprobar qué se revisó, en lugar de suponerlo.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Conozca cómo funciona',\n    hashtags: '#VigilanciaJudicial #LegalTech #Abogados',\n  },\n  {\n    titulo: 'Una calculadora de términos gratuita, sin registrarse',\n    subtitulo: 'Días hábiles con festivos, vacancia judicial y Semana Santa',\n    gancho: '¿Cuándo vence un término de 10 días que empezó a correr antes de un puente festivo?',\n    cuerpo: [\n      'La calculadora de términos de LegalWeb es pública: elija la fecha de notificación, el número de días y el tipo de notificación.',\n      'Descuenta fines de semana, festivos y la vacancia judicial, y le muestra el conteo.',\n      'No conoce los cierres extraordinarios de cada despacho: confirme siempre la fecha de notificación y el calendario de su juzgado.',\n    ],\n    enlace: calculadora.replace('campaign=minimanual', 'campaign=actividad'),\n    textoEnlace: 'Abrir la calculadora',\n    hashtags: '#DerechoProcesal #Abogados #LegalTech #Colombia',\n  },\n  {\n    titulo: 'Sus procesos del Excel a la vigilancia en minutos',\n    subtitulo: 'Importe varios radicados a la vez o cargue su hoja de cálculo',\n    gancho: 'Casi todos los abogados llevan sus procesos en un Excel. No hace falta digitarlos de nuevo.',\n    cuerpo: [\n      'En LegalWeb puede pegar hasta 20 radicados a la vez o importar sus casos desde Excel.',\n      'Con cada radicado, el sistema trae de la Rama Judicial el despacho, el juez, los sujetos procesales y las actuaciones.',\n      'Para vigilar un proceso solo se necesita el número de radicado, que es un dato público.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Empiece con sus radicados',\n    hashtags: '#LegalTech #Abogados #Productividad #Colombia',\n  },\n  {\n    titulo: 'Un portal para que su cliente vea cómo va su proceso',\n    subtitulo: 'Con un enlace seguro, sin crear cuenta',\n    gancho: 'Cada llamada de «¿cómo va lo mío?» interrumpe su trabajo. Y cada silencio largo inquieta a su cliente.',\n    cuerpo: [\n      'Desde el caso, usted comparte un enlace del portal por WhatsApp o correo.',\n      'Su cliente ve el estado del proceso en lenguaje claro y los documentos que usted le pidió, sin crear una cuenta.',\n      'Usted decide cuándo activarlo y puede desactivarlo en cualquier momento.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Vea el portal del cliente',\n    hashtags: '#AtencionAlCliente #LegalTech #Abogados',\n  },\n  {\n    titulo: 'Un informe mensual para su cliente, sin escribirlo',\n    subtitulo: 'En PDF, con las actuaciones del mes y lo que sigue',\n    gancho: '«No hay novedades porque el expediente está al despacho» también es una noticia que su cliente agradece.',\n    cuerpo: [\n      'LegalWeb puede enviar cada mes a su cliente un informe en PDF del caso, con el logo de su firma.',\n      'Incluye los datos del proceso, las actuaciones del periodo y los próximos vencimientos.',\n      'Usted lo activa por caso, y también puede descargarlo cuando lo necesite.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Conozca el informe mensual',\n    hashtags: '#FirmasDeAbogados #AtencionAlCliente #LegalTech',\n  },\n  {\n    titulo: 'Entérese cuando a su cliente le inician un proceso',\n    subtitulo: 'Búsqueda nocturna por nombre en la Rama Judicial',\n    gancho: 'Muchas veces el abogado se entera de la demanda contra su cliente cuando los términos ya están corriendo.',\n    cuerpo: [\n      'LegalWeb busca cada noche el nombre de sus clientes en la Rama Judicial y le avisa si aparecen en un proceso que usted aún no tiene registrado.',\n      'La Rama ya no permite la búsqueda pública por cédula, así que puede haber homónimos: usted confirma si se trata de su cliente antes de importarlo.',\n      'Si es él, lo importa con un clic.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Conozca la vigilancia de clientes',\n    hashtags: '#VigilanciaJudicial #Abogados #LegalTech #Colombia',\n  },\n  {\n    titulo: 'Un tablero con lo que vence esta semana',\n    subtitulo: 'Vencimientos, audiencias y recordatorios en un solo lugar',\n    gancho: 'El término que se vence casi nunca es el difícil de calcular. Es el que nadie tenía a la vista.',\n    cuerpo: [\n      'En LegalWeb cada proceso tiene sus vencimientos y recordatorios, y el tablero le muestra lo próximo de todos sus casos.',\n      'Recibe un recordatorio el día anterior.',\n      'Los plazos que el sistema sugiere parten de la fecha de la actuación: confirme siempre la fecha de notificación.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Vea el tablero de vencimientos',\n    hashtags: '#Abogados #Litigio #Productividad #LegalTech',\n  },\n  {\n    titulo: 'Cada abogado ve solo los casos que le corresponden',\n    subtitulo: 'Equipo de trabajo con permisos por caso',\n    gancho: 'En una firma pequeña todos comparten la misma carpeta. Hasta que eso se vuelve un problema.',\n    cuerpo: [\n      'En LegalWeb usted invita a los abogados de su firma y define, caso por caso, qué puede ver y hacer cada uno.',\n      'Los administradores ven toda la firma; los colaboradores, solo los casos asignados.',\n      'Así sabe quién lleva cada proceso sin perder el control de la información.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Conozca los planes para equipos',\n    hashtags: '#FirmasDeAbogados #LegalTech #Abogados #Colombia',\n  },\n  {\n    titulo: 'Rama Judicial y SAMAI, en un solo lugar',\n    subtitulo: 'Para quien litiga en lo ordinario y en lo contencioso administrativo',\n    gancho: 'Revisar dos plataformas por separado duplica el trabajo.',\n    cuerpo: [\n      'En LegalWeb tiene sus procesos de la Rama Judicial y de SAMAI en la misma lista.',\n      'De la Rama Judicial le avisa por correo cada actuación nueva.',\n      'De SAMAI revisa los datos generales del proceso (ponente, despacho, estado); las actuaciones se consultan directamente en SAMAI.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Organice sus procesos',\n    hashtags: '#SAMAI #RamaJudicial #Abogados #LegalTech',\n  },\n  {\n    titulo: 'Encuentre cualquier caso en segundos',\n    subtitulo: 'Búsqueda rápida por radicado, cliente o cédula',\n    gancho: 'Lo llama un cliente y usted necesita su expediente ahora, no en tres clics.',\n    cuerpo: [\n      'En LegalWeb presione Ctrl+K, escriba el nombre, la cédula o el radicado, y entre directo al caso.',\n      'Ahí están las actuaciones, los enlaces a sus documentos y la línea de tiempo del proceso.',\n      'El panel también está adaptado al celular.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Pruébelo gratis',\n    hashtags: '#Productividad #LegalTech #Abogados',\n  },\n  {\n    titulo: 'Empiece gratis y pague cuando lo necesite',\n    subtitulo: '3 meses con todo incluido, sin tarjeta de crédito',\n    gancho: 'La mejor forma de evaluar una herramienta de vigilancia es ponerla al lado de su revisión de siempre.',\n    cuerpo: [\n      'En LegalWeb tiene 3 meses gratis con todas las funciones, sin tarjeta. Se registra con su cuenta de Google.',\n      'Cargue sus radicados y compare durante esos meses lo que le avisa el sistema con lo que usted encuentra.',\n      'Después puede seguir en el plan gratuito o pasar a un plan de pago. Sus datos se conservan.',\n    ],\n    enlace: inicio,\n    textoEnlace: 'Crear cuenta gratis',\n    hashtags: '#LegalTech #Abogados #VigilanciaJudicial #Colombia',\n  },\n];\n\n// Secuencia alternada: M1, A1, M2, A2...\nconst secuencia = [];\nconst largo = Math.max(MINIMANUALES.length, ACTIVIDADES.length);\nfor (let i = 0; i < largo; i++) {\n  if (MINIMANUALES[i]) secuencia.push({ tipo: 'minimanual', ...MINIMANUALES[i] });\n  if (ACTIVIDADES[i]) secuencia.push({ tipo: 'actividad', ...ACTIVIDADES[i] });\n}\n\n// El contador solo avanza en las ejecuciones programadas (n8n no guarda estos\n// datos en las pruebas manuales): al probar verá la publicación que sigue.\nconst memoria = $getWorkflowStaticData('global');\nconst numero = Number.isInteger(memoria.siguiente) ? memoria.siguiente : 0;\nconst forzada = Number.isInteger(cfg.publicacion_numero) && cfg.publicacion_numero > 0 ? cfg.publicacion_numero - 1 : null;\nconst indice = (forzada !== null ? forzada : numero) % secuencia.length;\nconst p = secuencia[indice];\nif (forzada === null) memoria.siguiente = numero + 1;\n\nconst vuelta = Math.floor(numero / secuencia.length);\nconst estilosMini = ['azul', 'oscuro'];\nconst estilosAct = ['claro', 'oscuro'];\nconst estilo = p.tipo === 'minimanual'\n  ? estilosMini[(Math.floor(indice / 2) + vuelta) % estilosMini.length]\n  : estilosAct[(Math.floor(indice / 4) + vuelta) % estilosAct.length];\n\nlet texto;\nif (p.tipo === 'minimanual') {\n  texto = [\n    p.gancho,\n    '',\n    `${p.titulo}:`,\n    '',\n    ...p.pasos.map((paso, i) => `${i + 1}. ${paso}`),\n    '',\n    p.cierre,\n    '',\n    `${p.textoEnlace}: ${p.enlace}`,\n    '',\n    p.hashtags,\n  ].join('\\n');\n} else {\n  texto = [\n    p.gancho,\n    '',\n    ...p.cuerpo.flatMap((parrafo) => [parrafo, '']),\n    `${p.textoEnlace}: ${p.enlace}`,\n    '',\n    p.hashtags,\n  ].join('\\n');\n}\n\nconst escapar = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst etiqueta = p.tipo === 'minimanual' ? 'Minimanual' : 'Así funciona';\nconst nombreTipo = p.tipo === 'minimanual' ? 'Minimanual' : 'Actividad';\n\nreturn [{\n  json: {\n    chat_id: String(cfg.chat_id),\n    api_imagen: `${SITIO}/n8n/publicaciones/imagen`,\n    numero: indice + 1,\n    total: secuencia.length,\n    tipo: p.tipo,\n    titulo: p.titulo,\n    subtitulo: p.subtitulo,\n    etiqueta,\n    estilo,\n    texto,\n    texto_html: escapar(texto),\n    caracteres: texto.length,\n    pie_imagen: escapar(`LinkedIn · ${nombreTipo} ${indice + 1} de ${secuencia.length}\\n${p.titulo}\\n\\nEl texto para copiar va en el siguiente mensaje (${texto.length} caracteres).`),\n  },\n}];\n"
+      },
+      "id": "aa97b559-9b78-56f0-a4b7-449bc9a8f24e",
+      "name": "Elegir publicación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.api_imagen }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ titulo: $json.titulo, subtitulo: $json.subtitulo, etiqueta: $json.etiqueta, estilo: $json.estilo, formato: 'cuadrado' }) }}",
+        "options": {}
+      },
+      "id": "1d2250fa-c0e7-52dd-81ae-2382badab6bd",
+      "name": "Crear imagen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Elegir publicación').first().json.chat_id }}",
+        "file": "={{ $json.image_url }}",
+        "additionalFields": {
+          "caption": "={{ $('Elegir publicación').first().json.pie_imagen }}",
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "523a04d9-b251-5857-b550-4d632919cad8",
+      "name": "Enviar imagen",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Elegir publicación').first().json.chat_id }}",
+        "text": "={{ $('Elegir publicación').first().json.texto_html }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "0599f725-0e5b-5388-9c04-51fa1df38015",
+      "name": "Enviar texto",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        940,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Lunes, miércoles y viernes 7:30": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probar a mano": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "Elegir publicación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir publicación": {
+      "main": [
+        [
+          {
+            "node": "Crear imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear imagen": {
+      "main": [
+        [
+          {
+            "node": "Enviar imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar imagen": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
