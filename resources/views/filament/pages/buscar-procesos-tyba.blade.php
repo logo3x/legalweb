@@ -6,11 +6,11 @@
             <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </div>
         <div style="flex: 1; min-width: 0;">
-            <h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 700; color: #1E3A5F;">Encuentra procesos en la Rama Judicial y en SAMAI</h3>
+            <h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 700; color: #1E3A5F;">Encuentre procesos en la Rama Judicial y en SAMAI</h3>
             <p style="margin: 0; font-size: 13.5px; color: #475569; line-height: 1.55;">
-                Escribe el <strong>nombre</strong>, el <strong>número de radicado</strong> o la <strong>cédula / NIT de uno de tus clientes</strong> en un solo campo: detectamos el tipo de búsqueda.
+                Escriba el <strong>nombre</strong>, el <strong>número de radicado</strong> o la <strong>cédula / NIT de uno de sus clientes</strong> en un solo campo: detectamos el tipo de búsqueda.
                 Por defecto buscamos en <strong>todas las fuentes</strong> (Rama Judicial y SAMAI) a la vez.
-                Luego importas el proceso completo con un clic: actuaciones, sujetos, despacho y vigilancia automática.
+                Luego importa el proceso con un clic. Los de la Rama Judicial llegan con sus actuaciones y quedan con vigilancia automática; los de SAMAI, con sus datos generales y el enlace para ver sus actuaciones.
             </p>
         </div>
     </div>
@@ -25,15 +25,16 @@
                 Buscar
             </x-filament::button>
             <x-filament::button color="gray" tag="a" href="{{ url('/admin') }}">
-                Volver al dashboard
+                Volver al escritorio
             </x-filament::button>
         </div>
     </form>
 
-    <div wire:loading.delay.block wire:target="buscar" aria-live="polite" data-lw-loading>
+    {{-- Oculto de entrada: Livewire oculta por sí mismo solo los indicadores con un modificador, no ".delay.block". --}}
+    <div wire:loading.delay.block wire:target="buscar,buscarPorNombreDePersona" aria-live="polite" data-lw-loading style="display: none;">
         <div style="display: flex; align-items: center; gap: 10px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; font-size: 14px; color: #1E40AF;">
             <span class="lw-spinner"></span>
-            <span>Consultando las fuentes judiciales&hellip; puede tardar hasta 20 segundos.</span>
+            <span>Consultando las fuentes judiciales&hellip; la Rama Judicial puede tardar hasta un minuto.</span>
         </div>
         @foreach([72, 58, 66] as $width)
             <div class="lw-skeleton">
@@ -44,7 +45,42 @@
         @endforeach
     </div>
 
-    <div wire:loading.remove wire:target="buscar">
+    <div wire:loading.remove wire:target="buscar,buscarPorNombreDePersona">
+    @if($documentoSinCliente)
+        <section aria-labelledby="lw-persona-titulo" style="border: 1px solid #E2E8F0; border-radius: 12px; background: #fff; padding: 18px 20px; margin-bottom: 16px;">
+            <h3 id="lw-persona-titulo" style="margin: 0 0 4px; font-size: 15px; font-weight: 600; color: #0F172A;">
+                El documento {{ $documentoSinCliente['numero'] }} no es de ninguno de sus clientes
+            </h3>
+            <p style="margin: 0 0 14px; font-size: 13.5px; color: #475569; line-height: 1.55; max-width: 72ch;">
+                La Rama Judicial ya no busca por cédula o NIT. Escriba el nombre de esta persona y buscamos sus procesos; no hace falta registrarla como cliente.
+            </p>
+            <form wire:submit="buscarPorNombreDePersona" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: start;">
+                <div>
+                    <label for="lw-nombres" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #0F172A;">Nombres</label>
+                    <x-filament::input.wrapper :valid="! $errors->has('nombresPersona')">
+                        <x-filament::input type="text" id="lw-nombres" wire:model="nombresPersona" placeholder="Ej: MARIA FERNANDA" autocomplete="off" maxlength="100" />
+                    </x-filament::input.wrapper>
+                    @error('nombresPersona')<p style="margin: 4px 0 0; font-size: 13px; color: #B91C1C;">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="lw-apellidos" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #0F172A;">Apellidos</label>
+                    <x-filament::input.wrapper :valid="! $errors->has('apellidosPersona')">
+                        <x-filament::input type="text" id="lw-apellidos" wire:model="apellidosPersona" placeholder="Ej: GARCIA LOPEZ" autocomplete="off" maxlength="100" />
+                    </x-filament::input.wrapper>
+                    @error('apellidosPersona')<p style="margin: 4px 0 0; font-size: 13px; color: #B91C1C;">{{ $message }}</p>@enderror
+                </div>
+                <div style="padding-top: 28px;">
+                    <x-filament::button type="submit" icon="heroicon-o-magnifying-glass">Buscar por nombre</x-filament::button>
+                </div>
+            </form>
+            <p style="margin: 14px 0 0; font-size: 13px; color: #475569;">
+                ¿Es su cliente?
+                <a href="{{ $this->urlRegistrarCliente() }}" wire:navigate style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">Regístrelo con este documento</a>
+                y la próxima vez lo encontramos solo con la cédula.
+            </p>
+        </section>
+    @endif
+
     @if($errorMessage)
         <div style="background: #FEE2E2; border: 1px solid #FECACA; border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; color: #991B1B; font-size: 14px;">
             {{ $errorMessage }}
@@ -88,6 +124,18 @@
             </div>
         </div>
 
+        @if($buscoPorPersona && $documentoSinCliente)
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid #E2E8F0; border-radius: 10px; background: #fff; padding: 12px 16px; margin-bottom: 18px; font-size: 13.5px; color: #334155; line-height: 1.5;">
+                <span style="flex: 1 1 320px;">
+                    ¿Guardar a <strong style="color: #0F172A;">{{ $searchedTerm }}</strong> (documento {{ $documentoSinCliente['numero'] }}) como cliente? Así la próxima vez lo encuentra solo con la cédula.
+                </span>
+                <span style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <x-filament::button wire:click="guardarComoCliente" size="sm" icon="heroicon-o-user-plus">Guardar como cliente</x-filament::button>
+                    <x-filament::button color="gray" size="sm" tag="a" href="{{ $this->urlRegistrarCliente() }}">Registrar con más datos</x-filament::button>
+                </span>
+            </div>
+        @endif
+
         @if(empty($procesos))
             <div style="text-align: center; padding: 48px 24px; color: #64748B; background: #F8FAFC; border-radius: 12px; border: 1px dashed #CBD5E1;">
                 <div style="font-size: 40px; margin-bottom: 12px;">&#128269;</div>
@@ -98,6 +146,16 @@
                 </p>
             </div>
         @else
+            @if($totalNuevos > 1 && \App\Filament\Resources\LegalCases\LegalCaseResource::canCreate())
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 13.5px; color: #475569;">
+                    <span>Marque los procesos que quiere importar, o impórtelos todos. Los que ya tiene no se repiten.</span>
+                    <span style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        {{ ($this->importarAction)(['modo' => 'seleccionados']) }}
+                        {{ ($this->importarAction)(['modo' => 'todos']) }}
+                    </span>
+                </div>
+            @endif
+
             <div>
                 @foreach($procesos as $p)
                     @php $yaImportado = in_array($p['radicado'], $existingRadicados); @endphp
@@ -107,7 +165,12 @@
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
-                                    <span style="font-size: 13.5px; font-weight: 600; color: #0F172A; font-family: 'JetBrains Mono', monospace; letter-spacing: -.01em;">{{ $p['radicado'] }}</span>
+                                    @if(! $yaImportado && $totalNuevos > 1 && \App\Filament\Resources\LegalCases\LegalCaseResource::canCreate())
+                                        <input type="checkbox" id="lw-sel-{{ $p['radicado'] }}" wire:model.live="seleccionados" value="{{ $p['radicado'] }}"
+                                               aria-label="Seleccionar el proceso {{ $p['radicado'] }} para importar"
+                                               style="width: 18px; height: 18px; accent-color: #2563EB; cursor: pointer; margin: 0;">
+                                    @endif
+                                    <label for="lw-sel-{{ $p['radicado'] }}" style="font-size: 13.5px; font-weight: 600; color: #0F172A; font-family: 'JetBrains Mono', monospace; letter-spacing: -.01em; cursor: {{ $yaImportado ? 'default' : 'pointer' }};">{{ $p['radicado'] }}</label>
                                     @if(($p['fuente'] ?? '') === 'samai')
                                         <span style="display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #EDE9FE; color: #5B21B6;">SAMAI</span>
                                     @elseif(($p['fuente'] ?? '') === 'rama' && $searchedSource === 'todas')
@@ -139,7 +202,16 @@
                                 @if(! empty($p['url']) && str_starts_with((string) $p['url'], 'https://'))
                                     <a href="{{ $p['url'] }}" target="_blank" rel="noopener" style="font-size: 12px; font-weight: 600; color: #3A86FF; text-decoration: underline;">Ver en SAMAI</a>
                                 @endif
+                                @if($yaImportado && isset($existingCaseIds[$p['radicado']]))
+                                    <a href="{{ \App\Filament\Resources\LegalCases\LegalCaseResource::getUrl('view', ['record' => $existingCaseIds[$p['radicado']]]) }}"
+                                       wire:navigate
+                                       style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; border-radius: 8px; background: #fff; border: 1px solid #A7F3D0; color: #065F46; text-decoration: none;">
+                                        Ver caso
+                                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                    </a>
+                                @endif
                                 @if(! $yaImportado)
+                                    {{ ($this->importarAction)(['modo' => 'uno', 'radicado' => $p['radicado']]) }}
                                     <button
                                         type="button"
                                         data-radicado="{{ $p['radicado'] }}"
@@ -155,18 +227,6 @@
                 @endforeach
             </div>
 
-            @if($totalNuevos > 0)
-                <div style="margin-top: 16px; padding: 16px 18px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; display: flex; gap: 12px; align-items: flex-start;">
-                    <svg width="20" height="20" fill="none" stroke="#D97706" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink: 0; margin-top: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <div style="font-size: 13px; color: #78350F; line-height: 1.55;">
-                        <strong>Para importar:</strong> copia el radicado del proceso nuevo y ve a
-                        <a href="{{ url('/admin/cases/create') }}" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">Casos &rarr; Nuevo caso</a>,
-                        o usa la
-                        <a href="{{ url('/admin/cases?action=importar-masivo') }}" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">importación masiva</a>
-                        para varios a la vez.
-                    </div>
-                </div>
-            @endif
         @endif
     @endif
     </div>

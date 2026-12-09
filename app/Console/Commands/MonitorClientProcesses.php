@@ -14,7 +14,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('app:monitor-client-processes {--limit=25 : Clientes a revisar por ejecucion}')]
-#[Description('Busca en la Rama Judicial procesos nuevos de los clientes con vigilancia activa (por cedula o NIT)')]
+#[Description('Busca en la Rama Judicial procesos nuevos de los clientes con vigilancia activa (por nombre; la Rama ya no permite buscar por cedula o NIT)')]
 class MonitorClientProcesses extends Command
 {
     public function handle(TybaService $tyba): int
@@ -34,7 +34,7 @@ class MonitorClientProcesses extends Command
         $alerts = 0;
 
         foreach ($clients as $client) {
-            // El plan Gratuito (despues de la prueba) no incluye la vigilancia de clientes.
+            // Si algun plan no incluye la vigilancia de clientes (hoy todos la incluyen), se omite.
             $firm = Firm::find($client->firm_id);
 
             if ($firm && ! $firm->planLimits()->hasClientMonitoring()) {

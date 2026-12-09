@@ -54,9 +54,9 @@ class BillingRelationManager extends RelationManager
                     ->default('hora')
                     ->live(),
                 TextInput::make('description')
-                    ->label('Descripcion')
+                    ->label('Descripción')
                     ->required()
-                    ->placeholder('Ej: Revision de expediente, Audiencia inicial...')
+                    ->placeholder('Ej: Revisión de expediente, Audiencia inicial...')
                     ->columnSpanFull(),
                 DatePicker::make('entry_date')
                     ->label('Fecha')
@@ -100,11 +100,11 @@ class BillingRelationManager extends RelationManager
                     ->helperText(fn ($get) => $get('type') === 'hora' ? 'Se calcula al salir del campo Horas o Tarifa. Puede ajustarlo manualmente si lo desea.' : null),
                 Toggle::make('is_billable')
                     ->label('Facturable al cliente')
-                    ->helperText('Si esta activo, el monto se incluye al generar la cuenta de cobro.')
+                    ->helperText('Si está activo, el monto se incluye al generar la cuenta de cobro.')
                     ->default(true),
                 Toggle::make('is_billed')
                     ->label('Cobrado')
-                    ->helperText('Marquelo cuando el cliente ya pago este concepto.')
+                    ->helperText('Márquelo cuando el cliente ya pagó este concepto.')
                     ->default(false),
                 Select::make('user_id')
                     ->label('Abogado')
@@ -118,9 +118,9 @@ class BillingRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->description('Registre las horas trabajadas, gastos y conceptos de este caso. Use "Registrar" arriba a la derecha para anadir la primera entrada.')
-            ->emptyStateHeading('Aun no ha registrado entradas de facturacion')
-            ->emptyStateDescription('Use el boton "Registrar" para anotar horas trabajadas, gastos del proceso (notarias, copias, transporte) o conceptos a cobrar al cliente. Marque cada entrada como facturable o no facturable. Al final podra generar la cuenta de cobro con lo facturable.')
+            ->description('Registre las horas trabajadas, los gastos y los conceptos de este caso con el botón "Registrar".')
+            ->emptyStateHeading('Aún no ha registrado entradas de facturación')
+            ->emptyStateDescription('Use el botón "Registrar" para anotar horas trabajadas, gastos del proceso (notarías, copias, transporte) o conceptos a cobrar al cliente. Marque cada entrada como facturable o no facturable. Luego genere la cuenta de cobro desde la pestaña Cuentas de cobro.')
             ->emptyStateIcon('heroicon-o-banknotes')
             ->columns([
                 TextColumn::make('entry_date')
@@ -143,7 +143,7 @@ class BillingRelationManager extends RelationManager
                         default => $state,
                     }),
                 TextColumn::make('description')
-                    ->label('Descripcion')
+                    ->label('Descripción')
                     ->limit(40)
                     ->tooltip(fn ($record) => $record->description),
                 TextColumn::make('hours')
@@ -162,6 +162,10 @@ class BillingRelationManager extends RelationManager
                 IconColumn::make('is_billed')
                     ->label('Cobrado')
                     ->boolean(),
+                TextColumn::make('collectionAccount.number')
+                    ->label('Cuenta de cobro')
+                    ->formatStateUsing(fn ($state): string => 'N.º '.str_pad((string) $state, 4, '0', STR_PAD_LEFT))
+                    ->placeholder('—'),
                 TextColumn::make('user.name')
                     ->label('Abogado')
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -178,14 +182,14 @@ class BillingRelationManager extends RelationManager
                 SelectFilter::make('is_billable')
                     ->label('Facturable')
                     ->options([
-                        '1' => 'Si',
+                        '1' => 'Sí',
                         '0' => 'No',
                     ]),
             ])
             ->headerActions([
                 CreateAction::make()
                     ->label('Registrar')
-                    ->modalHeading('Registrar entrada de facturacion')
+                    ->modalHeading('Registrar entrada de facturación')
                     ->modalSubmitActionLabel('Guardar')
                     ->modalCancelActionLabel('Cancelar')
                     ->mutateFormDataUsing(function (array $data): array {
@@ -198,7 +202,9 @@ class BillingRelationManager extends RelationManager
             ])
             ->recordActions([
                 EditAction::make()
-                    ->modalHeading('Editar entrada de facturacion')
+                    // Una entrada incluida en una cuenta de cobro no se edita: el documento ya salio con ese valor.
+                    ->hidden(fn ($record): bool => $record->collection_account_id !== null)
+                    ->modalHeading('Editar entrada de facturación')
                     ->modalSubmitActionLabel('Guardar cambios')
                     ->modalCancelActionLabel('Cancelar')
                     ->mutateFormDataUsing(function (array $data): array {
@@ -209,9 +215,10 @@ class BillingRelationManager extends RelationManager
                         return $data;
                     }),
                 DeleteAction::make()
+                    ->hidden(fn ($record): bool => $record->collection_account_id !== null)
                     ->modalHeading('Eliminar entrada')
-                    ->modalDescription('Esta accion no se puede deshacer.')
-                    ->modalSubmitActionLabel('Si, eliminar')
+                    ->modalDescription('Esta acción no se puede deshacer.')
+                    ->modalSubmitActionLabel('Sí, eliminar')
                     ->modalCancelActionLabel('Cancelar'),
             ]);
     }

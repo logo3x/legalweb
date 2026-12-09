@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Widgets\CasesByStatusChart;
+use App\Filament\Widgets\CasesByTypeChart;
 use App\Services\GeneratedFileStore;
 use App\Services\ReportService;
 use BackedEnum;
@@ -20,7 +22,7 @@ class Reports extends Page
 
     protected static ?string $navigationLabel = 'Reportes';
 
-    protected static ?string $title = 'Reportes y Analytics';
+    protected static ?string $title = 'Reportes';
 
     protected static ?int $navigationSort = 22;
 
@@ -32,6 +34,19 @@ class Reports extends Page
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->isAdmin();
+    }
+
+    /**
+     * @return array<class-string>
+     */
+    protected function getHeaderWidgets(): array
+    {
+        return [CasesByTypeChart::class, CasesByStatusChart::class];
+    }
+
+    public function getHeaderWidgetsColumns(): int|array
+    {
+        return ['default' => 1, 'lg' => 2];
     }
 
     public function getReportData(): array

@@ -55,7 +55,7 @@ class PortalAccessLogResource extends Resource
                     ->label('IP')
                     ->searchable(),
                 TextColumn::make('action')
-                    ->label('Accion')
+                    ->label('Acción')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'accept_terms' => 'success',
@@ -64,9 +64,9 @@ class PortalAccessLogResource extends Resource
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'accept_terms' => 'Acepto terminos',
-                        'view' => 'Consulto caso',
-                        'landing' => 'Visito portal',
+                        'accept_terms' => 'Aceptó términos',
+                        'view' => 'Consultó el caso',
+                        'landing' => 'Visitó el portal',
                         default => $state,
                     }),
                 TextColumn::make('user_agent')
@@ -77,11 +77,11 @@ class PortalAccessLogResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('action')
-                    ->label('Accion')
+                    ->label('Acción')
                     ->options([
-                        'landing' => 'Visito portal',
-                        'accept_terms' => 'Acepto terminos',
-                        'view' => 'Consulto caso',
+                        'landing' => 'Visitó el portal',
+                        'accept_terms' => 'Aceptó términos',
+                        'view' => 'Consultó el caso',
                     ]),
                 SelectFilter::make('firm_id')
                     ->label('Firma')

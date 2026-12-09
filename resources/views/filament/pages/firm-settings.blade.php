@@ -15,7 +15,7 @@
                     <div>
                         <h3 class="font-semibold text-blue-800">Bienvenido a LegalWeb</h3>
                         <p class="text-sm text-blue-700 mt-1">
-                            Complete los datos de su firma para personalizar la plataforma. Hemos cargado 3 casos de ejemplo, 3 clientes y los flujos de proceso basados en la legislacion colombiana para que pueda explorar todas las funcionalidades.
+                            Complete los datos de su firma para personalizar la plataforma. Hemos cargado 3 casos de ejemplo, 3 clientes y los flujos de proceso basados en la legislación colombiana para que pueda explorar todas las funciones.
                         </p>
                     </div>
                 </div>

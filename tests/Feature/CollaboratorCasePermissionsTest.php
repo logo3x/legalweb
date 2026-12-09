@@ -77,6 +77,8 @@ class CollaboratorCasePermissionsTest extends TestCase
     public function test_admin_sees_every_tab(): void
     {
         $this->actingAs($this->admin);
+        // La pestana de accesos al portal solo aparece si el caso usa el portal.
+        $this->case->forceFill(['portal_enabled' => true])->save();
 
         foreach ([EventsRelationManager::class, DocumentsRelationManager::class, FlowProgressRelationManager::class, PortalAccessLogsRelationManager::class] as $manager) {
             $this->assertTrue($manager::canViewForRecord($this->case, ViewLegalCase::class), $manager);
@@ -158,5 +160,14 @@ class CollaboratorCasePermissionsTest extends TestCase
             ->assertActionVisible('ai_draft')
             ->assertActionVisible('compartir')
             ->assertActionVisible('edit');
+    }
+
+    public function test_ai_progress_panel_starts_hidden_and_follows_the_modal_submit(): void
+    {
+        $html = view('filament.partials.ai-progress', ['pasos' => ['Uno', 'La IA está redactando el borrador…', 'Tres']])->render();
+
+        $this->assertStringContainsString('wire:target="callMountedAction"', $html);
+        $this->assertStringContainsString('style="display: none;"', $html);
+        $this->assertStringContainsString('La IA está redactando el borrador…', $html);
     }
 }

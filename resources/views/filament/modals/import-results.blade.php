@@ -100,7 +100,7 @@
 
     @if($imported > 0)
         <div style="margin-top: 16px; padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; font-size: 12px; color: #166534;">
-            Los casos importados ya estan disponibles en su lista de casos con todas sus actuaciones y datos de la Rama Judicial.
+            Los casos importados ya están en su lista de casos. Si alguno todavía no muestra actuaciones, llegarán en la próxima sincronización con la Rama Judicial.
         </div>
     @endif
 </div>

@@ -72,17 +72,17 @@ class GettingStarted extends Widget
             ],
             [
                 'title' => 'Importe su primer proceso',
-                'description' => 'Pegue el radicado y traemos el expediente desde la Rama Judicial o SAMAI. Desde esta noche lo vigilamos.',
+                'description' => 'Pegue el radicado y traemos el expediente desde la Rama Judicial o SAMAI. Desde esta noche lo consultamos y, si es de la Rama, le avisamos de cada actuación nueva.',
                 'done' => (clone $realCases)->whereNotNull('external_case_number')->where('external_case_number', '!=', '')->exists(),
                 'url' => LegalCaseResource::getUrl('index'),
                 'cta' => 'Importar proceso',
             ],
             [
                 'title' => 'Registre a un cliente',
-                'description' => 'Con su cédula o NIT podemos avisarle si aparece en procesos nuevos.',
+                'description' => 'Con su nombre lo buscamos cada noche en la Rama Judicial y le avisamos si aparece en procesos nuevos.',
                 'done' => (clone $realClients)->exists(),
                 'url' => ClientResource::getUrl('create'),
-                'cta' => 'Nuevo cliente',
+                'cta' => 'Crear cliente',
             ],
             [
                 'title' => 'Comparta el portal con un cliente',
@@ -103,7 +103,7 @@ class GettingStarted extends Widget
         if ($limits->hasClientMonitoring()) {
             $steps[] = [
                 'title' => 'Active la vigilancia de un cliente',
-                'description' => 'Cada noche lo buscamos por cédula o NIT y le avisamos si lo demandan.',
+                'description' => 'Cada noche lo buscamos por su nombre en la Rama Judicial y le avisamos si aparece en un proceso nuevo.',
                 'done' => (clone $realClients)->where('process_monitoring_enabled', true)->exists(),
                 'url' => ClientResource::getUrl('index'),
                 'cta' => 'Ver clientes',

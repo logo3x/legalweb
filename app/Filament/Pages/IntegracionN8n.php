@@ -24,7 +24,7 @@ class IntegracionN8n extends Page
 
     protected static ?string $navigationLabel = 'Integración n8n';
 
-    protected static ?string $title = 'Integracion con n8n';
+    protected static ?string $title = 'Integración con n8n';
 
     protected static ?string $slug = 'integracion-n8n';
 

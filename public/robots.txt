@@ -1,2 +1,11 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /portal/
+Disallow: /cron/
+Disallow: /correos/
+Disallow: /rama/
+Disallow: /n8n/
+Disallow: /wompi/
+Disallow: /auth/
+
+Sitemap: https://legalweb.com.co/sitemap.xml

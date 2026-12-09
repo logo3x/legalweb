@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Scopes\FirmScope;
+use App\Services\CaseMonitoring;
 use App\Services\FirmPlan;
 use App\Services\N8nWebhook;
 use Database\Factories\LegalCaseFactory;
@@ -39,6 +40,9 @@ use Illuminate\Support\Str;
     'firm_id',
     'is_demo',
     'last_tyba_sync',
+    'sync_failed_at',
+    'sync_error',
+    'sync_failures',
     'tyba_data',
     'auto_report_enabled',
 ])]
@@ -57,12 +61,30 @@ class LegalCase extends Model
             'auto_report_enabled' => 'boolean',
             'is_demo' => 'boolean',
             'last_tyba_sync' => 'datetime',
+            'sync_failed_at' => 'datetime',
+            'sync_failures' => 'integer',
+            'monitoring_paused_at' => 'datetime',
             'tyba_data' => 'array',
         ];
     }
 
     protected static function booted(): void
     {
+        // Al cerrar o archivar se anota la fecha de cierre si quedo vacia; al reabrir se quita.
+        static::saving(function (LegalCase $case): void {
+            if (! $case->isDirty('status')) {
+                return;
+            }
+
+            $isActive = in_array($case->status, FirmPlan::ACTIVE_STATUSES, true);
+
+            if (! $isActive && $case->closed_at === null) {
+                $case->closed_at = now()->startOfDay();
+            } elseif ($isActive && $case->exists && ! in_array($case->getOriginal('status'), FirmPlan::ACTIVE_STATUSES, true)) {
+                $case->closed_at = null;
+            }
+        });
+
         // Limite de casos activos del plan (plan Gratuito despues de la prueba).
         // Solo para acciones de usuarios: cron, colas y comandos no se bloquean.
         static::saving(function (LegalCase $case): void {
@@ -79,8 +101,8 @@ class LegalCase extends Model
             }
 
             FilamentNotification::make()
-                ->title('Alcanzo el limite de casos activos')
-                ->body(FirmPlan::upgradeMessage('El plan Gratuito permite '.$firm->planLimits()->maxActiveCases().' casos activos. Puede cerrar o archivar un caso, o'))
+                ->title('Alcanzó el límite de casos activos')
+                ->body(FirmPlan::upgradeMessage('El plan '.$firm->planLimits()->label().' permite '.$firm->planLimits()->maxActiveCases().' casos activos. Puede cerrar o archivar un caso, o'))
                 ->warning()
                 ->persistent()
                 ->send();
@@ -100,10 +122,21 @@ class LegalCase extends Model
             ], $case->firm_id);
         });
 
-        static::updated(function (LegalCase $case): void {
+        // Cerrar, reabrir o borrar un caso libera u ocupa un cupo de vigilancia del plan.
+        $rebalance = function (LegalCase $case): void {
+            if (! $case->is_demo && $case->firm_id && ($firm = Firm::find($case->firm_id))) {
+                CaseMonitoring::for($firm)->rebalance();
+            }
+        };
+        static::deleted($rebalance);
+        static::restored($rebalance);
+
+        static::updated(function (LegalCase $case) use ($rebalance): void {
             if ($case->is_demo || ! $case->wasChanged('status')) {
                 return;
             }
+
+            $rebalance($case);
 
             app(N8nWebhook::class)->dispatch('case.status_changed', [
                 'firm' => N8nWebhook::firmData(Firm::find($case->firm_id)),
@@ -116,6 +149,22 @@ class LegalCase extends Model
     /**
      * El guardado deja el caso en un estado activo que antes no tenia (nuevo o reabierto).
      */
+    /**
+     * El plan lo vigila: se consulta en la Rama o SAMAI y avisa. Falso si quedo fuera del cupo del plan.
+     */
+    public function isMonitored(): bool
+    {
+        return $this->monitoring_paused_at === null;
+    }
+
+    /**
+     * Cerrado o archivado: ya no se consulta en la Rama, no avisa términos ni cuenta en el plan.
+     */
+    public function isClosed(): bool
+    {
+        return ! in_array($this->status ?? 'abierto', FirmPlan::ACTIVE_STATUSES, true);
+    }
+
     public function becomesActive(): bool
     {
         $isActive = in_array($this->status ?? 'abierto', FirmPlan::ACTIVE_STATUSES, true);
@@ -239,5 +288,10 @@ class LegalCase extends Model
     public function billingEntries(): HasMany
     {
         return $this->hasMany(BillingEntry::class);
+    }
+
+    public function collectionAccounts(): HasMany
+    {
+        return $this->hasMany(CollectionAccount::class);
     }
 }

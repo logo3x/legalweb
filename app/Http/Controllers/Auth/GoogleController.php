@@ -10,9 +10,13 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\NewFirmRegistered;
+use App\Notifications\WelcomeNotification;
 use App\Services\DemoDataService;
 use App\Services\N8nWebhook;
+use App\Services\ReferralProgram;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
@@ -120,9 +124,25 @@ class GoogleController extends Controller
             'member' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->role],
         ], $user->firm_id);
 
+        $this->sendWelcome($user, new WelcomeNotification(isNewFirm: false, firmName: $user->firm?->name));
+
         Auth::login($user, remember: true);
 
         return redirect('/admin');
+    }
+
+    /**
+     * Correo de bienvenida inmediato. Queda registrado como 'bienvenida' para que el
+     * correo de ciclo de vida diario no lo repita.
+     */
+    private function sendWelcome(User $user, WelcomeNotification $notification): void
+    {
+        try {
+            $user->notify($notification);
+            DB::table('lifecycle_emails')->updateOrInsert(['user_id' => $user->id, 'key' => 'bienvenida'], ['sent_at' => now()]);
+        } catch (\Throwable $e) {
+            Log::warning('Error enviando correo de bienvenida: '.$e->getMessage());
+        }
     }
 
     /**
@@ -162,7 +182,13 @@ class GoogleController extends Controller
             $user->forceFill(['email_verified_at' => now()])->save();
         }
 
+        // Si llego con el enlace de un colega (?ref=), queda asociado para el programa de referidos.
+        app(ReferralProgram::class)->attachReferrer($firm, request()->cookie(ReferralProgram::COOKIE));
+        Cookie::queue(Cookie::forget(ReferralProgram::COOKIE));
+
         app(DemoDataService::class)->seedForFirm($firm, $user);
+
+        $this->sendWelcome($user, new WelcomeNotification);
 
         // Notificar a superadmins y emails configurados
         $this->notifyNewFirmRegistered($firm, $user);
@@ -174,6 +200,9 @@ class GoogleController extends Controller
         ], $firm->id);
 
         Auth::login($user, remember: true);
+
+        // El panel registra la conversion (sign_up) en Analytics y en el Pixel de Meta una sola vez.
+        session()->flash('lw_signup', true);
 
         return redirect('/admin/onboarding');
     }

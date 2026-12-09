@@ -53,13 +53,13 @@ class TybaSyncNotification extends Notification implements ShouldQueue
         $onlyFieldChanges = $this->newActuaciones === 0;
 
         return (new MailMessage)
-            ->subject(($onlyFieldChanges ? 'Cambios en el proceso' : 'Nueva actuacion detectada')." - {$this->case->case_number}")
+            ->subject(($onlyFieldChanges ? 'Cambios en el proceso' : 'Nueva actuación detectada')." - {$this->case->case_number}")
             ->view('emails.nueva-actuacion', [
                 'lawyerName' => 'Dr(a). '.($notifiable->name ?? ''),
                 'newCount' => $this->newActuaciones,
                 'eventTitle' => $onlyFieldChanges
                     ? 'Cambiaron datos del proceso en la Rama Judicial'
-                    : ($latestEvent?->title ?? 'Nueva actuacion en la Rama Judicial'),
+                    : ($latestEvent?->title ?? 'Nueva actuación en la Rama Judicial'),
                 'eventType' => $latestEvent?->event_type ?? 'actuacion',
                 'eventDate' => $latestEvent?->event_date?->translatedFormat('d M Y'),
                 'radicado' => $this->case->external_case_number ?? $this->case->case_number,
@@ -88,7 +88,7 @@ class TybaSyncNotification extends Notification implements ShouldQueue
     private function headline(): string
     {
         if ($this->newActuaciones > 0 || empty($this->cambios['campos'])) {
-            return "{$this->newActuaciones} nueva(s) actuacion(es)";
+            return "{$this->newActuaciones} nueva(s) actuación(es)";
         }
 
         return count($this->cambios['campos']).' dato(s) del proceso cambiaron';

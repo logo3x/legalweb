@@ -70,7 +70,7 @@ class DiscountCode extends Model
             return 'Este codigo ya expiro.';
         }
         if ($this->max_uses !== null && $this->current_uses >= $this->max_uses) {
-            return 'Este codigo ya alcanzo su limite de usos.';
+            return 'Este código ya alcanzó su límite de usos.';
         }
         if ($this->applies_to_plan_id && $plan && $this->applies_to_plan_id !== $plan->id) {
             return 'Este codigo no aplica al plan seleccionado.';

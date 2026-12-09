@@ -3,8 +3,7 @@
 namespace App\Filament\Resources\LegalCases\Pages;
 
 use App\Filament\Resources\LegalCases\LegalCaseResource;
-use App\Models\CaseFlowProgress;
-use App\Models\FlowStep;
+use App\Services\CaseFlowAssigner;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
@@ -37,12 +36,12 @@ class EditLegalCase extends EditRecord
             DeleteAction::make()
                 ->visible($isAdmin)
                 ->modalHeading('Eliminar caso')
-                ->modalDescription('Esta accion movera el caso a la papelera. Podra restaurarlo despues si lo necesita. Se conservaran los documentos, actuaciones y registros asociados.')
+                ->modalDescription('El caso pasará a la papelera. Podrá restaurarlo después si lo necesita, con sus documentos, actuaciones y registros.')
                 ->modalSubmitActionLabel('Si, eliminar caso'),
             ForceDeleteAction::make()
                 ->visible($isAdmin)
                 ->modalHeading('Eliminar caso permanentemente')
-                ->modalDescription('ADVERTENCIA: Esta accion es IRREVERSIBLE. Se eliminaran permanentemente el caso, todos sus documentos, actuaciones, flujos de proceso y registros asociados. Esta informacion NO podra recuperarse.')
+                ->modalDescription('Esta acción no se puede deshacer: se borran para siempre el caso, sus documentos, actuaciones, etapas y registros.')
                 ->modalSubmitActionLabel('Entiendo, eliminar permanentemente'),
         ];
     }
@@ -68,19 +67,7 @@ class EditLegalCase extends EditRecord
             return;
         }
 
-        $record->flowProgress()->delete();
-
-        $steps = FlowStep::where('case_flow_id', $record->case_flow_id)
-            ->orderBy('order')
-            ->get();
-
-        foreach ($steps as $step) {
-            CaseFlowProgress::create([
-                'legal_case_id' => $record->id,
-                'flow_step_id' => $step->id,
-                'status' => 'pendiente',
-            ]);
-        }
+        app(CaseFlowAssigner::class)->apply($record, $record->caseFlow()->firstOrFail());
     }
 
     protected function getSaveFormAction(): Action

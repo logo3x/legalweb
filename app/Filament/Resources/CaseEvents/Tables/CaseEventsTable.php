@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CaseEvents\Tables;
 
+use App\Models\CaseEvent;
 use Carbon\Carbon;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -23,12 +24,14 @@ class CaseEventsTable
             ->columns([
                 TextColumn::make('legalCase.case_number')
                     ->label('Caso')
+                    ->description(fn (CaseEvent $record): string => (string) str($record->legalCase?->title)->limit(50))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('title')
-                    ->label('Título')
+                    ->label('Actuación')
+                    ->weight('medium')
                     ->searchable()
-                    ->limit(40),
+                    ->wrap(),
                 TextColumn::make('event_date')
                     ->label('Fecha')
                     ->dateTime('d/m/Y H:i')
@@ -36,6 +39,7 @@ class CaseEventsTable
                 TextColumn::make('event_type')
                     ->label('Tipo')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => CaseEvent::TYPE_LABELS[$state] ?? ucfirst($state))
                     ->color(fn (string $state): string => match ($state) {
                         'audiencia' => 'warning',
                         'sentencia' => 'success',
@@ -59,14 +63,7 @@ class CaseEventsTable
                     ->preload(),
                 SelectFilter::make('event_type')
                     ->label('Tipo')
-                    ->options([
-                        'actuacion' => 'Actuación',
-                        'audiencia' => 'Audiencia',
-                        'notificacion' => 'Notificación',
-                        'memorial' => 'Memorial',
-                        'auto' => 'Auto',
-                        'sentencia' => 'Sentencia',
-                    ]),
+                    ->options(CaseEvent::TYPE_LABELS),
                 TernaryFilter::make('is_milestone')
                     ->label('Hitos')
                     ->placeholder('Todos')

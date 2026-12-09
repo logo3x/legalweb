@@ -24,6 +24,8 @@ class ClientFactory extends Factory
             'city' => fake()->randomElement(['Bogotá', 'Medellín', 'Cali', 'Barranquilla', 'Cartagena', 'Bucaramanga']),
             'notes' => fake()->optional()->sentence(),
             'user_id' => User::factory(),
+            // En la app viene activa; en pruebas se activa solo donde se necesita (evita consultas a la Rama).
+            'process_monitoring_enabled' => false,
         ];
     }
 }

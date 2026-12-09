@@ -66,7 +66,7 @@ class AdminPagesRenderTest extends TestCase
         $this->actingAs($this->user)
             ->get('/admin/analitica-despachos')
             ->assertOk()
-            ->assertSee('Aun no hay casos con despacho asignado');
+            ->assertSee('Aún no hay casos con despacho asignado');
     }
 
     public function test_case_view_renders_with_sync_changes(): void
@@ -104,6 +104,7 @@ class AdminPagesRenderTest extends TestCase
         $this->withSession(["portal_accepted_{$case->id}" => true])
             ->get(route('portal.show', $case->portal_token))
             ->assertOk()
-            ->assertSeeInOrder(['Documentos que debe aportar', 'Cedula ampliada', 'Registro civil', 'Ya aviso que lo tiene listo', 'Sus Datos']);
+            // Resumen arriba (lo que se le pide) y luego el detalle de cada documento.
+            ->assertSeeInOrder(['Lo que necesitamos de usted', '1 documento', 'Documentos que debe aportar', 'Cedula ampliada', 'Registro civil', 'Ya avisó que lo tiene listo', 'Novedades del proceso', 'Sus datos']);
     }
 }

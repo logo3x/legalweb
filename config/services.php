@@ -52,6 +52,11 @@ return [
         'integrity_secret' => env('WOMPI_INTEGRITY_SECRET'),
         'sandbox' => env('WOMPI_SANDBOX', true),
         'origin' => env('WOMPI_ORIGIN', 'legalweb'),
+        // Cobro automatico de la renovacion con tarjeta registrada (fuentes de pago). Apagado hasta
+        // probarlo con llaves de sandbox de Wompi.
+        'recurring_enabled' => (bool) env('WOMPI_RECURRING_ENABLED', false),
+        // Nombre con que aparece el cobro en el extracto de la tarjeta (el comercio registrado en Wompi).
+        'statement_name' => env('WOMPI_STATEMENT_NAME', 'CITORA'),
         'base_url' => env('WOMPI_SANDBOX', true)
             ? 'https://sandbox.wompi.co/v1'
             : 'https://production.wompi.co/v1',
@@ -70,6 +75,9 @@ return [
         'preferred_provider' => env('AI_PREFERRED_PROVIDER', 'openrouter'),
         // Cada cuantas horas se prueba automaticamente un modelo sin uso reciente (cuida la cuota gratuita).
         'health_interval_hours' => (int) env('AI_HEALTH_INTERVAL_HOURS', 6),
+        // true: nunca se usan proveedores que pueden entrenar con los datos (Gemini gratuito, NVIDIA,
+        // OpenRouter sin "deny"), ni siquiera como respaldo. Mas privado, pero la IA puede quedar sin modelos.
+        'only_private_providers' => (bool) env('AI_ONLY_PRIVATE_PROVIDERS', false),
     ],
 
     'openrouter' => [
@@ -115,6 +123,13 @@ return [
             // {{1}} cliente, {{2}} numero del caso, {{3}} periodo, {{4}} firma o abogado.
             'monthly.report.customer' => env('TWILIO_TPL_MONTHLY_REPORT_CUSTOMER'),
         ],
+    ],
+
+    'marketing' => [
+        // Google Analytics 4 de la landing, las guias y el panel.
+        'ga_id' => env('GA_MEASUREMENT_ID', 'G-2Q7KJTB5MT'),
+        // Pixel de Meta (Instagram/Facebook Ads). Vacio = no se carga.
+        'meta_pixel_id' => env('META_PIXEL_ID'),
     ],
 
     'n8n' => [

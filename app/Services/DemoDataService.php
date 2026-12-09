@@ -140,7 +140,7 @@ class DemoDataService
             'is_demo' => true,
             'case_number' => sprintf('LW-%04d-2026', $firm->id * 100 + 1),
             'external_case_number' => sprintf('110013105005%011d', $firm->id * 100 + 1),
-            'title' => 'PROCESOS VERBALES - Juan Perez vs Inmobiliaria Centro S.A.S.',
+            'title' => 'PROCESOS VERBALES - Juan Pérez vs Inmobiliaria Centro S.A.S.',
             'description' => "Importado desde Rama Judicial\nTipo: Codigo General del Proceso\nClase: PROCESOS VERBALES\nDepartamento: BOGOTA\nDespacho: JUZGADO 005 CIVIL DEL CIRCUITO DE BOGOTA\nPonente: Roberto Gomez Martinez\n\nSujetos procesales:\n- Demandante/accionante: JUAN PEREZ GARCIA\n- Demandado/indiciado/causante: INMOBILIARIA CENTRO S.A.S.\n- Defensor Privado: CARLOS RAMIREZ LOPEZ",
             'case_type_id' => $civilType->id,
             'case_flow_id' => $civilFlow?->id,
@@ -178,7 +178,7 @@ class DemoDataService
             'is_demo' => true,
             'case_number' => sprintf('LW-%04d-2026', $firm->id * 100 + 2),
             'external_case_number' => sprintf('050013105013%011d', $firm->id * 100 + 2),
-            'title' => 'Demanda laboral - Maria Lopez vs Textiles del Sur S.A.',
+            'title' => 'Demanda laboral - María López vs Textiles del Sur S.A.',
             'description' => "Importado desde Rama Judicial\nTipo: Codigo Procesal del Trabajo\nClase: PROCESO ORDINARIO LABORAL\nDepartamento: ANTIOQUIA\nDespacho: JUZGADO 013 LABORAL DEL CIRCUITO DE MEDELLIN\n\nSujetos procesales:\n- Demandante/accionante: MARIA LOPEZ HERNANDEZ\n- Demandado/indiciado/causante: TEXTILES DEL SUR S.A.",
             'case_type_id' => $laboralType->id,
             'case_flow_id' => $laboralFlow?->id,
@@ -211,7 +211,7 @@ class DemoDataService
             'firm_id' => $firm->id,
             'is_demo' => true,
             'case_number' => sprintf('LW-%04d-2026', $firm->id * 100 + 3),
-            'title' => 'Divorcio contencioso - Juan Perez vs Sandra Milena Torres',
+            'title' => 'Divorcio contencioso - Juan Pérez vs Sandra Milena Torres',
             'description' => "Tipo: Codigo General del Proceso\nClase: DIVORCIO CONTENCIOSO\nDespacho: JUZGADO 002 DE FAMILIA DE BOGOTA\n\nSujetos procesales:\n- Demandante/accionante: JUAN PEREZ GARCIA\n- Demandado/indiciado/causante: SANDRA MILENA TORRES RUIZ",
             'case_type_id' => $familiaType->id,
             'case_flow_id' => $familiaFlow?->id,
@@ -331,8 +331,8 @@ class DemoDataService
             'firm_id' => $firm->id,
             'user_id' => $owner->id,
             'legal_case_id' => $cases[0]->id ?? null,
-            'title' => 'Reunion con cliente para revisar estrategia',
-            'description' => 'Repasar pruebas adicionales y testigos para audiencia de instruccion.',
+            'title' => 'Reunión con cliente para revisar estrategia',
+            'description' => 'Repasar pruebas adicionales y testigos para audiencia de instrucción.',
             'type' => 'reunion',
             'priority' => 'media',
             'due_date' => now()->addDays(10)->setHour(15)->setMinute(0),
@@ -344,8 +344,8 @@ class DemoDataService
             'firm_id' => $firm->id,
             'user_id' => $owner->id,
             'legal_case_id' => $cases[1]->id ?? null,
-            'title' => 'Vencimiento termino para contestar demanda',
-            'description' => 'Revisar expediente y preparar contestacion con excepciones.',
+            'title' => 'Vencimiento término para contestar demanda',
+            'description' => 'Revisar expediente y preparar contestación con excepciones.',
             'type' => 'vencimiento',
             'priority' => 'urgente',
             'due_date' => now()->addDays(2)->setHour(17)->setMinute(0),
@@ -357,8 +357,8 @@ class DemoDataService
             'firm_id' => $firm->id,
             'user_id' => $owner->id,
             'legal_case_id' => $cases[1]->id ?? null,
-            'title' => 'Audiencia de conciliacion laboral',
-            'description' => 'Llevar liquidacion de prestaciones, contrato laboral y comprobantes de pago.',
+            'title' => 'Audiencia de conciliación laboral',
+            'description' => 'Llevar liquidación de prestaciones, contrato laboral y comprobantes de pago.',
             'type' => 'audiencia',
             'priority' => 'alta',
             'due_date' => now()->addDays(20)->setHour(10)->setMinute(0),
@@ -370,7 +370,7 @@ class DemoDataService
             'firm_id' => $firm->id,
             'user_id' => $owner->id,
             'legal_case_id' => $cases[2]->id ?? null,
-            'title' => 'Audiencia de conciliacion en divorcio',
+            'title' => 'Audiencia de conciliación en divorcio',
             'description' => 'Asistir con cliente, llevar pruebas de bienes comunes y propuesta de custodia compartida.',
             'type' => 'audiencia',
             'priority' => 'alta',
@@ -383,8 +383,8 @@ class DemoDataService
             'firm_id' => $firm->id,
             'user_id' => $owner->id,
             'legal_case_id' => $cases[2]->id ?? null,
-            'title' => 'Solicitar declaracion extrajuicio en notaria',
-            'description' => 'Cliente debe ir a la notaria con dos testigos para la declaracion de bienes.',
+            'title' => 'Solicitar declaración extrajuicio en notaría',
+            'description' => 'Cliente debe ir a la notaría con dos testigos para la declaración de bienes.',
             'type' => 'tarea',
             'priority' => 'media',
             'due_date' => now()->addDays(7)->setHour(17)->setMinute(0),
@@ -397,7 +397,7 @@ class DemoDataService
             'user_id' => $owner->id,
             'legal_case_id' => null,
             'title' => 'Renovar pagos de tarjeta profesional',
-            'description' => 'Tramite anual ante el Consejo Superior de la Judicatura.',
+            'description' => 'Trámite anual ante el Consejo Superior de la Judicatura.',
             'type' => 'tarea',
             'priority' => 'media',
             'due_date' => now()->subDays(3)->setHour(17)->setMinute(0),
@@ -410,15 +410,15 @@ class DemoDataService
         // Caso 1: civil avanzado - varias entradas
         $case1 = $cases[0];
         $billingData = [
-            ['type' => 'hora', 'desc' => 'Estudio de expediente y preparacion de demanda', 'hours' => 4, 'rate' => 150000, 'days_ago' => 85],
-            ['type' => 'hora', 'desc' => 'Radicacion de demanda en juzgado', 'hours' => 1.5, 'rate' => 150000, 'days_ago' => 82],
+            ['type' => 'hora', 'desc' => 'Estudio de expediente y preparación de demanda', 'hours' => 4, 'rate' => 150000, 'days_ago' => 85],
+            ['type' => 'hora', 'desc' => 'Radicación de demanda en juzgado', 'hours' => 1.5, 'rate' => 150000, 'days_ago' => 82],
             ['type' => 'gasto', 'desc' => 'Copias autenticadas del contrato (4 folios)', 'hours' => null, 'rate' => null, 'amount' => 12000, 'days_ago' => 82],
-            ['type' => 'hora', 'desc' => 'Revision auto admisorio y preparacion de notificacion', 'hours' => 2, 'rate' => 150000, 'days_ago' => 74],
-            ['type' => 'gasto', 'desc' => 'Servicio de notificacion personal', 'hours' => null, 'rate' => null, 'amount' => 85000, 'days_ago' => 62],
-            ['type' => 'hora', 'desc' => 'Revision contestacion de demanda', 'hours' => 3, 'rate' => 150000, 'days_ago' => 42],
-            ['type' => 'hora', 'desc' => 'Preparacion para audiencia inicial', 'hours' => 5, 'rate' => 150000, 'days_ago' => 15],
+            ['type' => 'hora', 'desc' => 'Revisión auto admisorio y preparación de notificación', 'hours' => 2, 'rate' => 150000, 'days_ago' => 74],
+            ['type' => 'gasto', 'desc' => 'Servicio de notificación personal', 'hours' => null, 'rate' => null, 'amount' => 85000, 'days_ago' => 62],
+            ['type' => 'hora', 'desc' => 'Revisión contestación de demanda', 'hours' => 3, 'rate' => 150000, 'days_ago' => 42],
+            ['type' => 'hora', 'desc' => 'Preparación para audiencia inicial', 'hours' => 5, 'rate' => 150000, 'days_ago' => 15],
             ['type' => 'hora', 'desc' => 'Audiencia inicial - Art. 372 CGP', 'hours' => 3, 'rate' => 200000, 'days_ago' => 12],
-            ['type' => 'concepto', 'desc' => 'Honorarios fijos mensuales - Marzo 2026', 'hours' => null, 'rate' => null, 'amount' => 500000, 'days_ago' => 30],
+            ['type' => 'concepto', 'desc' => 'Honorarios fijos del mes', 'hours' => null, 'rate' => null, 'amount' => 500000, 'days_ago' => 30],
         ];
 
         foreach ($billingData as $b) {
@@ -454,7 +454,7 @@ class DemoDataService
             'legal_case_id' => $cases[1]->id,
             'user_id' => $owner->id,
             'type' => 'hora',
-            'description' => 'Redaccion de demanda laboral',
+            'description' => 'Redacción de demanda laboral',
             'hours' => 6,
             'rate_per_hour' => 120000,
             'amount' => 720000,
@@ -478,11 +478,11 @@ class DemoDataService
             ['type' => 'hora', 'desc' => 'Consulta inicial y entrevista con cliente', 'hours' => 1.5, 'rate' => 130000, 'days_ago' => 28],
             ['type' => 'hora', 'desc' => 'Estudio del registro civil de matrimonio y bienes comunes', 'hours' => 2, 'rate' => 130000, 'days_ago' => 25],
             ['type' => 'gasto', 'desc' => 'Copia autenticada del registro civil de matrimonio', 'amount' => 19000, 'days_ago' => 25],
-            ['type' => 'hora', 'desc' => 'Redaccion de demanda de divorcio contencioso', 'hours' => 5, 'rate' => 130000, 'days_ago' => 22],
-            ['type' => 'gasto', 'desc' => 'Radicacion fisica en juzgado y copias del expediente', 'amount' => 28000, 'days_ago' => 21],
+            ['type' => 'hora', 'desc' => 'Redacción de demanda de divorcio contencioso', 'hours' => 5, 'rate' => 130000, 'days_ago' => 22],
+            ['type' => 'gasto', 'desc' => 'Radicación física en juzgado y copias del expediente', 'amount' => 28000, 'days_ago' => 21],
             ['type' => 'concepto', 'desc' => 'Honorarios fijos - 30% al iniciar el proceso', 'amount' => 1500000, 'days_ago' => 22],
-            ['type' => 'hora', 'desc' => 'Revision auto admisorio y preparacion notificacion personal', 'hours' => 2, 'rate' => 130000, 'days_ago' => 14],
-            ['type' => 'gasto', 'desc' => 'Servicio de notificacion personal', 'amount' => 90000, 'days_ago' => 12],
+            ['type' => 'hora', 'desc' => 'Revisión auto admisorio y preparación notificación personal', 'hours' => 2, 'rate' => 130000, 'days_ago' => 14],
+            ['type' => 'gasto', 'desc' => 'Servicio de notificación personal', 'amount' => 90000, 'days_ago' => 12],
         ];
 
         foreach ($billingCase3 as $b) {
@@ -507,11 +507,11 @@ class DemoDataService
         // Caso 1 (Civil - Arrendamiento)
         $case1 = $cases[0];
         $docs1 = [
-            ['name' => 'Cedula de ciudadania del cliente', 'resp' => 'cliente', 'entity' => 'Registraduria Nacional', 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
+            ['name' => 'Cédula de ciudadanía del cliente', 'resp' => 'cliente', 'entity' => 'Registraduría Nacional', 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
             ['name' => 'Contrato de arrendamiento original', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
-            ['name' => 'Certificado de existencia demandado', 'resp' => 'abogado', 'entity' => 'Camara de Comercio', 'cost' => 22000, 'status' => 'recibido', 'priority' => 'alta'],
+            ['name' => 'Certificado de existencia demandado', 'resp' => 'abogado', 'entity' => 'Cámara de Comercio', 'cost' => 22000, 'status' => 'recibido', 'priority' => 'alta'],
             ['name' => 'Estados de cuenta con los pagos pendientes', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'media'],
-            ['name' => 'Poder especial autenticado', 'resp' => 'cliente', 'entity' => 'Notaria', 'cost' => 35000, 'status' => 'recibido', 'priority' => 'urgente'],
+            ['name' => 'Poder especial autenticado', 'resp' => 'cliente', 'entity' => 'Notaría', 'cost' => 35000, 'status' => 'recibido', 'priority' => 'urgente'],
             ['name' => 'Copia de comunicaciones previas', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'en_tramite', 'priority' => 'media'],
         ];
 
@@ -532,12 +532,12 @@ class DemoDataService
         // Caso 2 (Laboral)
         $case2 = $cases[1];
         $docs2 = [
-            ['name' => 'Cedula de ciudadania del cliente', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
+            ['name' => 'Cédula de ciudadanía del cliente', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
             ['name' => 'Contrato laboral', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'urgente'],
             ['name' => 'Certificado laboral con funciones y salario', 'resp' => 'cliente', 'entity' => 'Empleador', 'cost' => 0, 'status' => 'solicitado', 'priority' => 'alta'],
-            ['name' => 'Comprobantes de pago ultimos 12 meses', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'en_tramite', 'priority' => 'alta'],
-            ['name' => 'Carta de terminacion del contrato', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'urgente'],
-            ['name' => 'Historia clinica laboral (si aplica)', 'resp' => 'cliente', 'entity' => 'EPS', 'cost' => 15000, 'status' => 'pendiente', 'priority' => 'baja'],
+            ['name' => 'Comprobantes de pago últimos 12 meses', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'en_tramite', 'priority' => 'alta'],
+            ['name' => 'Carta de terminación del contrato', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'urgente'],
+            ['name' => 'Historia clínica laboral (si aplica)', 'resp' => 'cliente', 'entity' => 'EPS', 'cost' => 15000, 'status' => 'pendiente', 'priority' => 'baja'],
         ];
 
         foreach ($docs2 as $d) {
@@ -557,12 +557,12 @@ class DemoDataService
         // Caso 3 (Familia - Divorcio)
         $case3 = $cases[2];
         $docs3 = [
-            ['name' => 'Registro civil de matrimonio', 'resp' => 'cliente', 'entity' => 'Notaria', 'cost' => 19000, 'status' => 'recibido', 'priority' => 'urgente'],
-            ['name' => 'Cedulas de ambos conyuges', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
-            ['name' => 'Registros civiles de hijos menores', 'resp' => 'cliente', 'entity' => 'Notaria', 'cost' => 38000, 'status' => 'en_tramite', 'priority' => 'alta'],
-            ['name' => 'Declaracion extrajuicio de bienes', 'resp' => 'cliente', 'entity' => 'Notaria', 'cost' => 45000, 'status' => 'solicitado', 'priority' => 'media'],
-            ['name' => 'Certificado de tradicion del inmueble', 'resp' => 'abogado', 'entity' => 'Oficina de Instrumentos Publicos', 'cost' => 17000, 'status' => 'pendiente', 'priority' => 'media'],
-            ['name' => 'Poder especial', 'resp' => 'cliente', 'entity' => 'Notaria', 'cost' => 35000, 'status' => 'recibido', 'priority' => 'urgente'],
+            ['name' => 'Registro civil de matrimonio', 'resp' => 'cliente', 'entity' => 'Notaría', 'cost' => 19000, 'status' => 'recibido', 'priority' => 'urgente'],
+            ['name' => 'Cédulas de ambos cónyuges', 'resp' => 'cliente', 'entity' => null, 'cost' => 0, 'status' => 'recibido', 'priority' => 'alta'],
+            ['name' => 'Registros civiles de hijos menores', 'resp' => 'cliente', 'entity' => 'Notaría', 'cost' => 38000, 'status' => 'en_tramite', 'priority' => 'alta'],
+            ['name' => 'Declaración extrajuicio de bienes', 'resp' => 'cliente', 'entity' => 'Notaría', 'cost' => 45000, 'status' => 'solicitado', 'priority' => 'media'],
+            ['name' => 'Certificado de tradición del inmueble', 'resp' => 'abogado', 'entity' => 'Oficina de Instrumentos Públicos', 'cost' => 17000, 'status' => 'pendiente', 'priority' => 'media'],
+            ['name' => 'Poder especial', 'resp' => 'cliente', 'entity' => 'Notaría', 'cost' => 35000, 'status' => 'recibido', 'priority' => 'urgente'],
         ];
 
         foreach ($docs3 as $d) {
@@ -587,7 +587,7 @@ class DemoDataService
             'legal_case_id' => $cases[0]->id,
             'status' => 'ok',
             'nuevas_actuaciones' => 12,
-            'mensaje' => '12 nueva(s) actuacion(es) de 12 totales',
+            'mensaje' => '12 nueva(s) actuación(es) de 12 totales',
             'origen' => 'manual',
             'created_at' => now()->subDays(7),
         ]);
@@ -605,7 +605,7 @@ class DemoDataService
             'legal_case_id' => $cases[0]->id,
             'status' => 'ok',
             'nuevas_actuaciones' => 1,
-            'mensaje' => '1 nueva(s) actuacion(es) de 12 totales',
+            'mensaje' => '1 nueva(s) actuación(es) de 12 totales',
             'origen' => 'automatico',
             'created_at' => now()->subHours(6),
         ]);
@@ -615,7 +615,7 @@ class DemoDataService
             'legal_case_id' => $cases[1]->id,
             'status' => 'ok',
             'nuevas_actuaciones' => 4,
-            'mensaje' => '4 nueva(s) actuacion(es) de 4 totales',
+            'mensaje' => '4 nueva(s) actuación(es) de 4 totales',
             'origen' => 'manual',
             'created_at' => now()->subDays(3),
         ]);

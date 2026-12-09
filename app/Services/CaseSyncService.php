@@ -60,30 +60,63 @@ class CaseSyncService
 
     public function __construct(public TybaService $tyba, public SamaiService $samai) {}
 
+    /**
+     * Campos que se limpian cuando una consulta sale bien.
+     *
+     * @var array<string, mixed>
+     */
+    private const CLEAR_FAILURE = ['sync_failed_at' => null, 'sync_error' => null, 'sync_failures' => 0];
+
     public function sync(LegalCase $case, string $origen = 'automatico', bool $notify = true): TybaSyncLog
     {
-        if ($case->isSamai()) {
-            return $this->syncSamai($case, $origen, $notify);
-        }
+        // Un error inesperado en un caso queda registrado como fallo de ese caso y no corta el lote nocturno.
+        try {
+            return $case->isSamai()
+                ? $this->syncSamai($case, $origen, $notify)
+                : $this->syncRama($case, $origen, $notify);
+        } catch (\Throwable $e) {
+            Log::error('Sync: error inesperado', ['case' => $case->id, 'error' => $e->getMessage()]);
 
+            return $this->recordFailure($case, $origen, $case->isSamai() ? 'SAMAI' : 'la Rama Judicial', 'Error interno al procesar la respuesta');
+        }
+    }
+
+    /**
+     * Fallo de consulta: NO cuenta como sincronizacion (last_tyba_sync no cambia), se guarda el
+     * motivo en el caso para mostrarlo, reintentarlo y avisar al abogado (app:notify-sync-failures).
+     */
+    private function recordFailure(LegalCase $case, string $origen, string $source, ?string $reason): TybaSyncLog
+    {
+        $reason = $reason ?: 'No hubo respuesta';
+
+        Log::error('Sync: consulta fallida', ['case' => $case->id, 'fuente' => $source, 'motivo' => $reason]);
+
+        $case->forceFill([
+            'sync_failed_at' => now(),
+            'sync_error' => mb_substr($reason, 0, 255),
+            'sync_failures' => (int) $case->sync_failures + 1,
+        ])->saveQuietly();
+
+        return TybaSyncLog::create([
+            'legal_case_id' => $case->id,
+            'status' => 'error',
+            'mensaje' => mb_substr("No se pudo consultar el radicado en {$source}: {$reason}", 0, 255),
+            'origen' => $origen,
+        ]);
+    }
+
+    private function syncRama(LegalCase $case, string $origen, bool $notify): TybaSyncLog
+    {
         $radicado = (string) $case->external_case_number;
         $info = $radicado !== '' ? $this->tyba->extractProcessInfo($radicado) : null;
 
         if (! $info) {
-            Log::warning('Tyba sync: consulta fallida', ['case' => $case->id]);
-            $case->update(['last_tyba_sync' => now()]);
-
-            return TybaSyncLog::create([
-                'legal_case_id' => $case->id,
-                'status' => 'error',
-                'mensaje' => 'No se pudo consultar el radicado en la Rama Judicial',
-                'origen' => $origen,
-            ]);
+            return $this->recordFailure($case, $origen, 'la Rama Judicial', $this->tyba->lastError());
         }
 
         $fieldChanges = $this->detectFieldChanges($case->tyba_data, $info);
 
-        $case->update($this->buildCaseUpdates($case, $info));
+        $case->update([...$this->buildCaseUpdates($case, $info), ...self::CLEAR_FAILURE]);
 
         // Auto-reparacion: antes de procesar, deduplica las actuaciones que ya
         // existen para este caso (titulo + dia). Cubre duplicados creados por
@@ -104,15 +137,32 @@ class CaseSyncService
             // event_day (DATE con indice unico) es la unica fuente de verdad del dia.
             $eventDay = $date->toDateString();
 
-            $existing = CaseEvent::where('legal_case_id', $case->id)
-                ->where('title', $title)
-                ->where('event_day', $eventDay)
-                ->first();
+            $ref = $actuacion['ref'] ?? null;
+
+            // Se busca por el id de la actuacion en la Rama. Los eventos guardados antes de tener ese
+            // id (mismo titulo y dia, sin rama_ref) se adoptan una sola vez: si la Rama trae dos
+            // actuaciones iguales ese dia, la segunda se crea en lugar de fundirse con la primera.
+            $existing = $ref
+                ? CaseEvent::where('legal_case_id', $case->id)->where('rama_ref', $ref)->first()
+                : null;
+
+            if (! $existing) {
+                $existing = CaseEvent::where('legal_case_id', $case->id)
+                    ->where('title', $title)
+                    ->whereDate('event_day', $eventDay)
+                    ->whereNull('rama_ref')
+                    ->orderBy('id')
+                    ->first();
+
+                if ($existing && $ref) {
+                    $existing->forceFill(['rama_ref' => $ref])->saveQuietly();
+                }
+            }
 
             $newDescription = $this->buildEventDescription($actuacion);
 
             if ($existing) {
-                $this->refreshExistingEvent($existing, $date, $newDescription);
+                $this->refreshExistingEvent($existing, $date, $newDescription, ! empty($actuacion['con_documentos']));
 
                 continue;
             }
@@ -125,12 +175,14 @@ class CaseSyncService
                     'title' => $title,
                     'event_date' => $date,
                     'event_day' => $eventDay,
+                    'rama_ref' => $ref,
+                    'rama_documents' => ! empty($actuacion['con_documentos']),
                     'event_type' => 'actuacion',
                     'description' => $newDescription,
                     'user_id' => $case->user_id,
                 ]);
             } catch (QueryException $e) {
-                if (str_contains($e->getMessage(), 'ce_case_title_day_uniq')
+                if (str_contains($e->getMessage(), 'ce_case_rama_ref_uniq')
                     || str_contains($e->getMessage(), 'Duplicate entry')
                     || str_contains($e->getMessage(), 'UNIQUE constraint failed')) {
                     continue;
@@ -153,7 +205,7 @@ class CaseSyncService
         $hasChanges = $newCount > 0 || $fieldChanges !== [];
 
         $mensaje = match (true) {
-            $newCount > 0 => "{$newCount} nueva(s) actuacion(es) de {$total} totales",
+            $newCount > 0 => "{$newCount} nueva(s) actuación(es) de {$total} totales",
             $fieldChanges !== [] => count($fieldChanges).' dato(s) del proceso cambiaron',
             default => "Sin novedades. {$total} actuaciones verificadas",
         };
@@ -200,20 +252,12 @@ class CaseSyncService
      * esos datos y se registra una actuacion cuando el proceso se archiva o
      * vuelve a estar vigente.
      */
-    public function syncSamai(LegalCase $case, string $origen = 'automatico', bool $notify = true): TybaSyncLog
+    private function syncSamai(LegalCase $case, string $origen = 'automatico', bool $notify = true): TybaSyncLog
     {
         $item = $this->samai->findByRadicado((string) $case->external_case_number);
 
         if (! $item) {
-            Log::warning('SAMAI sync: consulta fallida', ['case' => $case->id]);
-            $case->update(['last_tyba_sync' => now()]);
-
-            return TybaSyncLog::create([
-                'legal_case_id' => $case->id,
-                'status' => 'error',
-                'mensaje' => 'No se pudo consultar el radicado en SAMAI',
-                'origen' => $origen,
-            ]);
+            return $this->recordFailure($case, $origen, 'SAMAI', $this->samai->lastError());
         }
 
         $previous = $case->tyba_data;
@@ -230,7 +274,7 @@ class CaseSyncService
             }
         }
 
-        $updates = ['last_tyba_sync' => now(), 'tyba_data' => $item];
+        $updates = ['last_tyba_sync' => now(), 'tyba_data' => $item, ...self::CLEAR_FAILURE];
 
         if ($item['despacho'] !== '') {
             $updates['court'] = $item['despacho'].($item['corporacion_nombre'] ? ' - '.$item['corporacion_nombre'] : '');
@@ -459,9 +503,13 @@ class CaseSyncService
     /**
      * Normaliza la hora y reemplaza descripciones genericas de versiones anteriores.
      */
-    private function refreshExistingEvent(CaseEvent $existing, Carbon $date, string $newDescription): void
+    private function refreshExistingEvent(CaseEvent $existing, Carbon $date, string $newDescription, bool $hasDocuments = false): void
     {
         $updates = [];
+
+        if ($existing->rama_documents !== $hasDocuments) {
+            $updates['rama_documents'] = $hasDocuments;
+        }
 
         if ($existing->event_date && $existing->event_date->format('H:i:s') !== '00:00:00') {
             $updates['event_date'] = $date;
@@ -469,7 +517,8 @@ class CaseSyncService
 
         $oldDescGeneric = $existing->description === null
             || str_contains($existing->description, 'Sincronizado desde Rama Judicial. Radicado:')
-            || str_contains($existing->description, 'Sincronizado automaticamente. Radicado:');
+            || str_contains($existing->description, 'Sincronizado automaticamente. Radicado:')
+            || str_contains($existing->description, 'Importado desde Rama Judicial. Radicado:');
 
         if ($oldDescGeneric && $newDescription !== '') {
             $updates['description'] = $newDescription;
@@ -500,7 +549,7 @@ class CaseSyncService
 
         if (! empty($actuacion['fecha_final'])) {
             $dueDate = $this->parseDate($actuacion['fecha_final']);
-            $fuenteFecha = 'Termino tomado de la Rama Judicial';
+            $fuenteFecha = 'Término tomado de la Rama Judicial';
         }
 
         if (! $dueDate && ! empty($actuacion['anotacion'])) {
@@ -511,11 +560,11 @@ class CaseSyncService
                 $dueDate = $this->extractScheduledDate($actuacion['anotacion'], $date);
 
                 if ($dueDate) {
-                    $fuenteFecha = 'Fecha detectada en la anotacion de la actuacion';
+                    $fuenteFecha = 'Fecha detectada en la anotación de la actuación';
                     $isScheduledEvent = true;
                     $alertRules ??= [
                         'dias' => 0, 'tipo_recordatorio' => 'audiencia', 'prioridad_minima' => 'alta',
-                        'descripcion' => 'Se programo una diligencia. Verificar fecha y preparar.',
+                        'descripcion' => 'Se programó una diligencia. Verificar fecha y preparar.',
                     ];
                 }
             }
@@ -591,10 +640,14 @@ class CaseSyncService
             ->whereNull('event_day')
             ->update(['event_day' => DB::raw('DATE(event_date)')]);
 
+        // Solo eventos sin id de la Rama (versiones viejas del sync): los que tienen rama_ref son
+        // actuaciones distintas aunque compartan titulo y dia.
         $groups = DB::table('case_events')
             ->selectRaw('title, event_day, COUNT(*) as cnt, MIN(id) as keep_id')
             ->where('legal_case_id', $case->id)
             ->whereNotNull('event_day')
+            ->whereNull('rama_ref')
+            ->where('event_type', 'actuacion')
             ->groupBy('title', 'event_day')
             ->havingRaw('COUNT(*) > 1')
             ->get();
@@ -603,6 +656,8 @@ class CaseSyncService
             CaseEvent::where('legal_case_id', $case->id)
                 ->where('title', $g->title)
                 ->where('event_day', $g->event_day)
+                ->whereNull('rama_ref')
+                ->where('event_type', 'actuacion')
                 ->where('id', '!=', $g->keep_id)
                 ->delete();
         }
@@ -620,7 +675,7 @@ class CaseSyncService
      *
      * @param  array<string, mixed>  $a
      */
-    private function buildEventDescription(array $a): string
+    public function buildEventDescription(array $a): string
     {
         $parts = [];
         $fecha = $a['fecha'] ?? '';
@@ -635,14 +690,14 @@ class CaseSyncService
             }
         }
 
-        // Solo agregar termino si las fechas representan un rango real
-        $hasRangoTermino = ! empty($a['fecha_inicial'])
-            && ! empty($a['fecha_final'])
-            && ($a['fecha_inicial'] !== $fecha || $a['fecha_final'] !== $fecha)
-            && ($a['fecha_inicial'] !== $a['fecha_final']);
+        // El termino que registra el despacho, salvo que sea el mismo dia de la actuacion (no aporta).
+        $inicio = (string) ($a['fecha_inicial'] ?? '');
+        $fin = (string) ($a['fecha_final'] ?? '');
 
-        if ($hasRangoTermino) {
-            $parts[] = "Termino: inicio {$a['fecha_inicial']} - fin {$a['fecha_final']}";
+        if ($inicio !== '' && ($inicio !== $fecha || ($fin !== '' && $fin !== $fecha))) {
+            $parts[] = ($fin === '' || $fin === $inicio)
+                ? "Termino registrado por el despacho: {$inicio}"
+                : "Termino registrado por el despacho: del {$inicio} al {$fin}";
         }
 
         if (! empty($a['cod_regla'])) {
@@ -654,7 +709,7 @@ class CaseSyncService
         }
 
         if (! empty($a['con_documentos'])) {
-            $parts[] = 'Tiene documentos asociados en la Rama Judicial.';
+            $parts[] = 'Tiene documentos anexos en la Rama Judicial (autos, memoriales u oficios): están abajo, en esta misma actuación, y en el botón «Documentos» de la lista.';
         }
 
         // Si despues de todo no logramos extraer nada significativo, dejamos
@@ -799,7 +854,7 @@ class CaseSyncService
         };
     }
 
-    private function parseDate(string $date): ?Carbon
+    public function parseDate(string $date): ?Carbon
     {
         $formats = ['d/m/Y', 'Y-m-d', 'd-m-Y'];
 

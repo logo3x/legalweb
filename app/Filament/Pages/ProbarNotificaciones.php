@@ -4,21 +4,29 @@ namespace App\Filament\Pages;
 
 use App\Models\CaseEvent;
 use App\Models\CaseFlowProgress;
+use App\Models\Client;
 use App\Models\Document;
+use App\Models\Firm;
+use App\Models\FlowStep;
 use App\Models\LegalCase;
 use App\Models\Reminder;
+use App\Notifications\AutoRenewFailedNotification;
 use App\Notifications\CaseUpdatedNotification;
 use App\Notifications\ClientDocumentReadyNotification;
 use App\Notifications\FlowStepCompletedNotification;
 use App\Notifications\PortalAccessNotification;
 use App\Notifications\ReminderDueNotification;
+use App\Notifications\SyncFailuresNotification;
 use App\Notifications\TermDeadlineNotification;
 use App\Notifications\TybaSyncNotification;
+use App\Notifications\VerificationReportNotification;
+use App\Services\DemoDataService;
 use App\Services\UsageLimiter;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\Log;
 use UnitEnum;
 
@@ -32,7 +40,7 @@ class ProbarNotificaciones extends Page
 
     protected static ?string $navigationLabel = 'Probar avisos';
 
-    protected static ?string $title = 'Probar Notificaciones';
+    protected static ?string $title = 'Probar avisos';
 
     protected static ?int $navigationSort = 35;
 
@@ -42,51 +50,72 @@ class ProbarNotificaciones extends Page
             [
                 'key' => 'reminder_due',
                 'label' => 'Recordatorio de agenda',
-                'description' => 'Se envia cuando un recordatorio de su agenda esta proximo a vencer o llega su hora.',
+                'description' => 'Le llega cuando un recordatorio de su agenda está próximo a vencer o llega su hora.',
                 'icon' => 'heroicon-o-bell-alert',
                 'color' => 'warning',
             ],
             [
                 'key' => 'tyba_sync',
-                'label' => 'Nueva actuacion en Rama Judicial',
-                'description' => 'Se envia cuando la sincronizacion diaria detecta una nueva actuacion en alguno de sus casos.',
+                'label' => 'Nueva actuación en la Rama Judicial',
+                'description' => 'Le llega cuando la consulta de cada noche encuentra una actuación nueva o un cambio en alguno de sus procesos.',
                 'icon' => 'heroicon-o-arrow-path',
                 'color' => 'info',
             ],
             [
                 'key' => 'term_deadline',
-                'label' => 'Termino procesal por vencer',
-                'description' => 'Se envia cuando un termino del flujo procesal esta proximo a vencer (3 dias o menos).',
+                'label' => 'Término procesal por vencer',
+                'description' => 'Le llega cuando a un término de las etapas del caso le quedan 3 días hábiles, 1 día y el día del vencimiento.',
                 'icon' => 'heroicon-o-clock',
                 'color' => 'danger',
             ],
             [
                 'key' => 'case_updated',
                 'label' => 'Caso actualizado',
-                'description' => 'Se envia al cliente desde el portal cuando se registra una nueva actuacion importante.',
+                'description' => 'Le llega a su cliente cuando usted le avisa por correo de una actuación del caso.',
                 'icon' => 'heroicon-o-megaphone',
                 'color' => 'primary',
             ],
             [
                 'key' => 'flow_step_completed',
                 'label' => 'Etapa de flujo completada',
-                'description' => 'Se envia al cliente cuando se completa una etapa del flujo procesal de su caso.',
+                'description' => 'Le llega a su cliente cuando se completa una etapa de su caso.',
                 'icon' => 'heroicon-o-check-badge',
                 'color' => 'success',
             ],
             [
                 'key' => 'portal_access',
                 'label' => 'Acceso al portal del cliente',
-                'description' => 'Se envia al abogado cuando un cliente ingresa al portal del caso por primera vez.',
+                'description' => 'Le llega a usted cuando su cliente entra al portal del caso y acepta los términos.',
                 'icon' => 'heroicon-o-eye',
                 'color' => 'gray',
             ],
             [
                 'key' => 'client_document_ready',
-                'label' => 'Cliente envio un documento',
-                'description' => 'Se envia al abogado cuando un cliente confirma o envia un enlace de un documento solicitado.',
+                'label' => 'Cliente envió un documento',
+                'description' => 'Le llega a usted cuando su cliente confirma o envía el enlace de un documento solicitado.',
                 'icon' => 'heroicon-o-document-check',
                 'color' => 'success',
+            ],
+            [
+                'key' => 'sync_failures',
+                'label' => 'No pudimos revisar un proceso',
+                'description' => 'Le llega a usted el mismo día si la consulta a la Rama Judicial o a SAMAI falla, para que lo revise a mano.',
+                'icon' => 'heroicon-o-exclamation-triangle',
+                'color' => 'danger',
+            ],
+            [
+                'key' => 'verification_report',
+                'label' => 'Informe de verificación de los lunes',
+                'description' => 'Cada lunes: todos sus procesos con la fecha de la última consulta exitosa y las actuaciones nuevas de la semana.',
+                'icon' => 'heroicon-o-clipboard-document-check',
+                'color' => 'info',
+            ],
+            [
+                'key' => 'auto_renew_failed',
+                'label' => 'Cobro automático rechazado',
+                'description' => 'Le llega al administrador si el banco no aprueba el cobro automático de la renovación con la tarjeta registrada.',
+                'icon' => 'heroicon-o-credit-card',
+                'color' => 'warning',
             ],
         ];
     }
@@ -99,19 +128,10 @@ class ProbarNotificaciones extends Page
 
         $user = auth()->user();
 
-        $case = LegalCase::where('firm_id', $user->firm_id)
-            ->orderByDesc('id')
-            ->first();
-
-        if (! $case) {
-            Notification::make()
-                ->title('Primero registre un caso')
-                ->body('Para probar las notificaciones necesita tener al menos un caso registrado en su firma. Use "Importar desde Tyba" desde el modulo Casos.')
-                ->warning()
-                ->send();
-
-            return;
-        }
+        // Las pruebas usan un caso de demostracion real de la firma: el boton del correo abre ese caso.
+        // Sin firma (superadmin) se usa un caso de ejemplo en memoria (no se guarda nada).
+        $demoCase = $this->demoCase($user);
+        $case = $demoCase ? $this->markedAsDemo($demoCase) : $this->sampleCase($user);
 
         try {
             match ($key) {
@@ -122,12 +142,16 @@ class ProbarNotificaciones extends Page
                 'flow_step_completed' => $this->testFlowStepCompleted($user, $case),
                 'portal_access' => $user->notifyNow(new PortalAccessNotification($case, request()->ip() ?? '127.0.0.1')),
                 'client_document_ready' => $this->testClientDocumentReady($user, $case),
+                'sync_failures' => $this->testSyncFailures($user, $case),
+                'verification_report' => $this->testVerificationReport($user, $case),
+                'auto_renew_failed' => $this->testAutoRenewFailed($user),
                 default => null,
             };
 
             Notification::make()
                 ->title('Correo de prueba enviado')
-                ->body('Revise su bandeja de entrada en '.$user->email.'. Puede tardar hasta 1 minuto en llegar.')
+                ->body(($demoCase ? 'Usa el caso de demostración «'.$demoCase->title.'»: el botón del correo abre ese caso. ' : '')
+                    .'Revise su bandeja de entrada en '.$user->email.'. Puede tardar hasta 1 minuto; si no aparece, busque en spam y márquelo como «No es spam».')
                 ->success()
                 ->send();
         } catch (\Throwable $e) {
@@ -135,7 +159,7 @@ class ProbarNotificaciones extends Page
 
             Notification::make()
                 ->title('Error enviando correo de prueba')
-                ->body('Revise la configuracion e intente de nuevo.')
+                ->body('Revise la configuración e intente de nuevo.')
                 ->danger()
                 ->send();
         }
@@ -143,7 +167,7 @@ class ProbarNotificaciones extends Page
 
     private function testReminderDue($user, LegalCase $case): void
     {
-        $reminder = Reminder::where('user_id', $user->id)
+        $reminder = Reminder::where('legal_case_id', $case->id ?: null)
             ->where('is_completed', false)
             ->first()
             ?? new Reminder([
@@ -151,7 +175,7 @@ class ProbarNotificaciones extends Page
                 'user_id' => $user->id,
                 'legal_case_id' => $case->id,
                 'title' => 'Audiencia de prueba',
-                'description' => 'Este es un recordatorio de prueba. Su contenido real seria preparar alegatos, revisar pruebas, etc.',
+                'description' => 'Este es un recordatorio de prueba. El real diría, por ejemplo, preparar alegatos o revisar pruebas.',
                 'type' => 'audiencia',
                 'priority' => 'alta',
                 'due_date' => now()->addDays(2),
@@ -168,25 +192,9 @@ class ProbarNotificaciones extends Page
             ->with('flowStep')
             ->first();
 
-        if (! $progress) {
-            $reminder = new Reminder([
-                'firm_id' => $user->firm_id,
-                'user_id' => $user->id,
-                'legal_case_id' => $case->id,
-                'title' => 'Termino procesal de prueba',
-                'description' => 'Etapa: Contestacion de demanda. Plazo: 3 dias habiles.',
-                'type' => 'vencimiento',
-                'priority' => 'urgente',
-                'due_date' => now()->addDays(3),
-                'remind_at' => now(),
-            ]);
-            $reminder->setRelation('legalCase', $case);
-            $user->notifyNow(new ReminderDueNotification($reminder));
+        $progress ??= $this->sampleProgress($case);
 
-            return;
-        }
-
-        $user->notifyNow(new TermDeadlineNotification($case, $progress, 3));
+        $user->notifyNow(new TermDeadlineNotification($case, $progress, 3, now()->addWeekdays(3)));
     }
 
     private function testCaseUpdated($user, LegalCase $case): void
@@ -199,7 +207,7 @@ class ProbarNotificaciones extends Page
                 'title' => 'Auto fija fecha audiencia inicial',
                 'event_type' => 'auto',
                 'event_date' => now(),
-                'description' => 'Esta es una actuacion de prueba. El contenido real vendria de la Rama Judicial.',
+                'description' => 'Esta es una actuación de prueba. La real vendría de la Rama Judicial.',
             ]);
 
         $user->notifyNow(new CaseUpdatedNotification($case, $event));
@@ -211,15 +219,7 @@ class ProbarNotificaciones extends Page
             ->with('flowStep')
             ->first();
 
-        if (! $progress) {
-            Notification::make()
-                ->title('Caso sin flujo procesal')
-                ->body('Este caso no tiene flujo procesal asignado. Asigne uno desde la vista del caso para probar esta notificacion.')
-                ->warning()
-                ->send();
-
-            return;
-        }
+        $progress ??= $this->sampleProgress($case);
 
         $user->notifyNow(new FlowStepCompletedNotification($case, $progress, 'Siguiente etapa de ejemplo'));
     }
@@ -231,7 +231,7 @@ class ProbarNotificaciones extends Page
         if (! $document) {
             $document = new Document([
                 'legal_case_id' => $case->id,
-                'name' => 'Cedula de ciudadania (documento de prueba)',
+                'name' => 'Cédula de ciudadanía (documento de prueba)',
                 'responsible' => 'cliente',
                 'status' => 'recibido',
                 'priority' => 'alta',
@@ -240,5 +240,103 @@ class ProbarNotificaciones extends Page
         }
 
         $user->notifyNow(new ClientDocumentReadyNotification($case, $document, 'uploaded'));
+    }
+
+    private function testSyncFailures($user, LegalCase $case): void
+    {
+        $failed = clone $case;
+        $failed->sync_error = 'La Rama Judicial no respondió (HTTP 503)';
+        $failed->sync_failed_at = now()->subHours(5);
+
+        $user->notifyNow(new SyncFailuresNotification(new EloquentCollection([$failed])));
+    }
+
+    private function testVerificationReport($user, LegalCase $case): void
+    {
+        $radicado = (string) ($case->external_case_number ?: '11001310300120260012300');
+
+        $rows = [
+            ['case_number' => 'LW-0002-EJEMPLO', 'radicado' => '05001310500120260004500', 'title' => 'Proceso de ejemplo con error', 'state' => 'error', 'detail' => 'No se pudo consultar desde el '.now()->subDay()->format('d/m/Y H:i').': La Rama Judicial no respondió (HTTP 503)', 'new_events' => 0],
+            ['case_number' => (string) $case->case_number, 'radicado' => $radicado, 'title' => (string) $case->title, 'state' => 'ok', 'detail' => 'Consultado el '.now()->subHours(6)->format('d/m/Y H:i'), 'new_events' => 2],
+        ];
+
+        $user->notifyNow(new VerificationReportNotification($rows, ['total' => 2, 'ok' => 1, 'error' => 1, 'stale' => 0, 'new_events' => 2]));
+    }
+
+    private function testAutoRenewFailed($user): void
+    {
+        $firm = $user->firm ? clone $user->firm : new Firm(['name' => 'Firma de ejemplo']);
+        $firm->forceFill(['card_brand' => 'VISA', 'card_last_four' => '4242']);
+
+        $user->notifyNow(new AutoRenewFailedNotification($firm, true));
+    }
+
+    /**
+     * Caso de demostracion de la firma (los que se crean al registrarse). Si se borraron,
+     * se vuelven a crear; no cuentan para el limite de casos del plan.
+     */
+    private function demoCase($user): ?LegalCase
+    {
+        if (! $user->firm_id || ! $user->firm) {
+            return null;
+        }
+
+        $find = fn (): ?LegalCase => LegalCase::where('firm_id', $user->firm_id)
+            ->where('is_demo', true)
+            ->withCount('flowProgress')
+            ->orderByDesc('flow_progress_count')
+            ->orderBy('id')
+            ->first();
+
+        if ($case = $find()) {
+            return $case;
+        }
+
+        app(DemoDataService::class)->seedForFirm($user->firm, $user);
+
+        return $find();
+    }
+
+    /**
+     * Copia en memoria con el titulo marcado como demo; el id es el real, asi el enlace abre el caso.
+     */
+    private function markedAsDemo(LegalCase $case): LegalCase
+    {
+        $marked = clone $case;
+        $marked->title = '[DEMO] '.$case->title;
+
+        return $marked;
+    }
+
+    /**
+     * Caso de ejemplo en memoria para usuarios sin firma (nunca se guarda).
+     */
+    private function sampleCase($user): LegalCase
+    {
+        $case = new LegalCase([
+            'case_number' => 'LW-0001-EJEMPLO',
+            'external_case_number' => '11001310300120260012300',
+            'title' => 'Proceso ejecutivo de ejemplo - Banco vs Cliente',
+            'court' => 'Juzgado 1 Civil del Circuito de Bogotá',
+            'status' => 'en_progreso',
+            'priority' => 'alta',
+            'firm_id' => $user->firm_id,
+            'user_id' => $user->id,
+        ]);
+        $case->id = 0;
+        $case->setRelation('user', $user);
+        $case->setRelation('client', new Client(['first_name' => 'Cliente', 'last_name' => 'de ejemplo', 'email' => $user->email]));
+
+        return $case;
+    }
+
+    private function sampleProgress(LegalCase $case): CaseFlowProgress
+    {
+        $progress = new CaseFlowProgress(['status' => 'en_progreso', 'started_at' => now()->subDays(2)]);
+        $progress->id = 0;
+        $progress->setRelation('flowStep', new FlowStep(['name' => 'Contestación de la demanda', 'days_limit' => 10]));
+        $progress->setRelation('legalCase', $case);
+
+        return $progress;
     }
 }

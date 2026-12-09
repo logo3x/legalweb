@@ -16,6 +16,8 @@ use Illuminate\Support\Carbon;
     'description',
     'event_date',
     'event_day',
+    'rama_ref',
+    'rama_documents',
     'event_type',
     'is_milestone',
     'user_id',
@@ -25,12 +27,25 @@ class CaseEvent extends Model
     /** @use HasFactory<CaseEventFactory> */
     use HasFactory;
 
+    /**
+     * Nombre visible de cada tipo de actuación.
+     */
+    public const TYPE_LABELS = [
+        'actuacion' => 'Actuación',
+        'audiencia' => 'Audiencia',
+        'notificacion' => 'Notificación',
+        'memorial' => 'Memorial',
+        'auto' => 'Auto',
+        'sentencia' => 'Sentencia',
+    ];
+
     protected function casts(): array
     {
         return [
             'event_date' => 'datetime',
             'event_day' => 'date',
             'is_milestone' => 'boolean',
+            'rama_documents' => 'boolean',
         ];
     }
 

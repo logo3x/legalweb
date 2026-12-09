@@ -2,9 +2,11 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Widgets\PlanOverview;
 use App\Http\Middleware\EnforceSubscriptionStatus;
 use App\Http\Middleware\EnsureOnboardingCompleted;
+use App\Http\Middleware\EnsureUserAccessNotPaused;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -31,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
             // Sin registro por formulario: las cuentas se crean con Google (que crea la firma) o por invitacion.
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
@@ -61,6 +63,7 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearchFieldKeyBindingSuffix()
             ->unsavedChangesAlerts()
             ->brandName('LegalWeb')
+            ->favicon(asset('images/logo-icon.svg'))
             ->brandLogo(function () {
                 $firm = auth()->user()?->firm;
 
@@ -78,16 +81,12 @@ class AdminPanelProvider extends PanelProvider
                     );
                 }
 
-                return new HtmlString(
-                    '<div style="display:flex;align-items:center;gap:.55rem;line-height:1;">'
-                    .'<img src="'.asset('images/logo-icon.svg').'" alt="LegalWeb" style="height:2rem;width:auto;display:block;">'
-                    .'<span style="font-family:Poppins,Inter,sans-serif;font-weight:700;font-size:1.05rem;color:#1E3A5F;letter-spacing:-.01em;">LegalWeb</span>'
-                    .'</div>'
-                );
+                // Marca dibujada en SVG; en las pantallas de acceso se arma con una animacion corta.
+                return new HtmlString(view('filament.brand.marca')->render());
             })
-            ->brandLogoHeight('4rem')
+            ->brandLogoHeight(fn (): string => auth()->user()?->firm?->logo_path ? '4rem' : '2.4rem')
             ->colors([
-                'primary' => Color::hex('#3A86FF'),
+                'primary' => Color::Blue, // Escala de azul con buen contraste; su tono 500 equivale al acento de marca #3A86FF.
                 'danger' => Color::Red,
                 'gray' => Color::Slate,
                 'info' => Color::Blue,
@@ -95,9 +94,10 @@ class AdminPanelProvider extends PanelProvider
                 'warning' => Color::Amber,
             ])
             ->font('Inter')
+            // Analytics del panel (sin datos de clientes) y la conversion de registro.
             ->renderHook(
                 'panels::head.end',
-                fn () => new HtmlString('<script async src="https://www.googletagmanager.com/gtag/js?id=G-2Q7KJTB5MT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-2Q7KJTB5MT",{send_page_view:false});document.addEventListener("livewire:navigated",function(){gtag("event","page_view",{page_location:location.href,page_title:document.title});});</script><meta name="csrf-token" content="'.csrf_token().'">'),
+                fn () => view('filament.analytics-head'),
             )
             ->renderHook(
                 'panels::body.start',
@@ -108,8 +108,12 @@ class AdminPanelProvider extends PanelProvider
                 fn () => view('filament.tour'),
             )
             ->renderHook(
-                'panels::auth.login.form.after',
-                fn () => view('filament.login-google-button'),
+                'panels::simple-layout.start',
+                fn () => view('filament.auth-aside'),
+            )
+            ->renderHook(
+                'panels::auth.login.form.before',
+                fn () => view('filament.access-paused-notice'),
             )
             ->renderHook(
                 'panels::auth.register.form.before',
@@ -144,6 +148,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                EnsureUserAccessNotPaused::class,
                 EnsureOnboardingCompleted::class,
                 EnforceSubscriptionStatus::class,
             ]);

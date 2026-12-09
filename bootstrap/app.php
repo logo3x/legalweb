@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CaptureReferralCode;
 use App\Http\Middleware\EnforceSubscriptionStatus;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -14,9 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
-        // Sin token CSRF: el webhook de Wompi se autentica con su firma (WompiController) y la
-        // baja de un clic de Gmail/Yahoo llega sin sesion, protegida por la URL firmada.
-        $middleware->preventRequestForgery(except: ['wompi/webhook', 'correos/baja/*']);
+        // Guarda el codigo de invitacion (?ref=) para el programa de referidos.
+        $middleware->web(append: [CaptureReferralCode::class]);
+        // Sin token CSRF: el webhook de Wompi se autentica con su firma (WompiController), la
+        // baja de un clic de Gmail/Yahoo llega sin sesion (protegida por la URL firmada) y n8n
+        // se autentica con su token Bearer, sin cookies.
+        $middleware->preventRequestForgery(except: ['wompi/webhook', 'correos/baja/*', 'correos/baja-contacto/*', 'n8n/*']);
         // No existe la ruta "login" de Laravel: el inicio de sesion es el de Filament.
         $middleware->redirectGuestsTo('/admin/login');
         $middleware->alias([

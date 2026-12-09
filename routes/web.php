@@ -1,14 +1,19 @@
 <?php
 
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\CalendarFeedController;
+use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\N8nController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\RamaDocumentController;
+use App\Http\Controllers\SocialCardController;
 use App\Http\Controllers\WompiController;
 use App\Jobs\SendMassEmailCampaign;
 use App\Models\CasePermission;
 use App\Models\Document;
 use App\Models\FirmInvitation;
 use App\Models\LegalCase;
+use App\Models\MarketingLead;
 use App\Models\MassEmailCampaign;
 use App\Models\Reminder;
 use App\Models\User;
@@ -16,6 +21,7 @@ use App\Notifications\ReminderDueNotification;
 use App\Services\AIModelHealth;
 use App\Services\AIModelRegistry;
 use App\Services\GeneratedFileStore;
+use App\Services\ReferralProgram;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -25,9 +31,24 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', function (Request $request) {
+    // Llego con el enlace de un colega (o lo abrio antes): se le muestra su descuento.
+    $referrals = app(ReferralProgram::class);
+    $invited = $referrals->firmFromCode($request->query('ref') ?: $request->cookie(ReferralProgram::COOKIE)) !== null;
+
+    return view('welcome', ['referralDiscount' => $invited ? ReferralProgram::DISCOUNT_PERCENT : null]);
 });
+
+// Paginas publicas para atraer abogados: guias, calculadora de terminos y sitemap.
+Route::name('marketing.')->middleware('throttle:60,1')->group(function () {
+    Route::get('/guias', [MarketingController::class, 'guides'])->name('guides');
+    Route::get('/guias/{slug}', [MarketingController::class, 'guide'])->where('slug', '[a-z0-9-]+')->name('guide');
+    Route::get('/herramientas/calculadora-de-terminos', [MarketingController::class, 'calculator'])->name('calculator');
+    Route::get('/sitemap.xml', [MarketingController::class, 'sitemap'])->name('sitemap');
+});
+Route::post('/herramientas/calculadora-de-terminos/enviar', [MarketingController::class, 'sendCalculation'])
+    ->middleware('throttle:5,1')
+    ->name('marketing.calculator.send');
 
 // Google Auth (rate limited)
 Route::middleware('throttle:10,1')->group(function () {
@@ -158,6 +179,28 @@ Route::post('/correos/baja/{user}', function (User $user) {
     return view('mass-email-unsubscribed', ['email' => $user->email, 'confirmed' => true, 'action' => null]);
 })->middleware(['signed', 'throttle:20,1'])->name('mass-email.unsubscribe.confirm');
 
+// Imagen de una publicacion para redes (URL firmada que entrega /n8n/publicaciones/imagen).
+Route::get('/redes/imagen.jpg', SocialCardController::class)
+    ->middleware(['signed', 'throttle:60,1'])
+    ->name('social.image');
+
+// Baja de los contactos de la calculadora (mismo esquema: el GET confirma y el POST da de baja).
+Route::get('/correos/baja-contacto/{lead}', function (MarketingLead $lead, Request $request) {
+    return view('mass-email-unsubscribed', [
+        'email' => $lead->email,
+        'confirmed' => (bool) $lead->unsubscribed_at,
+        'action' => $request->fullUrl(),
+    ]);
+})->middleware(['signed', 'throttle:20,1'])->name('lead.unsubscribe');
+
+Route::post('/correos/baja-contacto/{lead}', function (MarketingLead $lead) {
+    if (! $lead->unsubscribed_at) {
+        $lead->forceFill(['unsubscribed_at' => now()])->save();
+    }
+
+    return view('mass-email-unsubscribed', ['email' => $lead->email, 'confirmed' => true, 'action' => null]);
+})->middleware(['signed', 'throttle:20,1'])->name('lead.unsubscribe.confirm');
+
 // Tour completion
 Route::post('/admin/tour/complete', function () {
     auth()->user()?->update(['tour_completed_at' => now()]);
@@ -172,6 +215,18 @@ Route::post('/admin/tour/reset', function () {
     return redirect('/admin');
 })->middleware('auth')->name('tour.reset');
 
+// Documentos de la Rama Judicial: se descargan a traves de LegalWeb para explicar cuando la Rama no los entrega.
+// Calendario privado (.ics) para Google Calendar, Outlook o el celular.
+Route::get('/calendario/{token}.ics', CalendarFeedController::class)
+    ->where('token', '[A-Za-z0-9]{48}')
+    ->middleware('throttle:30,1')
+    ->name('calendar.feed');
+
+Route::get('/rama/documento/{documentId}', RamaDocumentController::class)
+    ->whereNumber('documentId')
+    ->middleware(['auth', 'throttle:30,1'])
+    ->name('rama.document');
+
 // Wompi Payments
 Route::middleware('auth')->group(function () {
     Route::post('/wompi/checkout', [WompiController::class, 'checkout'])->name('wompi.checkout');
@@ -183,6 +238,11 @@ Route::post('/wompi/webhook', [WompiController::class, 'webhook'])->middleware('
 Route::prefix('n8n')->name('n8n.')->middleware('throttle:30,1')->group(function () {
     Route::get('/estado', [N8nController::class, 'status'])->name('status');
     Route::get('/firmas', [N8nController::class, 'firms'])->name('firms');
+    Route::get('/contactos', [N8nController::class, 'leads'])->name('leads');
+    Route::post('/publicaciones/imagen', [N8nController::class, 'socialImage'])->name('social-image');
+    Route::get('/prospectos/plan', [N8nController::class, 'prospectPlan'])->name('prospects.plan');
+    Route::post('/prospectos/{prospect}/contactado', [N8nController::class, 'prospectContacted'])->whereNumber('prospect')->name('prospects.contacted');
+    Route::post('/prospectos/{prospect}/posponer', [N8nController::class, 'prospectSnooze'])->whereNumber('prospect')->name('prospects.snooze');
 });
 
 // Cron alternativo via HTTP (para hostings sin proc_open)
@@ -209,6 +269,17 @@ Route::get('/cron/{token}/{task?}', function (string $token, ?string $task = nul
     if (! $task || $task === 'check-deadlines') {
         Artisan::call('app:check-deadlines');
         $results[] = 'check-deadlines: OK';
+
+        // Aviso diario a cada abogado de los procesos que no se pudieron consultar, y al superadmin
+        // si la sincronizacion nocturna no corrio o fallo en masa.
+        Artisan::call('app:notify-sync-failures');
+        $results[] = 'notify-sync-failures: OK';
+
+        // Lunes: informe de verificacion semanal de cada abogado (se envia una sola vez por semana).
+        if (now()->isMonday()) {
+            Artisan::call('app:send-verification-reports');
+            $results[] = 'verification-reports: '.trim(Artisan::output());
+        }
     }
 
     // Tarea: send-reminders (cada 5 min)
@@ -254,6 +325,21 @@ Route::get('/cron/{token}/{task?}', function (string $token, ?string $task = nul
         $results[] = "send-reminders: {$sent} enviados".($failed > 0 ? ", {$failed} fallidos" : '');
     }
 
+    // Respaldo diario de la base de datos (cifrado, en el hosting y por correo): cuelga del cron
+    // "queue" para no exigir otra tarea en cPanel; corre una vez al dia desde la hora configurada.
+    if ($task === 'backup' || ((! $task || $task === 'queue') && now()->hour >= (int) config('backup.from_hour'))) {
+        try {
+            Artisan::call('app:backup-database', $task === 'backup' ? [] : ['--if-missing' => true]);
+            $output = trim(Artisan::output());
+            if ($task === 'backup' || ! str_contains($output, 'ya existe') && ! str_contains($output, 'en curso')) {
+                $results[] = 'backup: '.$output;
+            }
+        } catch (Throwable $e) {
+            Log::error('Cron backup error: '.$e->getMessage());
+            $results[] = 'backup: error';
+        }
+    }
+
     // Procesar jobs pendientes en la cola (max 50 seg)
     if (! $task || $task === 'queue') {
         $processed = 0;
@@ -288,6 +374,16 @@ Route::get('/cron/{token}/{task?}', function (string $token, ?string $task = nul
     // Tareas de IA colgadas de "queue" (no exigen otro cron). Cada peticion se mantiene corta:
     // el hosting corta las que tardan mucho, asi que se mide el tiempo ya usado.
     $elapsed = fn (): float => microtime(true) - (defined('LARAVEL_START') ? LARAVEL_START : microtime(true));
+
+    // Reintento cada hora de los procesos cuya ultima consulta a la Rama Judicial o SAMAI fallo.
+    if ((! $task || $task === 'queue') && Cache::add('sync.retry_failed.tick', true, now()->addHour())) {
+        try {
+            Artisan::call('app:sync-tyba-actuaciones', ['--retry-failed' => true]);
+            $results[] = 'sync-retry: '.trim(Artisan::output());
+        } catch (Throwable $e) {
+            Log::warning('sync-retry fallo: '.$e->getMessage());
+        }
+    }
 
     if (! $task || $task === 'queue') {
         $registry = app(AIModelRegistry::class);
@@ -332,6 +428,8 @@ Route::get('/cron/{token}/{task?}', function (string $token, ?string $task = nul
 
     // Tarea: check-subscription-grace (diaria 9am, avisa vencimientos y suspende impagos)
     if (! $task || $task === 'check-subscription-grace') {
+        // Primero el cobro automatico con tarjeta registrada (si esta activado), luego los avisos de vencimiento.
+        Artisan::call('app:charge-auto-renewals');
         Artisan::call('app:check-subscription-grace');
         // Aviso 30 y 3 dias antes de que apliquen los limites del plan Gratuito.
         Artisan::call('app:notify-plan-limits');
@@ -350,9 +448,10 @@ Route::get('/cron/{token}/{task?}', function (string $token, ?string $task = nul
             $migrateOutput = 'ERROR: '.$e->getMessage();
         }
         try {
+            // Sin cache:clear: la cache guarda la lista de modelos de IA verificados, su estado y los
+            // avisos ya enviados; borrarla en cada despliegue dejaba la IA sin modelos.
             Artisan::call('view:clear');
             Artisan::call('config:clear');
-            Artisan::call('cache:clear');
             Artisan::call('route:clear');
             $clearOutput = 'caches limpiados';
         } catch (Throwable $e) {

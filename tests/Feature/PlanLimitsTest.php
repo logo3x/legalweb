@@ -67,7 +67,7 @@ class PlanLimitsTest extends TestCase
 
     private function onFreeLimits(): void
     {
-        $this->travelTo('2027-01-15 10:00:00');
+        $this->travelTo('2027-02-15 10:00:00');
         $this->subscribe($this->free, ['trial_ends_at' => now()->subMonth()]);
     }
 
@@ -79,7 +79,7 @@ class PlanLimitsTest extends TestCase
 
     public function test_tiers_follow_the_subscription(): void
     {
-        $this->travelTo('2027-01-15 10:00:00');
+        $this->travelTo('2027-02-15 10:00:00');
         $trial = $this->subscribe($this->free, ['trial_ends_at' => now()->addMonth()]);
 
         $this->assertSame('trial', $this->firm->planLimits()->tier());
@@ -97,13 +97,13 @@ class PlanLimitsTest extends TestCase
         $this->assertTrue($this->firm->planLimits()->hasClientMonitoring());
     }
 
-    public function test_firms_whose_trial_already_ended_get_until_december_12(): void
+    public function test_firms_whose_trial_already_ended_get_until_february_1(): void
     {
         $this->travelTo('2026-11-20 10:00:00');
         $this->subscribe($this->free, ['trial_ends_at' => now()->subMonths(2)]);
 
         $this->assertSame('trial', $this->firm->planLimits()->tier());
-        $this->assertSame('2026-12-12', $this->firm->planLimits()->limitsStartAt()->toDateString());
+        $this->assertSame('2027-02-01', $this->firm->planLimits()->limitsStartAt()->toDateString());
     }
 
     public function test_free_plan_blocks_the_sixth_active_case_but_keeps_existing_ones(): void
@@ -138,14 +138,33 @@ class PlanLimitsTest extends TestCase
             ->fillForm(['status' => 'abierto'])
             ->call('save')
             ->assertHasNoFormErrors()
-            ->assertNotified('Alcanzo el limite de casos activos');
+            ->assertNotified('Alcanzó el límite de casos activos');
 
         $this->assertSame('cerrado', $closed->fresh()->status);
     }
 
+    public function test_individual_plan_allows_80_active_cases_and_one_user(): void
+    {
+        $this->travelTo('2027-02-15 10:00:00');
+        $individual = Plan::create(['name' => 'Individual', 'slug' => 'individual', 'price_monthly' => 59900, 'price_yearly' => 299500, 'max_cases' => 80, 'max_users' => 1, 'ai_monthly_limit' => 30, 'has_client_monitoring' => false, 'sync_every_days' => 1, 'is_active' => true]);
+        $this->subscribe($individual);
+        $this->createActiveCases(80);
+
+        $limits = $this->firm->planLimits();
+        $this->assertSame('paid', $limits->tier());
+        $this->assertSame('Individual', $limits->label());
+        $this->assertSame(80, $limits->maxActiveCases());
+        $this->assertSame(1, $limits->maxUsers());
+        $this->assertSame(30, $limits->aiMonthlyLimit());
+        $this->assertFalse($limits->hasClientMonitoring());
+        $this->assertFalse($limits->canAddActiveCase());
+
+        $this->actingAs($this->admin)->get('/admin/planes')->assertOk()->assertSee('Individual')->assertSee('80 procesos vigilados cada día');
+    }
+
     public function test_paid_plan_has_no_case_limit(): void
     {
-        $this->travelTo('2027-01-15 10:00:00');
+        $this->travelTo('2027-02-15 10:00:00');
         $this->subscribe($this->pro);
         $this->createActiveCases(6);
 
@@ -159,7 +178,7 @@ class PlanLimitsTest extends TestCase
 
         Livewire::test(TeamMembers::class)
             ->callAction('invite', ['email' => 'nuevo@example.com', 'role' => 'abogado'])
-            ->assertNotified('Alcanzo el limite de usuarios de su plan');
+            ->assertNotified('Alcanzó el límite de usuarios de su plan');
 
         $this->assertDatabaseMissing('firm_invitations', ['email' => 'nuevo@example.com']);
     }
@@ -209,14 +228,14 @@ class PlanLimitsTest extends TestCase
     public function test_notice_is_sent_thirty_and_three_days_before_limits(): void
     {
         Notification::fake();
-        $this->travelTo('2026-11-12 09:00:00');
+        $this->travelTo('2027-01-02 09:00:00');
         $this->subscribe($this->free, ['trial_ends_at' => now()->subMonth()]);
 
         $this->artisan('app:notify-plan-limits')->assertSuccessful();
         $this->artisan('app:notify-plan-limits')->assertSuccessful();
         Notification::assertSentToTimes($this->admin, PlanLimitsNoticeNotification::class, 1);
 
-        $this->travelTo('2026-12-10 09:00:00');
+        $this->travelTo('2027-01-29 09:00:00');
         $this->artisan('app:notify-plan-limits')->assertSuccessful();
 
         Notification::assertSentToTimes($this->admin, PlanLimitsNoticeNotification::class, 2);
@@ -248,16 +267,18 @@ class PlanLimitsTest extends TestCase
 
     public function test_plan_widget_renders_for_each_tier(): void
     {
-        $this->travelTo('2027-01-15 10:00:00');
+        $this->travelTo('2027-02-15 10:00:00');
         $subscription = $this->subscribe($this->free, ['trial_ends_at' => now()->addDays(20)]);
         $this->actingAs($this->admin);
 
+        $this->assertTrue(PlanOverview::canView());
         Livewire::test(PlanOverview::class)->assertSee('Prueba gratuita')->assertSee('20 días de prueba');
 
         $subscription->update(['trial_ends_at' => now()->subDay()]);
-        Livewire::test(PlanOverview::class)->assertSee('Plan Gratuito')->assertSee('0 de 5 casos activos')->assertSee('Mejorar plan');
+        Livewire::test(PlanOverview::class)->assertSee('Plan Gratuito')->assertSee('0 de 5 procesos vigilados')->assertSee('Mejorar plan');
 
+        // En un plan pagado holgado el bloque no aparece en el Escritorio: no hay nada que decidir.
         $this->subscribe($this->firmPlan);
-        Livewire::test(PlanOverview::class)->assertSee('Plan Firma')->assertSee('Casos ilimitados')->assertDontSee('Mejorar plan');
+        $this->assertFalse(PlanOverview::canView());
     }
 }

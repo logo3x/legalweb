@@ -7,6 +7,7 @@ use Database\Factories\FirmFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
@@ -23,6 +24,11 @@ use Illuminate\Support\Facades\Storage;
     'logo_path',
     'website',
     'description',
+    'bank_name',
+    'bank_account_type',
+    'bank_account_number',
+    'bank_account_holder',
+    'billing_notes',
     'onboarding_completed',
     'tracking_status',
     'tracking_tags',
@@ -49,8 +55,51 @@ class Firm extends Model
             'tracking_tags' => 'array',
             'last_admin_review_at' => 'datetime',
             'plan_limits_notice_at' => 'datetime',
+            'monitoring_swapped_at' => 'datetime',
+            'auto_renew_authorized_at' => 'datetime',
+            'auto_renew_failures' => 'integer',
             'plan_limits_final_notice_at' => 'datetime',
+            'referral_credit_months' => 'integer',
         ];
+    }
+
+    /**
+     * Codigo para invitar colegas (se crea la primera vez que se pide). Sin letras que se
+     * confunden (0/O, 1/I/L) porque a veces se dicta por telefono.
+     */
+    public function referralCode(): string
+    {
+        if ($this->referral_code) {
+            return $this->referral_code;
+        }
+
+        do {
+            $code = collect(range(1, 8))->map(fn (): string => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[random_int(0, 30)])->implode('');
+        } while (self::where('referral_code', $code)->exists());
+
+        $this->forceFill(['referral_code' => $code])->save();
+
+        return $code;
+    }
+
+    public function referralUrl(): string
+    {
+        return url('/').'/?ref='.$this->referralCode();
+    }
+
+    public function referrer(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'referred_by_firm_id');
+    }
+
+    public function referredFirms(): HasMany
+    {
+        return $this->hasMany(self::class, 'referred_by_firm_id');
+    }
+
+    public function referralRewards(): HasMany
+    {
+        return $this->hasMany(ReferralReward::class, 'referrer_firm_id');
     }
 
     public function users(): HasMany
@@ -160,5 +209,13 @@ class Firm extends Model
         $max = $limits->maxActiveCases();
 
         return $max === null ? 'Ilimitados' : max(0, $max - $limits->activeCasesCount());
+    }
+
+    /**
+     * La firma registro una tarjeta y autorizo el cobro automatico de la renovacion.
+     */
+    public function hasAutoRenewCard(): bool
+    {
+        return filled($this->wompi_payment_source_id) && $this->auto_renew_authorized_at !== null;
     }
 }

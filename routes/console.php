@@ -6,6 +6,12 @@ use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('app:check-deadlines')->dailyAt('08:00');
 
+Schedule::command('app:notify-sync-failures')->dailyAt('08:10');
+
+Schedule::command('app:send-verification-reports')->weeklyOn(1, '08:15');
+
+Schedule::command('app:sync-tyba-actuaciones --retry-failed')->hourly();
+
 Schedule::call(function () {
     $reminders = Reminder::with('user')
         ->where('is_completed', false)
@@ -24,6 +30,8 @@ Schedule::call(function () {
 Schedule::command('app:sync-tyba-actuaciones')->dailyAt('03:00');
 
 Schedule::command('app:verify-ai-models')->dailyAt('06:00');
+
+Schedule::command('app:charge-auto-renewals')->dailyAt('08:55');
 
 Schedule::command('app:notify-plan-limits')->dailyAt('09:05');
 

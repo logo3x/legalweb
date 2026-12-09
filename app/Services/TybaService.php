@@ -9,6 +9,10 @@ use Illuminate\Support\Str;
 
 class TybaService
 {
+    /**
+     * Todas las busquedas envian SoloActivos=false: por defecto la Rama solo devuelve procesos
+     * con actuaciones en los ultimos 30 dias, y un proceso quieto parecia "no encontrado".
+     */
     private string $apiBase = 'https://consultaprocesos.ramajudicial.gov.co:448/api/v2';
 
     /**
@@ -16,6 +20,16 @@ class TybaService
      * "no existe" o "no esta autorizado"). Se marca para usar la busqueda por nombre como alternativa.
      */
     private bool $documentSearchUnavailable = false;
+
+    /**
+     * Motivo legible del ultimo fallo de extractProcessInfo() (null si la consulta salio bien).
+     */
+    private ?string $lastError = null;
+
+    public function lastError(): ?string
+    {
+        return $this->lastError;
+    }
 
     public function documentSearchUnavailable(): bool
     {
@@ -36,23 +50,34 @@ class TybaService
             return $found;
         }
 
-        $tokens = array_values(array_filter(
-            explode(' ', self::normalizeName($fullName)),
-            fn (string $token): bool => mb_strlen($token) >= 2,
-        ));
-
-        // Con una sola palabra habria demasiados homonimos.
-        if (count($tokens) < 2) {
-            return [];
-        }
-
         try {
-            $byName = $this->searchByName(implode(' ', $tokens));
+            return $this->searchByPartyName($fullName);
         } catch (\Throwable $e) {
             Log::warning('Tyba API: error busqueda por nombre del cliente', ['error' => $e->getMessage()]);
 
             return [];
         }
+    }
+
+    /**
+     * Procesos donde una persona aparece como parte: busca por su nombre (el orden de las
+     * palabras no importa) y deja solo los procesos que tienen todas las palabras entre las partes.
+     * Con menos de dos palabras no busca: habria demasiados homonimos.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function searchByPartyName(string $fullName): array
+    {
+        $tokens = array_values(array_filter(
+            explode(' ', self::normalizeName($fullName)),
+            fn (string $token): bool => mb_strlen($token) >= 2,
+        ));
+
+        if (count($tokens) < 2) {
+            return [];
+        }
+
+        $byName = $this->searchByName(implode(' ', $tokens));
 
         return array_values(array_filter($byName, function (array $proceso) use ($tokens): bool {
             $sujetos = self::normalizeName((string) ($proceso['sujetos'] ?? ''));
@@ -81,9 +106,30 @@ class TybaService
      */
     public function extractProcessInfo(string $radicado): ?array
     {
+        $this->lastError = null;
+
+        // Ningun error de la Rama (respuesta rara, campo faltante, timeout) debe romper el lote
+        // nocturno: se registra como fallo de este caso y se sigue con el siguiente.
+        try {
+            return $this->fetchProcessInfo($radicado);
+        } catch (\Throwable $e) {
+            $this->lastError = 'Error inesperado al leer la respuesta de la Rama Judicial';
+            Log::error('Tyba API: error inesperado', ['radicado' => $radicado, 'error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function fetchProcessInfo(string $radicado): ?array
+    {
         $radicado = preg_replace('/[^0-9]/', '', $radicado);
 
         if (strlen($radicado) < 20) {
+            $this->lastError = 'El radicado no tiene 23 digitos';
+
             return null;
         }
 
@@ -103,7 +149,15 @@ class TybaService
         $actuaciones = $this->getActuaciones($idProceso, $idConexion);
 
         if (! $detail) {
+            $this->lastError = 'La Rama Judicial no entrego el detalle del proceso';
             Log::error('Tyba API: no se pudo obtener detalle', ['radicado' => $radicado]);
+
+            return null;
+        }
+
+        // Sin actuaciones legibles no se puede afirmar "sin novedades": es un fallo.
+        if ($actuaciones === null) {
+            Log::error('Tyba API: no se pudieron leer las actuaciones', ['radicado' => $radicado, 'motivo' => $this->lastError]);
 
             return null;
         }
@@ -157,13 +211,25 @@ class TybaService
         $allProcesos = [];
         $page = 1;
         $maxPages = 3;
+        $startedAt = microtime(true);
 
         do {
-            $response = Http::timeout(15)
-                ->get("{$this->apiBase}/Procesos/Consulta/NombreRazonSocial", [
-                    'nombre' => $name,
-                    'pagina' => $page,
-                ]);
+            // Con SoloActivos=false la Rama tarda 15-20 s en responder por nombre.
+            try {
+                $response = Http::timeout(45)
+                    ->get("{$this->apiBase}/Procesos/Consulta/NombreRazonSocial", [
+                        'nombre' => $name,
+                        'SoloActivos' => 'false',
+                        'pagina' => $page,
+                    ]);
+            } catch (\Throwable $e) {
+                // Si falla una pagina adicional se conservan las que ya llegaron.
+                if ($page === 1) {
+                    throw $e;
+                }
+
+                break;
+            }
 
             if (! $response->successful()) {
                 break;
@@ -195,7 +261,8 @@ class TybaService
 
             $totalPages = $data['paginacion']['cantidadPaginas'] ?? 1;
             $page++;
-        } while ($page <= $totalPages && $page <= $maxPages);
+            // Sin pedir mas paginas tras casi un minuto: la pagina web tiene un limite de tiempo.
+        } while ($page <= $totalPages && $page <= $maxPages && microtime(true) - $startedAt < 50);
 
         return array_values($allProcesos);
     }
@@ -225,6 +292,7 @@ class TybaService
                     ->get("{$this->apiBase}/Procesos/Consulta/DocumentoIdentificacion", [
                         'tipoDocumento' => $tipoDocumento,
                         'numeroDocumento' => $cleanDoc,
+                        'SoloActivos' => 'false',
                         'pagina' => $page,
                     ]);
             } catch (\Exception $e) {
@@ -233,6 +301,8 @@ class TybaService
                     'document' => '***'.substr($cleanDoc, -4),
                     'error' => str_replace($cleanDoc, '***'.substr($cleanDoc, -4), $e->getMessage()),
                 ]);
+                // Sin respuesta util de la Rama: se busca por el nombre del cliente en vez de mostrar "0 procesos".
+                $this->documentSearchUnavailable = $this->documentSearchUnavailable || $page === 1;
                 break;
             }
 
@@ -253,7 +323,8 @@ class TybaService
                 break;
             }
 
-            if (! $response->successful()) {
+            if (! $response->successful() || ! is_array($response->json('procesos'))) {
+                $this->documentSearchUnavailable = $this->documentSearchUnavailable || $page === 1;
                 break;
             }
 
@@ -302,6 +373,8 @@ class TybaService
                 $response = Http::timeout(20)
                     ->get("{$this->apiBase}/Procesos/Consulta/NumeroRadicacion", [
                         'numero' => $radicado,
+                        // Sin esto la Rama solo devuelve procesos con actuaciones en los ultimos 30 dias.
+                        'SoloActivos' => 'false',
                         'pagina' => 1,
                     ]);
 
@@ -328,6 +401,9 @@ class TybaService
         }
 
         if (! $response || ! $response->successful()) {
+            $this->lastError = $response
+                ? 'La Rama Judicial no respondio (HTTP '.$response->status().')'
+                : 'No hubo conexion con la Rama Judicial';
             Log::error('Tyba API: error en busqueda despues de 3 intentos', [
                 'status' => $response?->status(),
                 'radicado' => $radicado,
@@ -340,12 +416,20 @@ class TybaService
         $procesos = $data['procesos'] ?? [];
 
         if (empty($procesos)) {
+            $this->lastError = 'El radicado no aparece en la consulta publica de la Rama Judicial';
             Log::info('Tyba API: proceso no encontrado', ['radicado' => $radicado]);
 
             return null;
         }
 
         $proceso = $procesos[0];
+
+        if (! isset($proceso['idProceso'], $proceso['idConexion'])) {
+            $this->lastError = 'La Rama Judicial respondio con un formato distinto al esperado';
+            Log::error('Tyba API: respuesta de busqueda sin idProceso', ['radicado' => $radicado]);
+
+            return null;
+        }
 
         return [
             'idProceso' => $proceso['idProceso'],
@@ -389,46 +473,121 @@ class TybaService
      */
     private function getSujetos(int $idProceso, int $idConexion): array
     {
-        $response = Http::timeout(15)
-            ->get("{$this->apiBase}/Proceso/Sujetos/{$idProceso}", [
-                'idConexion' => $idConexion,
-                'pagina' => 1,
-            ]);
+        try {
+            $response = Http::timeout(15)
+                ->get("{$this->apiBase}/Proceso/Sujetos/{$idProceso}", [
+                    'idConexion' => $idConexion,
+                    'pagina' => 1,
+                ]);
+        } catch (\Throwable) {
+            return [];
+        }
 
         if (! $response->successful()) {
             return [];
         }
 
-        return $response->json()['sujetos'] ?? [];
+        $sujetos = $response->json('sujetos');
+
+        return is_array($sujetos) ? $sujetos : [];
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * Actuaciones del proceso, o null si no se pudieron leer (error HTTP, sin conexion o
+     * formato distinto). Una lista vacia significa que la Rama no reporta actuaciones.
+     *
+     * @return array<int, array<string, mixed>>|null
      */
-    private function getActuaciones(int $idProceso, int $idConexion): array
+    private function getActuaciones(int $idProceso, int $idConexion): ?array
     {
         $all = [];
         $page = 1;
         $maxPages = 5;
 
         do {
-            $response = Http::timeout(15)
-                ->get("{$this->apiBase}/Proceso/Actuaciones/{$idProceso}", [
-                    'idConexion' => $idConexion,
-                    'pagina' => $page,
-                ]);
+            try {
+                $response = Http::timeout(15)
+                    ->get("{$this->apiBase}/Proceso/Actuaciones/{$idProceso}", [
+                        'idConexion' => $idConexion,
+                        'pagina' => $page,
+                    ]);
+            } catch (\Throwable) {
+                $this->lastError = 'No hubo conexion con la Rama Judicial al leer las actuaciones';
+
+                return null;
+            }
 
             if (! $response->successful()) {
-                break;
+                $this->lastError = 'La Rama Judicial no entrego las actuaciones (HTTP '.$response->status().')';
+
+                return null;
             }
 
             $data = $response->json();
-            $all = array_merge($all, $data['actuaciones'] ?? []);
+
+            if (! is_array($data) || ! array_key_exists('actuaciones', $data) || ! is_array($data['actuaciones'])) {
+                $this->lastError = 'Las actuaciones llegaron con un formato distinto al esperado';
+
+                return null;
+            }
+
+            $all = array_merge($all, $data['actuaciones']);
             $totalPages = $data['paginacion']['cantidadPaginas'] ?? 1;
             $page++;
         } while ($page <= $totalPages && $page <= $maxPages);
 
         return $all;
+    }
+
+    /**
+     * Documentos que el despacho publico en una actuacion (autos, memoriales, oficios).
+     * Lanza una excepcion si la Rama no responde; lista vacia si no hay documentos.
+     *
+     * @return list<array{id: string, nombre: string, descripcion: string, tipo: string, fecha: ?string, url: string}>
+     */
+    public function actuacionDocuments(string $idRegActuacion): array
+    {
+        $response = Http::timeout(20)->get("{$this->apiBase}/Proceso/DocumentosActuacion/".rawurlencode($idRegActuacion));
+
+        if ($response->status() === 404) {
+            return [];
+        }
+
+        $response->throw();
+
+        return collect($response->json() ?? [])
+            ->filter(fn ($doc): bool => is_array($doc) && filled($doc['idRegDocumento'] ?? null))
+            ->map(fn (array $doc): array => [
+                'id' => (string) $doc['idRegDocumento'],
+                'nombre' => trim((string) ($doc['nombre'] ?? '')) ?: 'Documento',
+                'descripcion' => trim((string) ($doc['descripcion'] ?? '')),
+                'tipo' => strtolower(trim((string) ($doc['tipo'] ?? ''))),
+                'fecha' => $this->formatDate((string) ($doc['fechaCarga'] ?? '')) ?: null,
+                'url' => $this->documentDownloadUrl((string) $doc['idRegDocumento']),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Enlace publico de descarga de un documento de la Rama (el mismo que usa su consulta web).
+     */
+    public function documentDownloadUrl(string $idRegDocumento): string
+    {
+        return "{$this->apiBase}/Descarga/Documento/".rawurlencode($idRegDocumento);
+    }
+
+    /**
+     * Enlace para el abogado: los documentos de la Rama pasan por LegalWeb (rama.document), que
+     * explica el error si la Rama no los entrega; cualquier otro enlace se deja igual.
+     */
+    public static function userFacingDocumentUrl(?string $url): ?string
+    {
+        if ($url && preg_match('#^https://consultaprocesos\.ramajudicial\.gov\.co(?::\d+)?/api/v2/Descarga/Documento/(\d+)$#', $url, $match)) {
+            return route('rama.document', ['documentId' => $match[1]]);
+        }
+
+        return $url;
     }
 
     /**
@@ -484,7 +643,15 @@ class TybaService
                 $codRegla = '';
             }
 
+            // Identificador propio de la actuacion en la Rama: distingue dos actuaciones con el
+            // mismo titulo el mismo dia. Si no viene, una huella de su contenido.
+            $ref = $a['idRegActuacion'] ?? $a['consActuacion'] ?? null;
+            $ref = filled($ref)
+                ? 'r:'.$ref
+                : 'h:'.md5($tipo.'|'.$fecha.'|'.trim($a['anotacion'] ?? '').'|'.$fechaRegistro);
+
             $actuaciones[] = [
+                'ref' => mb_substr((string) $ref, 0, 64),
                 'ciclo' => '',
                 'tipo' => $tipo,
                 'fecha' => $fecha,

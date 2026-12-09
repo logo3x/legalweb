@@ -5,7 +5,7 @@
 @section('content')
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 prose prose-gray max-w-none">
         <h1>Politica de Privacidad y Tratamiento de Datos Personales</h1>
-        <p class="text-sm text-gray-500">Ultima actualizacion: 12 de noviembre de 2026</p>
+        <p class="text-sm text-gray-500">Ultima actualizacion: 30 de noviembre de 2026</p>
 
         <p>En cumplimiento de la <strong>Ley Estatutaria 1581 de 2012</strong> "Por la cual se dictan disposiciones generales para la proteccion de datos personales", el <strong>Decreto 1377 de 2013</strong> (compilado en el Decreto 1074 de 2015) y demas normatividad concordante, LegalWeb establece la siguiente politica de tratamiento de datos personales.</p>
 
@@ -54,6 +54,9 @@
             <li>Cookies de sesion estrictamente necesarias</li>
         </ul>
 
+        <h3>2.5. Contactos de las herramientas publicas</h3>
+        <p>Quien usa una herramienta gratuita del sitio (por ejemplo, la calculadora de terminos) y pide recibir el resultado por correo entrega su <strong>nombre (opcional) y correo electronico</strong>, junto con la fecha de su autorizacion y la direccion IP desde la que la otorgo.</p>
+
         <h2>3. Finalidades del Tratamiento</h2>
         <p>Los datos personales seran utilizados para:</p>
         <ul>
@@ -66,6 +69,7 @@
             <li>Cumplimiento de obligaciones legales y requerimientos judiciales</li>
             <li>Garantizar la seguridad y trazabilidad del sistema</li>
             <li>Atencion de consultas, quejas y reclamos</li>
+            <li>Para los contactos de las herramientas publicas: enviar el resultado solicitado y contenido informativo sobre gestion de procesos judiciales y sobre LegalWeb, hasta que el titular se de de baja</li>
         </ul>
 
         <h2>4. Autorizacion y Consentimiento</h2>
@@ -73,6 +77,7 @@
         <ul>
             <li>El <strong>abogado</strong> otorga su autorizacion al registrarse en la Plataforma y aceptar los Terminos y Condiciones.</li>
             <li>El <strong>cliente</strong> otorga su autorizacion al aceptar los terminos del Portal del Cliente al acceder por primera vez.</li>
+            <li>El <strong>contacto de una herramienta publica</strong> otorga su autorizacion marcando la casilla correspondiente antes de enviar su correo. Cada correo incluye un enlace para darse de baja en cualquier momento.</li>
             <li>Para datos sensibles, se requiere autorizacion <strong>expresa y previa</strong> del titular, la cual se obtiene a traves del abogado responsable del caso.</li>
         </ul>
         <p>El abogado que registra datos de sus clientes declara haber obtenido previamente la autorizacion de estos para el tratamiento de sus datos personales conforme a la ley.</p>
@@ -139,11 +144,12 @@
             <li>Los datos de abogados se conservan mientras la cuenta este activa y hasta <strong>un (1) ano</strong> despues de su cancelacion.</li>
             <li>Los datos de casos y clientes se conservan durante la vigencia de la relacion profesional y por un periodo adicional de <strong>cinco (5) anos</strong> para cumplir con obligaciones legales de conservacion documental.</li>
             <li>Los datos de navegacion y logs de acceso se conservan por <strong>seis (6) meses</strong>.</li>
+            <li>Los datos de los contactos de las herramientas publicas se conservan mientras la autorizacion este vigente. Al darse de baja se dejan de enviar correos, y el titular puede pedir la supresion escribiendo a legalwebco@gmail.com.</li>
             <li>Transcurridos estos plazos, los datos seran eliminados de forma segura o anonimizados.</li>
         </ul>
 
         <h2>11. Cookies</h2>
-        <p>La Plataforma utiliza unicamente <strong>cookies de sesion estrictamente necesarias</strong> para el funcionamiento del servicio. No se utilizan cookies de rastreo, publicitarias ni de terceros.</p>
+        <p>La Plataforma utiliza <strong>cookies de sesion estrictamente necesarias</strong> para el funcionamiento del servicio, una cookie que guarda durante 60 dias el <strong>codigo de invitacion</strong> cuando alguien llega con el enlace de un colega (solo el codigo, sin datos personales), y <strong>Google Analytics</strong> (Google LLC) para medir de forma agregada las visitas y el uso del sitio y del panel. En el panel, Analytics solo recibe la ruta de la pagina con los numeros de registro ocultos y un titulo generico: nunca nombres de clientes ni contenido de los casos. Si en el futuro se usan herramientas de medicion publicitaria (por ejemplo, el Pixel de Meta) en las paginas publicas, se informara en esta politica antes de activarlas. Usted puede bloquear o borrar las cookies desde la configuracion de su navegador.</p>
 
         <h2>12. Vigencia</h2>
         <p>Esta politica entra en vigencia a partir de su publicacion y permanecera vigente mientras LegalWeb trate datos personales. Cualquier modificacion sera comunicada a los titulares con al menos <strong>quince (15) dias</strong> de anticipacion.</p>

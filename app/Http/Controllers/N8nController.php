@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Firm;
+use App\Models\MarketingLead;
+use App\Models\Prospect;
 use App\Models\User;
+use App\Services\SocialCardRenderer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 
 /**
  * Consultas que n8n hace a LegalWeb (cabecera Authorization: Bearer N8N_API_TOKEN).
@@ -19,7 +23,52 @@ class N8nController extends Controller
     {
         $this->authorizeToken($request);
 
-        return response()->json(['status' => 'ok', 'app' => 'legalweb', 'time' => now()->toIso8601String()]);
+        return response()->json([
+            'status' => 'ok',
+            'app' => 'legalweb',
+            'time' => now()->toIso8601String(),
+            'social_images' => SocialCardRenderer::isAvailable(),
+        ]);
+    }
+
+    /**
+     * Crea la imagen de una publicacion (1080 x 1350, JPEG) y devuelve una URL publica
+     * firmada que vence en 7 dias, para que Telegram e Instagram la descarguen.
+     */
+    public function socialImage(Request $request): JsonResponse
+    {
+        $this->authorizeToken($request);
+
+        $data = $request->validate([
+            'titulo' => ['required', 'string', 'max:140'],
+            'subtitulo' => ['nullable', 'string', 'max:220'],
+            'etiqueta' => ['nullable', 'string', 'max:24'],
+            'estilo' => ['nullable', 'in:'.implode(',', array_keys(SocialCardRenderer::STYLES))],
+            'formato' => ['nullable', 'in:'.implode(',', array_keys(SocialCardRenderer::FORMATS))],
+        ]);
+
+        abort_unless(SocialCardRenderer::isAvailable(), 503, 'El servidor no puede generar imagenes (falta GD con FreeType).');
+
+        $style = $data['estilo'] ?? 'claro';
+        $format = $data['formato'] ?? 'post';
+        [$width, $height] = SocialCardRenderer::FORMATS[$format];
+
+        $url = URL::temporarySignedRoute('social.image', now()->addDays(7), array_filter([
+            't' => $data['titulo'],
+            's' => $data['subtitulo'] ?? null,
+            'e' => $data['etiqueta'] ?? null,
+            'v' => $style !== 'claro' ? $style : null,
+            'f' => $format !== 'post' ? $format : null,
+        ], fn (?string $value): bool => filled($value)));
+
+        return response()->json([
+            'image_url' => $url,
+            'estilo' => $style,
+            'formato' => $format,
+            'width' => $width,
+            'height' => $height,
+            'expires_at' => now()->addDays(7)->toIso8601String(),
+        ]);
     }
 
     /**
@@ -94,6 +143,8 @@ class N8nController extends Controller
                         'last_login_at' => $admin->last_login_at?->toIso8601String(),
                         'login_count' => (int) $admin->login_count,
                         'marketing_opt_out' => $admin->mass_email_opt_out_at !== null,
+                        // Todo correo de seguimiento que n8n envie debe incluir este enlace de baja.
+                        'unsubscribe_url' => URL::signedRoute('mass-email.unsubscribe', ['user' => $admin->id]),
                     ] : null,
                 ];
             })
@@ -113,6 +164,126 @@ class N8nController extends Controller
             ->values();
 
         return response()->json(['count' => $data->count(), 'data' => $data]);
+    }
+
+    /**
+     * Contactos de las herramientas publicas que siguen autorizando correos.
+     * Cada uno trae su enlace de baja: todo correo que n8n les envie debe incluirlo.
+     *
+     * Filtros opcionales:
+     *  - created_days=N  contactos nuevos de los ultimos N dias
+     *  - limit=N         maximo de resultados (500 por defecto)
+     */
+    public function leads(Request $request): JsonResponse
+    {
+        $this->authorizeToken($request);
+
+        $validated = $request->validate([
+            'created_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:1000'],
+        ]);
+
+        $leads = MarketingLead::query()
+            ->whereNull('unsubscribed_at')
+            ->when($validated['created_days'] ?? null, fn ($q, $days) => $q->where('created_at', '>=', now()->subDays((int) $days)))
+            ->latest()
+            ->limit((int) ($validated['limit'] ?? 500))
+            ->get();
+
+        // Quien ya creo su cuenta en LegalWeb no debe recibir correos para que se registre.
+        $registered = User::query()
+            ->whereIn('email', $leads->pluck('email'))
+            ->pluck('email')
+            ->map(fn (string $email): string => mb_strtolower($email))
+            ->flip();
+
+        $leads = $leads
+            ->map(fn (MarketingLead $lead): array => [
+                'is_user' => $registered->has($lead->email),
+                // Dias calendario desde que dejo su correo (0 = hoy), para programar los correos.
+                'days_since_created' => (int) $lead->created_at->copy()->startOfDay()->diffInDays(today()),
+                'id' => $lead->id,
+                'email' => $lead->email,
+                'name' => $lead->name,
+                'source' => $lead->source,
+                'uses_count' => $lead->uses_count,
+                'consent_at' => $lead->consent_at?->toIso8601String(),
+                'created_at' => $lead->created_at?->toIso8601String(),
+                'last_used_at' => $lead->last_used_at?->toIso8601String(),
+                'unsubscribe_url' => URL::signedRoute('lead.unsubscribe', ['lead' => $lead->id]),
+            ]);
+
+        return response()->json(['count' => $leads->count(), 'data' => $leads]);
+    }
+
+    /**
+     * Plan de prospeccion del dia: prospectos nuevos para el primer mensaje y seguimientos que vencen hoy.
+     *
+     * Filtros opcionales: nuevos=N (5 por defecto), seguimientos=N (10 por defecto).
+     */
+    public function prospectPlan(Request $request): JsonResponse
+    {
+        $this->authorizeToken($request);
+
+        $validated = $request->validate([
+            'nuevos' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'seguimientos' => ['nullable', 'integer', 'min:0', 'max:50'],
+        ]);
+
+        $format = fn (Prospect $prospect): array => [
+            'id' => $prospect->id,
+            'name' => $prospect->name,
+            'first_name' => str($prospect->name)->before(' ')->toString(),
+            'type' => $prospect->type,
+            'type_label' => Prospect::TYPES[$prospect->type] ?? $prospect->type,
+            'is_institution' => $prospect->isInstitution(),
+            'organization' => $prospect->organization,
+            'city' => $prospect->city,
+            'specialty' => $prospect->specialty,
+            'channel' => $prospect->channel,
+            'profile_url' => $prospect->profile_url,
+            'email' => $prospect->email,
+            'phone' => $prospect->phone,
+            'notes' => $prospect->notes,
+            'discount_code' => $prospect->discount_code,
+            'contact_count' => $prospect->contact_count,
+            'last_contacted_at' => $prospect->last_contacted_at?->toIso8601String(),
+        ];
+
+        $new = Prospect::readyForFirstContact()->oldest()->limit((int) ($validated['nuevos'] ?? 5))->get();
+        $followUps = Prospect::dueForFollowUp()->orderBy('next_follow_up_at')->limit((int) ($validated['seguimientos'] ?? 10))->get();
+
+        return response()->json([
+            'nuevos' => $new->map($format)->values(),
+            'seguimientos' => $followUps->map($format)->values(),
+            'total' => $new->count() + $followUps->count(),
+        ]);
+    }
+
+    /**
+     * Registra que se envio un mensaje al prospecto y programa el siguiente seguimiento.
+     */
+    public function prospectContacted(Request $request, Prospect $prospect): JsonResponse
+    {
+        $this->authorizeToken($request);
+
+        $days = (int) ($request->validate(['dias' => ['nullable', 'integer', 'min:1', 'max:60']])['dias'] ?? 5);
+        $prospect->markContacted($days);
+
+        return response()->json(['ok' => true, 'status' => $prospect->status, 'contact_count' => $prospect->contact_count, 'next_follow_up_at' => $prospect->next_follow_up_at?->toDateString()]);
+    }
+
+    /**
+     * Pospone el contacto unos dias (por defecto, al dia siguiente).
+     */
+    public function prospectSnooze(Request $request, Prospect $prospect): JsonResponse
+    {
+        $this->authorizeToken($request);
+
+        $days = (int) ($request->validate(['dias' => ['nullable', 'integer', 'min:1', 'max:60']])['dias'] ?? 1);
+        $prospect->forceFill(['next_follow_up_at' => today()->addDays($days)])->save();
+
+        return response()->json(['ok' => true, 'next_follow_up_at' => $prospect->next_follow_up_at->toDateString()]);
     }
 
     private function authorizeToken(Request $request): void

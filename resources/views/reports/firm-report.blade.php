@@ -12,7 +12,7 @@
         .section h2 { font-size: 13px; color: #1E3A5F; border-bottom: 1px solid #ddd; padding-bottom: 3px; margin-bottom: 8px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
         th, td { padding: 5px 6px; text-align: left; border-bottom: 1px solid #eee; font-size: 10px; }
-        th { background: #f5f7fa; color: #1E3A5F; font-weight: 600; }
+        th { background: #f5f7fa; color: #1E3A5F; font-weight: bold; }
         .footer { text-align: center; margin-top: 20px; padding-top: 8px; border-top: 1px solid #ddd; font-size: 8px; color: #999; }
     </style>
 </head>
@@ -28,7 +28,7 @@
         <tr>
             <td style="text-align: center; border: 1px solid #eee; padding: 10px;">
                 <div style="font-size: 22px; font-weight: bold; color: #1E3A5F;">{{ $total_cases }}</div>
-                <div style="font-size: 9px; color: #888;">Total Casos</div>
+                <div style="font-size: 9px; color: #888;">Total de casos</div>
             </td>
             <td style="text-align: center; border: 1px solid #eee; padding: 10px;">
                 <div style="font-size: 22px; font-weight: bold; color: #1E3A5F;">{{ $total_clients }}</div>
@@ -40,7 +40,7 @@
             </td>
             <td style="text-align: center; border: 1px solid #eee; padding: 10px;">
                 <div style="font-size: 22px; font-weight: bold; color: #1E3A5F;">{{ $avg_days_per_case }}</div>
-                <div style="font-size: 9px; color: #888;">Prom. dias/caso</div>
+                <div style="font-size: 9px; color: #888;">Días promedio por caso cerrado</div>
             </td>
         </tr>
     </table>
@@ -50,7 +50,7 @@
         <tr>
             <td style="width: 48%; vertical-align: top; border: none; padding-right: 10px;">
                 <div class="section">
-                    <h2>Casos por Estado</h2>
+                    <h2>Casos por estado</h2>
                     <table>
                         <tr><th>Estado</th><th>Cant.</th><th>%</th></tr>
                         @foreach($cases_by_status as $status => $count)
@@ -65,7 +65,7 @@
                 </div>
 
                 <div class="section">
-                    <h2>Casos por Prioridad</h2>
+                    <h2>Casos por prioridad</h2>
                     <table>
                         <tr><th>Prioridad</th><th>Cant.</th></tr>
                         @foreach($cases_by_priority as $priority => $count)
@@ -79,7 +79,7 @@
             </td>
             <td style="width: 48%; vertical-align: top; border: none; padding-left: 10px;">
                 <div class="section">
-                    <h2>Casos por Tipo</h2>
+                    <h2>Casos por tipo</h2>
                     <table>
                         <tr><th>Tipo</th><th>Cant.</th></tr>
                         @foreach($cases_by_type as $type => $count)
@@ -92,7 +92,7 @@
                 </div>
 
                 <div class="section">
-                    <h2>Por Abogado</h2>
+                    <h2>Casos por abogado</h2>
                     <table>
                         <tr><th>Abogado</th><th>Casos</th></tr>
                         @foreach($cases_by_lawyer as $lawyer => $count)
@@ -114,15 +114,15 @@
             <tr>
                 <td style="text-align: center; border: 1px solid #eee; padding: 8px;">
                     <div style="font-size: 16px; font-weight: bold; color: #1E3A5F;">{{ $recent_events }}</div>
-                    <div style="font-size: 9px; color: #888;">Actuaciones (30 dias)</div>
+                    <div style="font-size: 9px; color: #888;">Actuaciones (últimos 30 días)</div>
                 </td>
                 <td style="text-align: center; border: 1px solid #eee; padding: 8px;">
                     <div style="font-size: 16px; font-weight: bold; color: #1E3A5F;">{{ $completed_steps }}</div>
-                    <div style="font-size: 9px; color: #888;">Pasos Completados</div>
+                    <div style="font-size: 9px; color: #888;">Pasos completados</div>
                 </td>
                 <td style="text-align: center; border: 1px solid #eee; padding: 8px;">
                     <div style="font-size: 16px; font-weight: bold; color: #1E3A5F;">{{ $pending_steps }}</div>
-                    <div style="font-size: 9px; color: #888;">Pasos Pendientes</div>
+                    <div style="font-size: 9px; color: #888;">Pasos pendientes</div>
                 </td>
                 <td style="text-align: center; border: 1px solid #eee; padding: 8px;">
                     <div style="font-size: 16px; font-weight: bold; color: #1E3A5F;">{{ $total_users }}</div>

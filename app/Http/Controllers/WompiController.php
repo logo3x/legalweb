@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DiscountCode;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\ReferralProgram;
 use App\Services\SubscriptionActivator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -19,11 +20,13 @@ class WompiController extends Controller
         return config('services.wompi.base_url');
     }
 
+    /**
+     * Web Checkout de Wompi: la misma URL para pruebas y produccion; el ambiente lo define
+     * la llave publica (pub_test_ o pub_prod_).
+     */
     private function checkoutUrl(): string
     {
-        return config('services.wompi.sandbox')
-            ? 'https://checkout.wompi.co/widget2/test'
-            : 'https://checkout.wompi.co/widget2';
+        return 'https://checkout.wompi.co/p/';
     }
 
     /**
@@ -97,8 +100,39 @@ class WompiController extends Controller
             if ($error) {
                 return redirect('/admin/planes')->with('error', $error);
             }
+
+            // Cada firma puede usar un codigo una sola vez: el descuento es para un pago, no para siempre.
+            if ($discountCode->redemptions()->where('firm_id', $firm->id)->exists()) {
+                return redirect('/admin/planes')->with('error', 'Su firma ya usó este código en un pago anterior.');
+            }
+
+            // El uso se cuenta al aprobarse el pago: mientras tanto, los pagos de otras firmas en curso
+            // (ultima hora) reservan cupo, para que un codigo de un solo uso no se canjee dos veces.
+            if ($discountCode->max_uses !== null) {
+                $reserved = Subscription::where('discount_code_id', $discountCode->id)
+                    ->where('status', 'pending')
+                    ->where('firm_id', '!=', $firm->id)
+                    ->where('created_at', '>=', now()->subHour())
+                    ->count();
+
+                if ($discountCode->current_uses + $reserved >= $discountCode->max_uses) {
+                    return redirect('/admin/planes')->with('error', 'Este codigo esta siendo usado en otro pago en curso. Intente de nuevo en una hora.');
+                }
+            }
             $discountAmount = $discountCode->calculateDiscount($originalAmount);
         }
+
+        // Firma invitada por un colega: 10 % en su primer pago. Si tambien trae un codigo,
+        // se aplica el descuento mayor (no se suman).
+        $referralDiscount = app(ReferralProgram::class)->discountFor($firm, (int) $originalAmount);
+        $isReferralDiscount = $referralDiscount > $discountAmount;
+
+        if ($isReferralDiscount) {
+            $discountCode = null;
+            $discountAmount = $referralDiscount;
+        }
+
+        $hasDiscount = $discountCode !== null || $isReferralDiscount;
 
         $finalAmount = max(0, $originalAmount - $discountAmount);
         $amountInCents = $finalAmount * 100;
@@ -113,8 +147,9 @@ class WompiController extends Controller
             'billing_cycle' => $validated['billing_cycle'],
             'amount_in_cents' => $amountInCents,
             'discount_code_id' => $discountCode?->id,
-            'original_amount' => $discountCode ? $originalAmount : null,
-            'discount_amount' => $discountCode ? $discountAmount : null,
+            'original_amount' => $hasDiscount ? $originalAmount : null,
+            'discount_amount' => $hasDiscount ? $discountAmount : null,
+            'is_referral_discount' => $isReferralDiscount,
             'status' => 'pending',
             'starts_at' => now(),
             'ends_at' => $validated['billing_cycle'] === 'biannual'

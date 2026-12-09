@@ -18,7 +18,7 @@ class TermCalculator extends Page
 
     protected static ?string $navigationLabel = 'Calculadora de términos';
 
-    protected static ?string $title = 'Calculadora de Terminos Judiciales';
+    protected static ?string $title = 'Calculadora de Términos Judiciales';
 
     protected static ?int $navigationSort = 20;
 

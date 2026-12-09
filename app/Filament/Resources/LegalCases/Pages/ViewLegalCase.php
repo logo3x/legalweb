@@ -2,13 +2,12 @@
 
 namespace App\Filament\Resources\LegalCases\Pages;
 
+use App\Filament\Resources\LegalCases\Actions\MonitorCaseAction;
 use App\Filament\Resources\LegalCases\LegalCaseResource;
-use App\Models\CaseEvent;
-use App\Models\Reminder;
-use App\Models\TybaSyncLog;
 use App\Notifications\PortalSharedNotification;
 use App\Services\AIModelRegistry;
 use App\Services\AIService;
+use App\Services\CaseReportPdf;
 use App\Services\CaseSyncService;
 use App\Services\DocumentGenerator;
 use App\Services\FirmPlan;
@@ -16,7 +15,6 @@ use App\Services\GeneratedFileStore;
 use App\Services\SamaiService;
 use App\Services\UsageLimiter;
 use App\Services\WhatsAppService;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
@@ -29,6 +27,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
@@ -45,9 +44,17 @@ class ViewLegalCase extends ViewRecord
         return Str::limit((string) $this->record->title, 70);
     }
 
+    public function getSubheading(): ?string
+    {
+        return $this->record->is_demo
+            ? 'Caso de demostración: datos de ejemplo para conocer LegalWeb, no corresponde a un proceso real.'
+            : null;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
+            MonitorCaseAction::make(),
             ActionGroup::make([
                 Action::make('ai_summary')
                     ->authorize(fn (): bool => $this->userCanUseAiOnCase())
@@ -104,7 +111,14 @@ class ViewLegalCase extends ViewRecord
                             ->default(fn (): ?string => session('ai_model'))
                             ->placeholder('Automatico (el primero disponible)')
                             ->helperText($this->aiDataNotice()),
+                        View::make('filament.partials.ai-progress')
+                            ->viewData(['pasos' => [
+                                'Preparando los datos del caso y ocultando los datos personales…',
+                                'La IA está redactando el borrador…',
+                                'Armando el documento Word…',
+                            ]]),
                     ])
+                    ->modalSubmitActionLabel('Generar borrador')
                     ->action(function (array $data) {
                         if (! $this->aiAllowed()) {
                             return;
@@ -150,12 +164,12 @@ class ViewLegalCase extends ViewRecord
 
                         $this->js('window.location.href = '.json_encode(route('download.file', $fileName)));
 
-                        Notification::make()->title('Borrador generado')->body('La descarga iniciara automaticamente.')->success()->send();
+                        Notification::make()->title('Borrador generado')->body('La descarga iniciará automáticamente.')->success()->send();
                     }),
             ])
                 ->label('Asistente IA')
                 ->icon('heroicon-o-sparkles')
-                ->color('warning')
+                ->color('info')
                 ->button(),
             ActionGroup::make([
                 Action::make('download_report')
@@ -166,39 +180,8 @@ class ViewLegalCase extends ViewRecord
                     ->action(function () {
                         try {
                             $case = $this->record->load(['client', 'user', 'user.firm', 'caseType', 'flowProgress.flowStep']);
-                            $firm = $case->user?->firm;
 
-                            $actuaciones = CaseEvent::where('legal_case_id', $case->id)
-                                ->where('event_date', '>=', now()->subDays(30))
-                                ->orderBy('event_date')
-                                ->get();
-
-                            $vencimientos = Reminder::where('legal_case_id', $case->id)
-                                ->where('is_completed', false)
-                                ->where('due_date', '>=', now())
-                                ->orderBy('due_date')
-                                ->limit(10)
-                                ->get();
-
-                            $syncCount = TybaSyncLog::where('legal_case_id', $case->id)
-                                ->where('created_at', '>=', now()->subDays(30))
-                                ->count();
-
-                            $pdf = Pdf::loadView('reports.monthly-case-report', [
-                                'case' => $case,
-                                'client' => $case->client,
-                                'firm' => $firm,
-                                'periodo' => now()->format('F Y'),
-                                'generated_at' => now(),
-                                'actuaciones' => $actuaciones,
-                                'vencimientos' => $vencimientos,
-                                'flowProgress' => $case->flowProgress->sortBy('flowStep.order'),
-                                'resumen' => [
-                                    'nuevas_actuaciones' => $actuaciones->count(),
-                                    'recordatorios_pendientes' => $vencimientos->count(),
-                                    'sincronizaciones' => $syncCount,
-                                ],
-                            ])->setPaper('letter');
+                            $pdf = app(CaseReportPdf::class)->render($case, now()->subDays(30), now(), 'los últimos 30 días');
 
                             $fileName = "reporte_{$case->case_number}_".now()->format('Y_m_d').'_'.Str::random(16).'.pdf';
                             $path = app(GeneratedFileStore::class)->pathFor($case->firm_id, $fileName);
@@ -219,12 +202,13 @@ class ViewLegalCase extends ViewRecord
                     ->authorize(fn (): bool => $this->userCanOnCase('events.create'))
                     ->label(fn (): string => $this->record->isSamai() ? 'Sincronizar SAMAI' : 'Sincronizar Rama Judicial')
                     ->icon('heroicon-o-arrow-path')
-                    ->visible(fn () => (bool) $this->record->external_case_number)
+                    // Un proceso fuera del cupo del plan no se consulta, ni a mano.
+                    ->visible(fn () => (bool) $this->record->external_case_number && $this->record->isMonitored())
                     ->requiresConfirmation()
                     ->modalHeading(fn (): string => 'Sincronizar con '.$this->record->judicialSourceLabel())
                     ->modalDescription(fn () => $this->record->isSamai()
-                        ? "Se consultara el radicado {$this->record->external_case_number} en SAMAI para detectar cambios de ponente, partes o estado. Las actuaciones se revisan en SAMAI."
-                        : "Se consultara el radicado {$this->record->external_case_number} en la API de la Rama Judicial para actualizar datos del proceso y registrar nuevas actuaciones.")
+                        ? "Se consultará el radicado {$this->record->external_case_number} en SAMAI para detectar cambios de ponente, partes o estado. Las actuaciones se revisan en SAMAI."
+                        : "Se consultará el radicado {$this->record->external_case_number} en la API de la Rama Judicial para actualizar datos del proceso y registrar nuevas actuaciones.")
                     ->modalSubmitActionLabel('Sincronizar')
                     ->action(function () {
                         if (! UsageLimiter::attempt('judicial')) {
@@ -237,7 +221,7 @@ class ViewLegalCase extends ViewRecord
                         if ($log->status === 'error') {
                             Notification::make()
                                 ->title('No se pudo consultar')
-                                ->body('Verifique que el radicado sea correcto o intente mas tarde.')
+                                ->body('Verifique que el radicado sea correcto o intente más tarde.')
                                 ->danger()
                                 ->send();
 
@@ -251,8 +235,8 @@ class ViewLegalCase extends ViewRecord
                         $hasNews = $log->status === 'ok';
 
                         Notification::make()
-                            ->title($hasNews ? 'Sincronizacion con novedades' : 'Caso actualizado')
-                            ->body($log->mensaje.($detalleCampos ? '. '.$detalleCampos : '').($hasNews ? '. Vea el detalle en "Historial de Sincronizacion".' : ''))
+                            ->title($hasNews ? 'Sincronización con novedades' : 'Caso actualizado')
+                            ->body($log->mensaje.($detalleCampos ? '. '.$detalleCampos : '').($hasNews ? '. Vea el detalle en la pestaña "Consultas".' : ''))
                             ->status($hasNews ? 'success' : 'info')
                             ->persistent($hasNews)
                             ->send();
@@ -281,7 +265,7 @@ class ViewLegalCase extends ViewRecord
             ])
                 ->label('Acciones')
                 ->icon('heroicon-o-bolt')
-                ->color('primary')
+                ->color('gray')
                 ->button(),
             ActionGroup::make([
                 Action::make('compartir')
@@ -304,15 +288,17 @@ class ViewLegalCase extends ViewRecord
 
                         return [
                             Placeholder::make('security_info')
-                                ->label('')
-                                ->content(
-                                    "Este enlace permite al cliente ver el estado de su caso. Al compartirlo tenga en cuenta:\n\n"
-                                    ."- El enlace es unico y exclusivo para este caso\n"
-                                    ."- El cliente debera aceptar los terminos de uso antes de ver la informacion\n"
-                                    ."- Se registra la IP y fecha de cada acceso para trazabilidad\n"
-                                    ."- La informacion esta protegida por el secreto profesional (Art. 74 CP)\n"
-                                    .'- Puede desactivar el portal en cualquier momento'
-                                ),
+                                ->hiddenLabel()
+                                ->content(new HtmlString(
+                                    '<p style="margin:0 0 8px;">Con este enlace su cliente ve el estado de su caso. Tenga en cuenta:</p>'
+                                    .'<ul style="margin:0;padding-left:1.2em;list-style:disc;line-height:1.6;">'
+                                    .'<li>El enlace es único y solo sirve para este caso.</li>'
+                                    .'<li>El cliente debe aceptar los términos de uso antes de ver la información.</li>'
+                                    .'<li>Cada acceso queda registrado con fecha e IP.</li>'
+                                    .'<li>La información está protegida por el secreto profesional (art. 74 de la Constitución).</li>'
+                                    .'<li>Puede desactivar el portal en cualquier momento.</li>'
+                                    .'</ul>'
+                                )),
                             TextInput::make('portal_url')
                                 ->label('Enlace del portal')
                                 ->default($url)
@@ -367,26 +353,28 @@ class ViewLegalCase extends ViewRecord
                     ->requiresConfirmation()
                     ->modalHeading(fn () => $this->record->auto_report_enabled ? 'Desactivar reporte mensual' : 'Activar reporte mensual')
                     ->modalDescription(fn () => $this->record->auto_report_enabled
-                        ? 'El cliente dejara de recibir el reporte mensual por correo electronico.'
-                        : "El dia 1 de cada mes se enviara automaticamente un PDF con el resumen del caso al correo del cliente ({$this->record->client->email}). Incluye actuaciones, flujo procesal y vencimientos.")
+                        ? 'El cliente dejará de recibir el reporte mensual por correo electrónico.'
+                        : "El día 1 de cada mes se enviará automáticamente un PDF con el resumen del caso al correo del cliente ({$this->record->client->email}). Incluye actuaciones, flujo procesal y vencimientos.")
                     ->action(function () {
                         $this->record->update(['auto_report_enabled' => ! $this->record->auto_report_enabled]);
                         $status = $this->record->fresh()->auto_report_enabled ? 'activado' : 'desactivado';
 
                         Notification::make()->title("Reporte mensual {$status}")
                             ->body($this->record->auto_report_enabled
-                                ? "El dia 1 de cada mes se enviara un PDF al correo del cliente ({$this->record->client->email})."
-                                : 'No se enviaran reportes automaticos para este caso.')
+                                ? "El día 1 de cada mes se enviará un PDF al correo del cliente ({$this->record->client->email})."
+                                : 'No se enviarán reportes automáticos para este caso.')
                             ->success()
                             ->send();
                     }),
             ])
                 ->label('Cliente')
                 ->icon('heroicon-o-user-circle')
-                ->color('info')
+                ->color('gray')
                 ->button(),
             EditAction::make()
-                ->label('Editar'),
+                ->label('Editar')
+                ->icon('heroicon-o-pencil-square')
+                ->color('gray'),
         ];
     }
 
@@ -486,6 +474,11 @@ class ViewLegalCase extends ViewRecord
         return true;
     }
 
+    public function getContentTabLabel(): ?string
+    {
+        return 'Resumen';
+    }
+
     /**
      * Campos del modal de resultado de IA, con selector de modelo para regenerar.
      *
@@ -501,7 +494,7 @@ class ViewLegalCase extends ViewRecord
 
         $generate = function (?string $modelKey) use ($task, $failureMessage): array {
             if (! $this->aiAllowed()) {
-                return ['result' => 'Alcanzo el limite de consultas de IA. Revise "Mi Plan" o intente de nuevo mas tarde.', 'meta' => '', 'model' => $modelKey];
+                return ['result' => 'Alcanzó el límite de consultas de IA. Revise «Mi Plan» o intente de nuevo más tarde.', 'meta' => '', 'model' => $modelKey];
             }
 
             $ai = app(AIService::class)->usingModel($modelKey);
@@ -521,7 +514,8 @@ class ViewLegalCase extends ViewRecord
 
         return [
             Textarea::make('ai_result')
-                ->label('')
+                ->label('Resultado')
+                ->hiddenLabel()
                 ->default($initial['result'])
                 ->rows($rows)
                 ->readOnly(),
@@ -545,7 +539,8 @@ class ViewLegalCase extends ViewRecord
             Hidden::make('ai_meta')
                 ->default($initial['meta']),
             Placeholder::make('provider')
-                ->label('')
+                ->label('Proveedor')
+                ->hiddenLabel()
                 ->content(fn (Get $get): string => (string) $get('ai_meta')),
         ];
     }
@@ -554,7 +549,7 @@ class ViewLegalCase extends ViewRecord
     {
         return new HtmlString(
             '<span class="text-xs text-gray-400">Los datos personales (cliente, partes, documentos y contacto) se ocultan antes de enviar el caso al proveedor de IA y se restauran en el resultado. '
-            .'<a href="'.route('portal.terms').'#ia" target="_blank" class="underline hover:text-gray-600">Mas informacion</a></span>'
+            .'<a href="'.route('portal.terms').'#ia" target="_blank" class="underline hover:text-gray-600">Más información</a></span>'
         );
     }
 
@@ -567,8 +562,8 @@ class ViewLegalCase extends ViewRecord
 
         if ($limits && ! $limits->canUseAi()) {
             Notification::make()
-                ->title('Uso las consultas de IA de este mes')
-                ->body(FirmPlan::upgradeMessage('El plan Gratuito incluye '.$limits->aiMonthlyLimit().' consultas de IA al mes.'))
+                ->title('Usó las consultas de IA de este mes')
+                ->body(FirmPlan::upgradeMessage('El plan '.$limits->label().' incluye '.$limits->aiMonthlyLimit().' consultas de IA al mes.'))
                 ->warning()
                 ->persistent()
                 ->send();

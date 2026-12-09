@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\Clients\Pages\CreateClient;
+use App\Filament\Widgets\CasesOverview;
 use App\Filament\Widgets\GettingStarted;
 use App\Filament\Widgets\MyDay;
 use App\Models\CaseEvent;
@@ -47,6 +48,7 @@ class MyDayAndLifecycleTest extends TestCase
 
     public function test_my_day_shows_what_needs_attention_today(): void
     {
+        $this->travelTo(now()->setDate(2026, 11, 23)->setTime(9, 0)); // lunes habil: +2 dias = miercoles
         Reminder::factory()->create(['firm_id' => $this->firm->id, 'user_id' => $this->admin->id, 'legal_case_id' => $this->case->id, 'type' => 'vencimiento', 'title' => 'Subsanar demanda', 'due_date' => now()->addDays(2)]);
         Reminder::factory()->create(['firm_id' => $this->firm->id, 'user_id' => $this->admin->id, 'legal_case_id' => $this->case->id, 'type' => 'audiencia', 'title' => 'Audiencia inicial', 'due_date' => now()->addHours(3)]);
         Reminder::factory()->create(['firm_id' => $this->firm->id, 'user_id' => $this->admin->id, 'type' => 'vencimiento', 'title' => 'Termino lejano', 'due_date' => now()->addDays(20)]);
@@ -58,7 +60,7 @@ class MyDayAndLifecycleTest extends TestCase
         Livewire::test(MyDay::class)
             ->assertSee('Andrea')
             ->assertSee('Subsanar demanda')
-            ->assertSee('Vence en 2 día(s)', false)
+            ->assertSee('En 2 días hábiles', false)
             ->assertSee('Audiencia inicial')
             ->assertSee('Auto admite demanda')
             ->assertSee('Poder firmado')
@@ -157,5 +159,21 @@ class MyDayAndLifecycleTest extends TestCase
             ->assertOk()
             ->assertSee('Todo al día')
             ->assertSee('Primeros pasos en LegalWeb');
+    }
+
+    public function test_cases_overview_counts_cases_on_hold_as_active(): void
+    {
+        $this->case->update(['status' => 'cerrado']);
+
+        foreach (['abierto', 'en_progreso', 'en_espera', 'cerrado'] as $status) {
+            LegalCase::factory()->create(['firm_id' => $this->firm->id, 'status' => $status]);
+        }
+
+        $this->actingAs($this->admin);
+
+        Livewire::test(CasesOverview::class)
+            ->assertSee('Casos activos')
+            ->assertSee('Últimos 30 días')
+            ->assertSeeInOrder(['Casos activos', '3', '5 en total']);
     }
 }

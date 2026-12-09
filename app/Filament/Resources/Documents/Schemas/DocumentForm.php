@@ -52,11 +52,11 @@ class DocumentForm
                     ->required()
                     ->columnSpanFull(),
                 Textarea::make('description')
-                    ->label('Descripcion')
+                    ->label('Descripción')
                     ->rows(2)
                     ->columnSpanFull(),
                 Select::make('responsible')
-                    ->label('Quien debe conseguirlo')
+                    ->label('¿Quién debe conseguirlo?')
                     ->options([
                         'cliente' => 'Cliente',
                         'abogado' => 'Abogado',
@@ -69,7 +69,7 @@ class DocumentForm
                     ->required(),
                 TextInput::make('entity')
                     ->label('Entidad donde se consigue')
-                    ->placeholder('Ej: Notaria, Registraduria'),
+                    ->placeholder('Ej: Notaría, Registraduría'),
                 TextInput::make('estimated_cost')
                     ->label('Valor aproximado ($)')
                     ->numeric()
@@ -79,7 +79,7 @@ class DocumentForm
                     ->options([
                         'pendiente' => 'Pendiente',
                         'solicitado' => 'Solicitado',
-                        'en_tramite' => 'En tramite',
+                        'en_tramite' => 'En trámite',
                         'recibido' => 'Recibido',
                         'no_aplica' => 'No aplica',
                     ])
@@ -95,14 +95,14 @@ class DocumentForm
                     ])
                     ->default('media'),
                 DatePicker::make('due_date')
-                    ->label('Fecha limite'),
+                    ->label('Fecha límite'),
                 TextInput::make('external_url')
                     ->label('Enlace al archivo')
                     ->url()
                     ->rule('url:http,https')
                     ->placeholder('https://drive.google.com/...')
                     ->columnSpanFull()
-                    ->helperText('Guarde el archivo en Drive, OneDrive o Dropbox y pegue el enlace aqui.'),
+                    ->helperText('Guarde el archivo en Drive, OneDrive o Dropbox y pegue el enlace aquí.'),
             ]);
     }
 }

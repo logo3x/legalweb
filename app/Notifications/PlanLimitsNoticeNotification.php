@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Models\Firm;
+use App\Services\CaseMonitoring;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
@@ -38,23 +40,56 @@ class PlanLimitsNoticeNotification extends Notification implements ShouldQueue
     {
         $date = $this->startsAt->format('d/m/Y');
         $isFinal = $this->stage === self::STAGE_FINAL;
+        [$active, $recommended] = $this->firmSituation($notifiable);
+
+        $situation = $active > self::FREE_CASES
+            ? "Hoy tiene <strong>{$active} procesos activos</strong>. En el plan Gratuito quedarán vigilados {$this->freeCasesLabel()}; los demás se conservan completos, pero sin vigilancia: no los consultaremos en la Rama ni le avisaremos de sus actuaciones. Puede elegir cuáles vigilar en Casos."
+            : 'Sus procesos caben en el plan Gratuito, así que los seguiremos vigilando todos los días.';
 
         return (new MailMessage)
-            ->subject($isFinal ? 'En 3 dias su cuenta pasa al plan Gratuito - LegalWeb' : 'Su prueba de LegalWeb termina pronto')
+            ->subject($isFinal ? 'En 3 días su cuenta pasa al plan Gratuito - LegalWeb' : 'Su prueba de LegalWeb termina pronto')
             ->view('emails.legalweb-mail', [
                 'tone' => $isFinal ? 'warning' : 'info',
-                'eyebrow' => $isFinal ? 'Ultimo aviso' : 'Su prueba gratuita',
-                'heading' => $isFinal ? 'En 3 dias su cuenta pasa al plan Gratuito' : 'Su prueba gratuita termina pronto',
-                'intro' => "A partir del <strong>{$date}</strong> su cuenta pasa al plan <strong>Gratuito</strong>. Sus casos, clientes y documentos se conservan completos.",
+                'eyebrow' => $isFinal ? 'Último aviso' : 'Su prueba gratuita',
+                'heading' => $isFinal ? 'En 3 días su cuenta pasa al plan Gratuito' : 'Su prueba gratuita termina pronto',
+                'intro' => "A partir del <strong>{$date}</strong> su cuenta pasa al plan <strong>Gratuito</strong>, sin fecha de vencimiento. No se borra nada: sus casos, clientes y documentos se conservan.",
                 'lines' => [
-                    'El plan Gratuito incluye hasta <strong>5 casos activos</strong>, 1 usuario, 10 consultas de IA al mes y sincronizacion semanal con la Rama Judicial.',
-                    'La vigilancia de clientes por cedula o NIT queda incluida solo en los planes Profesional y Firma.',
+                    $situation,
+                    'El plan Gratuito vigila '.$this->freeCasesLabel().' con revisión diaria, 1 usuario y 5 consultas de IA al mes.',
                 ],
-                'highlight' => 'Con el plan Profesional ($120.000/mes, o $600.000 por 6 meses) sigue con casos ilimitados, 3 usuarios y todas las funciones.',
+                'highlight' => $active > self::FREE_CASES
+                    ? "Con {$active} procesos le conviene el plan <strong>{$recommended}</strong>. ".self::PLANS_SUMMARY
+                    : self::PLANS_SUMMARY,
                 'actionUrl' => url('/admin/planes'),
                 'actionLabel' => 'Ver planes',
                 'footerNote' => 'Si tiene dudas, responda este correo y le ayudamos.',
             ]);
+    }
+
+    /**
+     * Procesos vigilados del plan Gratuito.
+     */
+    public const FREE_CASES = 3;
+
+    private const PLANS_SUMMARY = 'Básico $29.900/mes vigila 20 procesos; Individual $59.900/mes, 80; Profesional $120.000/mes, ilimitados con 3 usuarios.';
+
+    private function freeCasesLabel(): string
+    {
+        return self::FREE_CASES.' procesos';
+    }
+
+    /**
+     * @return array{0: int, 1: string}
+     */
+    private function firmSituation(object $notifiable): array
+    {
+        $firm = $notifiable->firm ?? null;
+
+        if (! $firm instanceof Firm) {
+            return [0, 'Gratuito'];
+        }
+
+        return [$firm->planLimits()->activeCasesCount(), CaseMonitoring::for($firm)->recommendedPlanName()];
     }
 
     /**
@@ -63,8 +98,8 @@ class PlanLimitsNoticeNotification extends Notification implements ShouldQueue
     public function toDatabase(object $notifiable): array
     {
         return FilamentNotification::make()
-            ->title($this->stage === self::STAGE_FINAL ? 'En 3 dias su cuenta pasa al plan Gratuito' : 'Su prueba gratuita termina pronto')
-            ->body('Desde el '.$this->startsAt->format('d/m/Y').' aplican los limites del plan Gratuito (5 casos activos, 1 usuario).')
+            ->title($this->stage === self::STAGE_FINAL ? 'En 3 días su cuenta pasa al plan Gratuito' : 'Su prueba gratuita termina pronto')
+            ->body('Desde el '.$this->startsAt->format('d/m/Y').' el plan Gratuito vigila 3 procesos y 1 usuario. No se borra nada: elija cuáles vigilar o cambie de plan.')
             ->icon('heroicon-o-credit-card')
             ->iconColor($this->stage === self::STAGE_FINAL ? 'warning' : 'info')
             ->actions([

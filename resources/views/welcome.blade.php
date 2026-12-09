@@ -3,16 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LegalWeb · El día que tu proceso cambie, lo sabrás antes que nadie</title>
-    <meta name="description" content="Software para abogados en Colombia: vigila tus procesos en la Rama Judicial y SAMAI, te avisa por correo, calcula términos en días hábiles y vigila a tus clientes por cédula o NIT. 3 meses gratis.">
+    <title>LegalWeb · El día que su proceso cambie, lo sabrá antes que nadie</title>
+    <meta name="description" content="Software para abogados en Colombia: vigila sus procesos en la Rama Judicial, le avisa por correo de cada nueva actuación, calcula términos en días hábiles y organiza también sus procesos de SAMAI. 3 meses gratis.">
     <meta property="og:title" content="LegalWeb · Vigilancia judicial automática para abogados">
-    <meta property="og:description" content="Importa tu radicado y LegalWeb vigila la Rama Judicial y SAMAI cada noche. Te avisa por correo apenas aparezca una nueva actuación.">
+    <meta property="og:description" content="Importe su radicado y LegalWeb vigila la Rama Judicial cada noche. Le avisa por correo apenas aparezca una nueva actuación.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://legalweb.com.co/images/og-cover.png">
-    <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
-    {{-- Google Analytics --}}
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2Q7KJTB5MT"></script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-2Q7KJTB5MT');</script>
+    <link rel="icon" href="/images/logo-icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <link rel="canonical" href="{{ url('/') }}">
+    @include('marketing.partials.analytics')
 
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,6 +85,8 @@
         section[id] { scroll-margin-top: 84px; }
         a { text-decoration: none; color: inherit; }
         .container { max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+        /* Los adornos del hero no deben crear desplazamiento lateral en el celular. */
+        html, body { overflow-x: clip; }
 
         .lw-gradient-text {
             color: var(--brand-blue);
@@ -132,7 +135,7 @@
         .eyebrow {
             display: inline-flex; align-items: center; gap: 8px;
             background: #EFF6FF; color: var(--brand-blue-700);
-            font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+            font-size: 13px; font-weight: 600;
             padding: 6px 12px; border-radius: var(--radius-full);
         }
         .eyebrow.green { background: var(--green-50); color: var(--green-700); }
@@ -153,7 +156,7 @@
         /* Hero */
         .hero-grid {
             display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center;
-            padding: 72px 0 84px;
+            padding: 72px 24px 84px;
         }
         .hero-grid h1 {
             font-family: var(--font-display); font-weight: 800;
@@ -309,33 +312,29 @@
         .feat-card p { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.6; margin: 0; }
 
         /* Dolores y soluciones */
-        .pain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-        .pain-card {
-            position: relative; display: flex; flex-direction: column; gap: 14px;
-            background: var(--white); border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-xl); padding: 26px;
-            transition: transform .25s ease, box-shadow .25s ease;
+        /* Problemas del abogado: acordeon (uno abierto a la vez) para no alargar la pagina. */
+        .pain-list { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+        .pain-item { background: var(--white); border: 1px solid var(--border-default); border-radius: 12px; transition: border-color .2s ease, box-shadow .2s ease; }
+        .pain-item:hover { border-color: #CBD5E1; }
+        .pain-item[open] { border-color: #93C5FD; box-shadow: 0 4px 8px rgba(15, 23, 42, .06); }
+        .pain-item summary { display: flex; align-items: center; gap: 16px; padding: 18px 22px; cursor: pointer; list-style: none; border-radius: 12px; }
+        .pain-item summary::-webkit-details-marker { display: none; }
+        .pain-item summary:focus-visible { outline: 3px solid rgba(58, 134, 255, .45); outline-offset: 2px; }
+        .pain-item .pain-q { flex: 1; margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--brand-navy); }
+        .pain-item .pain-tag { flex-shrink: 0; padding: 4px 10px; border-radius: 999px; background: #ECFDF5; font-size: 13px; font-weight: 600; color: #047857; white-space: nowrap; }
+        .pain-item .pain-chevron { flex-shrink: 0; color: #64748B; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+        .pain-item[open] .pain-chevron { transform: rotate(180deg); }
+        .pain-item .pain-body { margin: 0 22px; padding: 16px 0 20px; border-top: 1px solid var(--border-default); }
+        .pain-item .pain-fix { margin: 0 0 12px; max-width: 70ch; font-size: 15.5px; line-height: 1.6; color: #334155; }
+        .pain-item .pain-fix strong { color: #0F172A; }
+        .pain-item .pain-example { margin: 0; max-width: 70ch; padding: 12px 14px; border-radius: 10px; background: #F1F5F9; font-size: 14.5px; line-height: 1.55; color: #334155; }
+        .pain-item .pain-example b { color: #0F172A; }
+        @media (max-width: 640px) {
+            .pain-item summary { flex-wrap: wrap; gap: 6px 12px; }
+            .pain-item .pain-q { flex-basis: calc(100% - 34px); }
+            .pain-item .pain-tag { order: 3; }
         }
-        .pain-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-        .pain-card .pain-q {
-            font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 1.35;
-            color: var(--brand-navy); margin: 0; padding-left: 14px; border-left: 3px solid var(--red-500);
-        }
-        .pain-card .pain-why { font-size: 13.5px; color: var(--text-muted); line-height: 1.55; margin: 0; }
-        .pain-card .pain-fix { font-size: var(--text-sm); color: var(--text-body); line-height: 1.6; margin: 0; }
-        .pain-card .pain-fix strong { color: var(--green-700); }
-        .pain-card .pain-example {
-            margin-top: auto; background: var(--surface-sunken); border: 1px dashed var(--border-default);
-            border-radius: var(--radius-lg); padding: 12px 14px; font-size: 13px; color: var(--text-body); line-height: 1.55;
-        }
-        .pain-card .pain-example b { display: block; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 4px; }
-        .new-badge {
-            position: absolute; top: 18px; right: 18px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em;
-            text-transform: uppercase; color: #fff; background: var(--green-600); padding: 4px 9px; border-radius: var(--radius-full);
-        }
-        .pain-card .new-badge + .pain-q { padding-right: 62px; }
-        @media (max-width: 980px) { .pain-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 640px) { .pain-grid { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { .pain-item .pain-chevron { transition: none; } }
 
         /* Preview */
         .preview-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 28px; }
@@ -370,27 +369,45 @@
         [x-cloak] { display: none !important; }
 
         /* Pricing */
-        .plan-grid {
-            display: flex; flex-wrap: wrap; gap: 24px;
-            justify-content: center; align-items: stretch; margin-bottom: 40px;
-        }
-        .plan { position: relative; flex: 1 1 290px; max-width: 360px; }
-        .plan .recommended {
-            position: absolute; top: -13px; left: 50%; transform: translateX(-50%); z-index: 3;
-        }
-        .plan-card {
-            background: var(--white); border-radius: var(--radius-2xl); padding: 32px;
-            border: 1px solid var(--border-default); box-shadow: var(--shadow-sm);
-            height: 100%; display: flex; flex-direction: column;
-        }
-        .plan-card.featured { border: 2px solid var(--brand-blue); box-shadow: var(--shadow-lg); }
-        .plan-card .price {
-            font-family: var(--font-display); font-size: 3rem;
-            font-weight: 800; line-height: 1;
-        }
-        .plan-card .price.free { color: var(--green-600); }
-        .plan-card .price.paid { color: var(--brand-blue); }
-        .plan-card .price-suffix { font-size: var(--text-base); color: var(--text-muted); font-weight: 600; }
+        /* Planes: una fila comparable, limites en lista, un solo plan destacado. */
+        .lw-planes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; margin-bottom: 18px; }
+        .lw-plan { position: relative; display: flex; flex-direction: column; padding: 28px 24px 24px; background: var(--white); border: 1px solid var(--border-default); border-radius: 14px; }
+        .lw-plan--destacado { border: 2px solid var(--brand-navy); padding: 27px 23px 23px; }
+        .lw-plan__sello { position: absolute; top: -12px; left: 22px; margin: 0; padding: 3px 10px; border-radius: 999px; background: var(--brand-navy); color: #FFFFFF; font-size: 12.5px; font-weight: 600; }
+        .lw-plan__nombre { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; color: var(--brand-navy); }
+        .lw-plan__para { margin: 0 0 20px; min-height: 2.9em; font-size: 14.5px; line-height: 1.45; color: #475569; }
+        .lw-plan__precio { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+        .lw-plan__monto { font-family: var(--font-display); font-size: 2.15rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: #0F172A; white-space: nowrap; }
+        .lw-plan__periodo { font-size: 14px; font-weight: 500; color: #475569; white-space: nowrap; }
+        .lw-plan__nota { margin: 6px 0 20px; min-height: 2.8em; line-height: 1.4; font-size: 13.5px; color: #475569; }
+        .lw-plan__incluye { list-style: none; margin: 0 0 24px; padding: 18px 0 0; border-top: 1px solid var(--border-default); display: flex; flex-direction: column; gap: 10px; }
+        .lw-plan__incluye li { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; line-height: 1.4; color: #1E293B; }
+        .lw-plan__incluye svg { flex-shrink: 0; margin-top: 2px; color: var(--brand-blue); }
+        .lw-plan__cta { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #CBD5E1; background: var(--white); color: var(--brand-navy); font-size: 15px; font-weight: 600; text-decoration: none; transition: background-color .2s ease, border-color .2s ease; }
+        .lw-plan__cta:hover { background: #F1F5F9; border-color: #94A3B8; }
+        .lw-plan__cta--solido { background: var(--brand-navy); border-color: var(--brand-navy); color: #FFFFFF; }
+        .lw-plan__cta--solido:hover { background: #16304F; border-color: #16304F; }
+        .lw-plan__cta:focus-visible { outline: 3px solid rgba(58, 134, 255, .45); outline-offset: 2px; }
+        .lw-plan-gratis { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px; padding: 22px 24px; background: var(--white); border: 1px solid var(--border-default); border-radius: 14px; }
+        .lw-plan-gratis__texto { flex: 1 1 420px; }
+        .lw-plan-gratis__texto p { margin: 0; font-size: 15px; line-height: 1.55; color: #334155; max-width: 62ch; }
+        .lw-plan-gratis__precio { margin-left: 8px; font-family: var(--font-body, inherit); font-size: 15px; font-weight: 600; color: #047857; }
+        .lw-plan-gratis__cta { flex: 0 0 auto; margin-top: 0; padding: 0 22px; }
+        .lw-planes-explica { margin: 0 auto 28px; max-width: 72ch; text-align: center; font-size: 14.5px; line-height: 1.6; color: #334155; }
+        .lw-planes-explica strong { color: var(--brand-navy); }
+        .lw-plan-firma { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; margin-bottom: 28px; padding: 20px 24px; background: var(--white); border: 1px solid var(--border-default); border-radius: 14px; }
+        .lw-plan-firma > div { flex: 1 1 420px; }
+        .lw-plan-firma p { margin: 0; font-size: 14.5px; line-height: 1.55; color: #334155; max-width: 64ch; }
+        .lw-plan-firma__precio { margin-left: 8px; font-size: 14.5px; font-weight: 600; color: #0F172A; }
+        .lw-plan-firma__cta { flex: 0 0 auto; margin-top: 0; padding: 0 22px; }
+        .lw-planes-todos { padding: 22px 24px; background: var(--white); border: 1px solid var(--border-default); border-radius: 14px; }
+        .lw-planes-todos__titulo { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: var(--brand-navy); }
+        .lw-planes-todos ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 24px; }
+        .lw-planes-todos li { position: relative; padding-left: 16px; font-size: 14.5px; line-height: 1.45; color: #334155; }
+        .lw-planes-todos li::before { content: ''; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-blue); }
+        .lw-planes-pie { margin: 20px 0 0; text-align: center; font-size: 13.5px; color: #475569; }
+        @media (max-width: 900px) { .lw-planes { grid-template-columns: 1fr; row-gap: 28px; max-width: 460px; margin-left: auto; margin-right: auto; } }
+        @media (max-width: 600px) { .lw-planes { grid-template-columns: 1fr; } .lw-plan__para, .lw-plan__nota { min-height: 0; } }
         .incluye-panel {
             background: var(--white); border: 1px solid var(--border-default);
             border-radius: var(--radius-2xl); padding: 32px; box-shadow: var(--shadow-sm);
@@ -456,7 +473,7 @@
 
         /* Responsive */
         @media (max-width: 980px) {
-            .hero-grid { grid-template-columns: 1fr; gap: 36px; padding: 56px 0 64px; }
+            .hero-grid { grid-template-columns: 1fr; gap: 36px; padding: 56px 24px 64px; }
             .hero-grid .visual { display: flex; justify-content: center; }
             .behind-card { display: none; }
             .flow-grid { grid-template-columns: repeat(2, 1fr); gap: 36px; }
@@ -575,47 +592,6 @@
         .lw-stagger.is-in > *:nth-child(7) { transition-delay: 840ms; }
         .lw-stagger.is-in > *:nth-child(8) { transition-delay: 980ms; }
 
-        /* Plan card featured: shimmer del borde + halo respirando + tilt sutil */
-        .plan-card.featured {
-            position: relative;
-            transition: transform .45s var(--ease-out-emil), box-shadow .45s var(--ease-out-emil);
-            animation: lwPlanBreathe 4.5s ease-in-out infinite;
-        }
-        @keyframes lwPlanBreathe {
-            0%, 100% { box-shadow: 0 12px 32px rgba(58,134,255,.18), 0 2px 6px rgba(58,134,255,.10); }
-            50%      { box-shadow: 0 22px 48px rgba(58,134,255,.32), 0 4px 12px rgba(58,134,255,.18); }
-        }
-        .plan-card.featured::after {
-            content: ''; position: absolute; inset: -2px;
-            border-radius: inherit; pointer-events: none;
-            background: linear-gradient(135deg, rgba(58,134,255,.0) 25%, rgba(58,134,255,.55) 50%, rgba(58,134,255,.0) 75%);
-            background-size: 250% 250%;
-            mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
-            mask-composite: exclude;
-            -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
-            -webkit-mask-composite: xor;
-            padding: 2px;
-            opacity: .85;
-            animation: lwShimmer 3.6s linear infinite;
-        }
-        /* Halo radial detras de la tarjeta destacada — pulse lento */
-        .plan-card.featured::before {
-            content: ''; position: absolute; inset: -40px;
-            border-radius: 32px;
-            background: radial-gradient(circle at 50% 50%, rgba(58,134,255,.18), transparent 65%);
-            z-index: -1;
-            animation: lwHaloPulse 4.5s ease-in-out infinite;
-            pointer-events: none;
-        }
-        @keyframes lwHaloPulse {
-            0%, 100% { opacity: .5; transform: scale(.92); }
-            50%      { opacity: 1;  transform: scale(1.04); }
-        }
-        @keyframes lwShimmer {
-            0% { background-position: 200% 50%; }
-            100% { background-position: -100% 50%; }
-        }
-
         /* CTA primary: shimmer barrido periodico (cada 4s) atrae al ojo */
         .btn-primary {
             position: relative;
@@ -635,12 +611,6 @@
             0%   { transform: translateX(-110%); }
             55%  { transform: translateX(110%); }
             100% { transform: translateX(110%); }
-        }
-        @media (hover: hover) and (pointer: fine) {
-            .plan-card.featured:hover {
-                transform: translateY(-4px);
-                box-shadow: 0 24px 48px rgba(58,134,255,.28), 0 4px 12px rgba(58,134,255,.14);
-            }
         }
 
         /* Feat cards: hover refinado con curva Emil + gating touch */
@@ -687,7 +657,6 @@
             .lw-hero-pill, .lw-hero-h1, .lw-hero-lead, .lw-hero-cta, .lw-hero-trust,
             .lw-hero-visual, .lw-hero-badge { animation: none !important; }
             .lw-reveal.before { opacity: 1 !important; transform: none !important; }
-            .plan-card.featured::after { animation: none !important; }
             .lw-parallax { transform: none !important; }
         }
     </style>
@@ -697,8 +666,8 @@
     {{-- Sticky Navbar --}}
     <nav class="nav-shell" id="main-nav">
         <div class="container row">
-            <a href="/" aria-label="LegalWeb">
-                <img src="/images/logo.svg" alt="LegalWeb" style="height: 38px;">
+            <a href="/" aria-label="LegalWeb" class="lw-anima" style="display: inline-flex; height: 38px; text-decoration: none;">
+                @include('filament.brand.marca')
             </a>
             <div class="links">
                 <a href="#por-que">¿Por qué LegalWeb?</a>
@@ -706,6 +675,7 @@
                 <a href="#funcionalidades">Funcionalidades</a>
                 <a href="#vista-previa">La plataforma</a>
                 <a href="#planes">Planes</a>
+                <a href="{{ route('marketing.guides') }}">Guías</a>
             </div>
             <div style="display: flex; align-items: center; gap: 14px;">
                 <a href="/admin/login" class="signin" style="display: none;" class="lw-hide-sm">Iniciar sesión</a>
@@ -716,6 +686,12 @@
             </div>
         </div>
     </nav>
+
+    @if(! empty($referralDiscount))
+        <div role="status" style="background: var(--green-50); border-bottom: 1px solid var(--green-100); color: var(--green-700); text-align: center; padding: 12px 20px; font-size: 15px; line-height: 1.5;">
+            <strong>Un colega lo invitó a LegalWeb.</strong> Cree su cuenta y tendrá {{ $referralDiscount }} % de descuento en su primer pago.
+        </div>
+    @endif
 
     {{-- Hero --}}
     <section class="lw-hero-wash" style="border-bottom: 1px solid var(--border-subtle);">
@@ -729,13 +705,13 @@
                     Conectado con la Rama Judicial y SAMAI
                 </div>
                 <h1 class="lw-hero-h1">
-                    El día que tu proceso<br>
-                    cambie, <span class="lw-gradient-text">lo sabrás</span><br>
+                    El día que su proceso<br>
+                    cambie, <span class="lw-gradient-text">lo sabrá</span><br>
                     antes que nadie.
                 </h1>
                 <p class="lead lw-hero-lead">
-                    LegalWeb vigila tus procesos en la Rama Judicial y en SAMAI y, cada vez que aparece una nueva actuación,
-                    te avisa por correo. Sin entrar a consultar uno por uno. Sin perder un término.
+                    LegalWeb vigila sus procesos en la Rama Judicial y, cada vez que aparece una nueva actuación,
+                    le avisa por correo. Sin entrar a consultar uno por uno. También organiza sus procesos de SAMAI.
                 </p>
                 <div class="lw-hero-cta" style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px;">
                     <a href="{{ route('auth.google') }}" class="btn btn-primary btn-lg">
@@ -749,7 +725,7 @@
                 </div>
                 <p class="lw-hero-trust" style="font-size: 13px; color: var(--text-faint); display: flex; align-items: center; gap: 8px; margin: 0;">
                     <svg width="15" height="15" fill="none" stroke="var(--green-600)" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                    3 meses gratis · sin tarjeta · configúralo en 60 segundos
+                    3 meses gratis · sin tarjeta · configúrelo en 60 segundos
                 </p>
             </div>
 
@@ -781,7 +757,7 @@
                                 Nueva actuación detectada
                             </span>
                             <h3>Auto admite la demanda</h3>
-                            <p class="lead-2">Apareció una nueva actuación en uno de tus procesos vigilados.</p>
+                            <p class="lead-2">Apareció una nueva actuación en uno de sus procesos vigilados.</p>
                             <div class="email-rows">
                                 <div class="row"><span class="k">Radicado</span><span class="v mono">68081 31 03 001 2024 00180 00</span></div>
                                 <div class="row"><span class="k">Despacho</span><span class="v">Juzgado 1º Civil del Circuito</span></div>
@@ -805,53 +781,79 @@
             <div class="section-head lw-reveal before">
                 <span class="eyebrow">Hecho para abogados en Colombia</span>
                 <h2>Lo que le quita tiempo (y sueño) a un abogado, resuelto</h2>
-                <p>Seis problemas que vemos todos los días en firmas y abogados independientes, y cómo LegalWeb los resuelve con ejemplos reales de uso.</p>
+                <p>Seis problemas que vemos todos los días en firmas y abogados independientes. Abra cada uno para ver cómo lo resuelve LegalWeb.</p>
             </div>
-            <div class="pain-grid lw-reveal before lw-stagger">
-                <div class="pain-card">
-                    <p class="pain-q">“Reviso la consulta de procesos uno por uno, todos los días.”</p>
-                    <p class="pain-why">Con 30 o 40 procesos son horas a la semana entre la consulta de la Rama Judicial, SAMAI y páginas que se caen justo cuando más las necesitas.</p>
-                    <p class="pain-fix"><strong>LegalWeb lo hace por ti cada madrugada</strong> en la Rama Judicial y en SAMAI (Consejo de Estado y tribunales administrativos) y te avisa por correo solo cuando hay algo nuevo, con lo que cambió.</p>
-                    <div class="pain-example"><b>Ejemplo</b>A las 3:00 a.m. se revisan tus 40 procesos. A las 7:00 tienes en tu correo: «Auto que admite la demanda · Juzgado 3.º Civil del Circuito de Medellín».</div>
-                </div>
-                <div class="pain-card">
-                    <p class="pain-q">“Me da miedo que se me venza un término.”</p>
-                    <p class="pain-why">Días hábiles, festivos, vacancia judicial, notificaciones por estado… un error de conteo puede costar el proceso y una queja disciplinaria.</p>
-                    <p class="pain-fix"><strong>Calculadora de términos en días hábiles</strong> con el calendario judicial colombiano, tablero de vencimientos y recordatorios antes de que venza cada plazo.</p>
-                    <div class="pain-example"><b>Ejemplo</b>Te notifican por estado el auto que inadmite la demanda: LegalWeb cuenta los 5 días hábiles para subsanar (art. 90 del CGP), salta el festivo y te recuerda dos días antes.</div>
-                </div>
-                <div class="pain-card">
-                    <span class="new-badge">Nuevo</span>
-                    <p class="pain-q">“Me enteré tarde de que demandaron a mi cliente.”</p>
-                    <p class="pain-why">Un cliente empresa recibe una demanda o un embargo y tú lo sabes cuando ya corren los términos para contestar.</p>
-                    <p class="pain-fix"><strong>Vigilancia por cédula o NIT:</strong> cada noche buscamos a tus clientes en la Rama Judicial y te avisamos si aparecen en un proceso que aún no tienes en LegalWeb.</p>
-                    <div class="pain-example"><b>Ejemplo</b>Distribuidora Andina S.A.S. aparece como demandada en un proceso ejecutivo nuevo. Recibes el radicado, lo importas con un clic y preparas la defensa desde el primer día.</div>
-                </div>
-                <div class="pain-card">
-                    <span class="new-badge">Nuevo</span>
-                    <p class="pain-q">“Mi cliente me llama todos los días a preguntar cómo va su proceso.”</p>
-                    <p class="pain-why">Cada llamada interrumpe tu trabajo, y perseguir los documentos que el cliente debe entregar es otra tarea más.</p>
-                    <p class="pain-fix"><strong>Portal del cliente</strong> con el estado del proceso en lenguaje claro, <strong>solicitud de documentos</strong> y <strong>reporte mensual en PDF</strong> automático por correo.</p>
-                    <div class="pain-example"><b>Ejemplo</b>Le envías el enlace del portal por WhatsApp. Tu cliente ve las actuaciones, te envía el enlace de los documentos que le pediste y cada mes recibe su reporte, sin llamarte.</div>
-                </div>
-                <div class="pain-card">
-                    <span class="new-badge">Nuevo</span>
-                    <p class="pain-q">“Quiero usar inteligencia artificial sin romper el secreto profesional.”</p>
-                    <p class="pain-why">Copiar datos de tus clientes en un chat de IA puede exponerlos: varios servicios gratuitos usan lo que reciben para entrenar sus modelos.</p>
-                    <p class="pain-fix"><strong>IA jurídica con datos ocultos:</strong> antes de enviar el caso, LegalWeb reemplaza nombres, cédulas, teléfonos y correos por marcadores y los vuelve a poner en tu documento. Primero usamos proveedores que no entrenan con tus datos.</p>
-                    <div class="pain-example"><b>Ejemplo</b>Pides el borrador de un poder: el proveedor de IA solo ve [CLIENTE] y [CLIENTE_DOCUMENTO]. Tú descargas el Word con los datos reales, listo para revisar.</div>
-                </div>
-                <div class="pain-card">
-                    <span class="new-badge">Nuevo</span>
-                    <p class="pain-q">“Mis expedientes están regados entre Excel, carpetas y WhatsApp.”</p>
-                    <p class="pain-why">Buscar un radicado, saber qué abogado lleva qué caso o cuánto se demora un despacho te quita tiempo que podrías facturar.</p>
-                    <p class="pain-fix"><strong>Todo en un solo lugar:</strong> expediente digital, búsqueda rápida con Ctrl+K, equipo con permisos por caso y <strong>analítica de despachos</strong> con los tiempos reales de tus procesos.</p>
-                    <div class="pain-example"><b>Ejemplo</b>Presionas Ctrl+K, escribes la cédula del cliente y entras al caso. En la analítica ves que ese juzgado tarda en promedio 45 días en resolver en tus procesos.</div>
-                </div>
+            <div class="pain-list lw-reveal before">
+                <details class="pain-item" name="lw-pain" open>
+                    <summary>
+                        <span class="pain-q">“Reviso la consulta de procesos uno por uno, todos los días.”</span>
+                        <span class="pain-tag">Vigilancia diaria</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>LegalWeb consulta sus procesos cada madrugada</strong> en la Rama Judicial y le avisa por correo solo cuando hay algo nuevo. Si una consulta falla, se lo decimos ese mismo día, y cada lunes recibe un informe con la última consulta exitosa de cada proceso.</p>
+                        <p class="pain-example"><b>Ejemplo:</b> A las 3:00 a.m. se revisan sus 40 procesos. A las 7:00 tiene en su correo: «Auto que admite la demanda · Juzgado 3.º Civil del Circuito de Medellín».</p>
+                    </div>
+                </details>
+                <details class="pain-item" name="lw-pain">
+                    <summary>
+                        <span class="pain-q">“Me da miedo que se me venza un término.”</span>
+                        <span class="pain-tag">Términos en días hábiles</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>Calculadora de términos</strong> con el calendario judicial colombiano (festivos y vacancia), tablero de vencimientos y recordatorios antes de que venza cada plazo.</p>
+                        <p class="pain-example"><b>Ejemplo:</b> Aparece el auto que inadmite la demanda: LegalWeb cuenta los 5 días hábiles para subsanar (art. 90 del CGP) y le recuerda el día anterior. Confirme siempre la fecha de notificación.</p>
+                    </div>
+                </details>
+                <details class="pain-item" name="lw-pain">
+                    <summary>
+                        <span class="pain-q">“Me enteré tarde de que demandaron a mi cliente.”</span>
+                        <span class="pain-tag">Vigilancia de clientes</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>Cada noche buscamos el nombre de sus clientes</strong> en la Rama Judicial y le avisamos si aparecen en un proceso que aún no tiene en LegalWeb, para que confirme si es él (puede haber homónimos).</p>
+                        <p class="pain-example"><b>Ejemplo:</b> Distribuidora Andina S.A.S. aparece como demandada en un ejecutivo nuevo. Recibe el radicado, lo importa con un clic y prepara la defensa desde el primer día.</p>
+                    </div>
+                </details>
+                <details class="pain-item" name="lw-pain">
+                    <summary>
+                        <span class="pain-q">“Mi cliente me llama todos los días a preguntar cómo va su proceso.”</span>
+                        <span class="pain-tag">Portal del cliente</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>Portal del cliente</strong> con el estado del proceso en lenguaje claro, solicitud de documentos y reporte mensual en PDF por correo.</p>
+                        <p class="pain-example"><b>Ejemplo:</b> Le envía el enlace del portal por WhatsApp. Su cliente ve las actuaciones, le comparte los documentos que usted le pidió y cada mes recibe su reporte, sin tener que llamar.</p>
+                    </div>
+                </details>
+                <details class="pain-item" name="lw-pain">
+                    <summary>
+                        <span class="pain-q">“Quiero usar inteligencia artificial sin romper el secreto profesional.”</span>
+                        <span class="pain-tag">IA con datos ocultos</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>Antes de enviar el caso a la IA</strong>, LegalWeb reemplaza nombres, cédulas, teléfonos y correos por marcadores y los vuelve a poner en su documento. Primero usamos proveedores que no entrenan con sus datos.</p>
+                        <p class="pain-example"><b>Ejemplo:</b> Pide el borrador de un poder: el proveedor de IA solo ve [CLIENTE] y [CLIENTE_DOCUMENTO]. Usted descarga el Word con los datos reales, listo para revisar.</p>
+                    </div>
+                </details>
+                <details class="pain-item" name="lw-pain">
+                    <summary>
+                        <span class="pain-q">“Mis expedientes están regados entre Excel, carpetas y WhatsApp.”</span>
+                        <span class="pain-tag">Todo en un solo lugar</span>
+                        <svg class="pain-chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4Z" clip-rule="evenodd"/></svg>
+                    </summary>
+                    <div class="pain-body">
+                        <p class="pain-fix"><strong>Expediente digital</strong>, búsqueda rápida con Ctrl+K, equipo con permisos por caso y analítica con los tiempos reales de cada despacho.</p>
+                        <p class="pain-example"><b>Ejemplo:</b> Presiona Ctrl+K, escribe la cédula del cliente y entra al caso. En la analítica ve que ese juzgado tarda en promedio 45 días en resolver en sus procesos.</p>
+                    </div>
+                </details>
             </div>
             <div style="text-align: center; margin-top: 36px;">
                 <a href="{{ route('auth.google') }}" class="btn btn-primary btn-lg">Probar gratis 3 meses</a>
-                <p style="font-size: 13px; color: var(--text-faint); margin: 12px 0 0;">Sin tarjeta de crédito · tus datos se conservan siempre</p>
+                <p style="font-size: 13px; color: var(--text-faint); margin: 12px 0 0;">Sin tarjeta de crédito · sus datos se conservan siempre</p>
             </div>
         </div>
     </section>
@@ -864,8 +866,8 @@
                     <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--green-500);"></span>
                     Vigilancia judicial automática
                 </span>
-                <h2>Nunca más entres a consultar proceso por proceso</h2>
-                <p>La función que más le importa a un abogado: enterarte de cada movimiento de la Rama Judicial sin levantar un dedo. Así funciona.</p>
+                <h2>Nunca más entre a consultar proceso por proceso</h2>
+                <p>La función que más le importa a un abogado: enterarse de cada movimiento de la Rama Judicial sin levantar un dedo. Así funciona.</p>
             </div>
             <div class="flow-grid lw-reveal before lw-stagger">
                 <div class="flow-line"></div>
@@ -875,8 +877,8 @@
                         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         <span class="num">01</span>
                     </div>
-                    <h3>Importas el radicado</h3>
-                    <p>Pega el número de radicado y LegalWeb trae todo el expediente desde la Rama Judicial: despacho, juez, sujetos y actuaciones.</p>
+                    <h3>Importa el radicado</h3>
+                    <p>Pegue el número de radicado y LegalWeb trae todo el expediente desde la Rama Judicial: despacho, juez, sujetos y actuaciones.</p>
                 </div>
 
                 <div class="step">
@@ -885,7 +887,7 @@
                         <span class="num">02</span>
                     </div>
                     <h3>Vigilancia diaria</h3>
-                    <p>Cada día a las 3:00 a.m. el sistema vuelve a consultar la Rama Judicial y SAMAI por ti, de forma automática.</p>
+                    <p>Cada día a las 3:00 a.m. el sistema vuelve a consultar la Rama Judicial por usted, de forma automática, y revisa los datos generales de sus procesos de SAMAI.</p>
                 </div>
 
                 <div class="step">
@@ -894,7 +896,7 @@
                         <span class="num">03</span>
                     </div>
                     <h3>Detecta la novedad</h3>
-                    <p>Compara y encuentra cualquier actuación nueva en cualquiera de tus procesos vigilados.</p>
+                    <p>Compara y encuentra cualquier actuación nueva en cualquiera de sus procesos vigilados.</p>
                 </div>
 
                 <div class="step">
@@ -902,8 +904,8 @@
                         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                         <span class="num">04</span>
                     </div>
-                    <h3>Te avisa por correo</h3>
-                    <p>Recibes la actuación, el despacho y la fecha, y ves qué cambió. Entras directo al caso con un clic.</p>
+                    <h3>Le avisa por correo</h3>
+                    <p>Recibe la actuación, el despacho y la fecha, y ve qué cambió. Entra directo al caso con un clic.</p>
                 </div>
             </div>
 
@@ -929,7 +931,7 @@
         <div class="container">
             <div class="section-head lw-reveal before">
                 <span class="eyebrow">Todo en un solo lugar</span>
-                <h2>Tu práctica legal, ordenada de principio a fin</h2>
+                <h2>Su práctica legal, ordenada de principio a fin</h2>
                 <p>Herramientas pensadas por y para abogados colombianos.</p>
             </div>
             <div class="feat-grid lw-reveal before lw-stagger">
@@ -938,28 +940,28 @@
                         <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
                     <h3>Expediente digital</h3>
-                    <p>Documentos, actuaciones y evidencias centralizados. Línea de tiempo del proceso y flujo procesal integrado.</p>
+                    <p>Actuaciones, enlaces a sus documentos (Drive, OneDrive) y línea de tiempo del proceso, con flujo procesal integrado.</p>
                 </div>
                 <div class="feat-card">
                     <div class="ico ai">
                         <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
                     </div>
                     <h3>Asistente IA jurídico</h3>
-                    <p>Resumen del caso, siguiente paso recomendado y borradores de demandas, tutelas y memoriales. Los datos personales de tus clientes se ocultan antes de llegar a la IA.</p>
+                    <p>Resumen del caso, siguiente paso recomendado y borradores de demandas, tutelas y memoriales. Los datos personales de sus clientes se ocultan antes de llegar a la IA.</p>
                 </div>
                 <div class="feat-card">
                     <div class="ico warning">
                         <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                     </div>
                     <h3>Calculadora de términos</h3>
-                    <p>Calcula vencimientos en días hábiles según el calendario judicial colombiano. Sin errores de conteo.</p>
+                    <p>Calcula vencimientos en días hábiles según el calendario judicial colombiano: descuenta fines de semana, festivos y la vacancia de Semana Santa y fin de año.</p>
                 </div>
                 <div class="feat-card">
                     <div class="ico ai">
                         <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                     </div>
                     <h3>Portal del cliente</h3>
-                    <p>Tus clientes consultan su proceso con un enlace seguro, sin crear cuenta, y te envían los documentos que les pidas. Se lo compartes por WhatsApp.</p>
+                    <p>Sus clientes consultan su proceso con un enlace seguro, sin crear cuenta, y le envían los documentos que les pida. Usted se lo comparte por WhatsApp.</p>
                 </div>
                 <div class="feat-card">
                     <div class="ico danger">
@@ -983,13 +985,13 @@
     <section id="vista-previa" class="std" style="background: var(--white);" x-data="{
         active: 0,
         tabs: [
-            { name: 'Mi día', img: '/images/screenshots/escritorio.png', desc: 'Al entrar ves lo que importa hoy: vencimientos de los próximos 3 días, audiencias de hoy y mañana, novedades que trajo la Rama Judicial en la madrugada y documentos que enviaron tus clientes.' },
-            { name: 'Búsqueda Ctrl+K', img: '/images/screenshots/busqueda.png', desc: 'Escribe un radicado, un nombre o una cédula y salta directo al caso o al cliente, desde cualquier pantalla.' },
-            { name: 'Detalle del caso', img: '/images/screenshots/detalle-caso.png', desc: 'Datos del proceso y de la Rama Judicial, partes, despacho, juez, actuaciones, documentos, facturación y accesos al portal.' },
-            { name: 'Vencimientos', img: '/images/screenshots/vencimientos.png', desc: 'Todos tus términos en días hábiles, ordenados por urgencia: vencidos, hoy, mañana y próximos 30 días.' },
-            { name: 'Analítica de despachos', img: '/images/screenshots/analitica.png', desc: 'Cuánto se demora cada despacho entre actuaciones en tus procesos, cuál es el más lento y qué casos llevan más de 60 días sin movimiento.' },
-            { name: 'Flujo de proceso', img: '/images/screenshots/flujo-proceso.png', desc: '21 flujos precargados según la legislación colombiana (CGP, CPT, Ley 906, CPACA), con plazos en días hábiles y totalmente editables.' },
-            { name: 'Equipo de trabajo', img: '/images/screenshots/equipo.png', desc: 'Invita colaboradores y asigna casos con permisos individuales; tú mantienes el acceso total.' }
+            { name: 'Mi día', img: '/images/screenshots/escritorio.webp', desc: 'Al entrar ve lo que importa hoy: vencimientos de los próximos 3 días, audiencias de hoy y mañana, novedades que trajo la Rama Judicial en la madrugada y documentos que enviaron sus clientes.' },
+            { name: 'Búsqueda Ctrl+K', img: '/images/screenshots/busqueda.webp', desc: 'Escriba un radicado, un nombre o una cédula y salte directo al caso o al cliente, desde cualquier pantalla.' },
+            { name: 'Detalle del caso', img: '/images/screenshots/detalle-caso.webp', desc: 'Datos del proceso y de la Rama Judicial, partes, despacho, juez, actuaciones, documentos, facturación y accesos al portal.' },
+            { name: 'Vencimientos', img: '/images/screenshots/vencimientos.webp', desc: 'Todos sus términos en días hábiles, ordenados por urgencia: vencidos, hoy, mañana y próximos 30 días.' },
+            { name: 'Analítica de despachos', img: '/images/screenshots/analitica.webp', desc: 'Cuánto se demora cada despacho entre actuaciones en sus procesos, cuál es el más lento y qué casos llevan más de 60 días sin movimiento.' },
+            { name: 'Flujo de proceso', img: '/images/screenshots/flujo-proceso.webp', desc: '21 flujos precargados según la legislación colombiana (CGP, CPT, Ley 906, CPACA), con plazos en días hábiles y totalmente editables.' },
+            { name: 'Equipo de trabajo', img: '/images/screenshots/equipo.webp', desc: 'Invite colaboradores y asigne casos con permisos individuales; usted mantiene el acceso total.' }
         ]
     }">
         <div class="container">
@@ -1017,8 +1019,10 @@
                         x-transition:enter-start="opacity-0"
                         x-transition:enter-end="opacity-100"
                         :src="tab.img"
-                        :alt="tab.name"
-                        loading="lazy">
+                        :alt="'Captura de LegalWeb: ' + tab.name"
+                        width="1440" height="900"
+                        style="aspect-ratio: 1440 / 900; width: 100%; height: auto;"
+                        :loading="index === 0 ? 'eager' : 'lazy'">
                 </template>
             </div>
             <template x-for="(tab, index) in tabs" :key="'desc-'+index">
@@ -1028,99 +1032,113 @@
     </section>
 
     {{-- Pricing --}}
+    @php
+        // Planes de la landing. Si cambian precios o limites, se cambian aqui (y en Planes del panel).
+        // Tres opciones a la vista para no saturar; Firma va aparte porque es para equipos.
+        $planes = [
+            [
+                'nombre' => 'Básico',
+                'para' => 'Para el abogado que empieza o lleva pocos procesos.',
+                'precio' => '$29.900',
+                'nota' => 'o $149.500 por 6 meses',
+                'incluye' => ['20 procesos vigilados cada día', 'Solo usted (sin colaboradores)', 'Aviso el mismo día si una consulta falla', '15 consultas de IA al mes'],
+                'cta' => 'Empezar con Básico',
+                'destacado' => false,
+            ],
+            [
+                'nombre' => 'Individual',
+                'para' => 'Para el abogado litigante independiente.',
+                'precio' => '$59.900',
+                'nota' => 'o $299.500 por 6 meses',
+                'incluye' => ['80 procesos vigilados cada día', 'Solo usted (sin colaboradores)', 'Aviso el mismo día si una consulta falla', '30 consultas de IA al mes'],
+                'cta' => 'Empezar con Individual',
+                'destacado' => false,
+            ],
+            [
+                'nombre' => 'Profesional',
+                'para' => 'Para quien lleva muchos procesos o trabaja con apoyo.',
+                'precio' => '$120.000',
+                'nota' => 'o $600.000 por 6 meses',
+                'incluye' => ['Todos sus procesos vigilados, sin límite', 'Usted + 2 abogados colaboradores', 'Consultas de IA sin límite', 'Portal del cliente, reportes y facturación'],
+                'cta' => 'Empezar con Profesional',
+                'destacado' => true,
+            ],
+        ];
+        $googleIcon = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#FFFFFF" fill-opacity=".9"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#FFFFFF"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FFFFFF" fill-opacity=".8"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#FFFFFF" fill-opacity=".9"/></svg>';
+        $checkIcon = '<svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.58l7.3-7.3a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>';
+    @endphp
     <section id="planes" class="std" style="background: var(--surface-page);">
-        <div class="container" style="max-width: 1140px;">
+        <div class="container" style="max-width: 1080px;">
             <div class="section-head lw-reveal before">
-                <h2>3 meses gratis con todo incluido.</h2>
-                <p>Después siga gratis con el plan Gratuito (hasta 5 casos activos) o pase a <strong>Profesional</strong> por $120.000 COP/mes con casos ilimitados. Sus datos se conservan siempre.</p>
+                <h2>Empiece gratis. Pague cuando lo necesite.</h2>
+                <p>Los primeros 3 meses tiene todo incluido. Después elija según cuántos procesos quiere que LegalWeb vigile por usted. Sin permanencia.</p>
             </div>
 
-            <div class="plan-grid lw-reveal before lw-stagger">
-                <div class="plan">
-                    <div class="plan-card">
-                        <div class="eyebrow green" style="align-self: flex-start; margin-bottom: 16px;">Prueba gratuita</div>
-                        <h3 style="font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; color: var(--brand-navy); margin: 0 0 6px;">Empieza gratis</h3>
-                        <p style="font-size: var(--text-sm); color: var(--text-muted); margin: 0 0 22px; line-height: 1.5;">Todo el producto durante 3 meses. Luego, gratis para siempre con hasta 5 casos activos, 1 usuario y 10 consultas de IA al mes.</p>
-                        <div style="margin-bottom: 22px; min-height: 70px;">
-                            <div style="display: flex; align-items: baseline; gap: 8px;">
-                                <span class="price free">$0</span>
-                                <span class="price-suffix">para empezar</span>
-                            </div>
-                            <div style="font-size: var(--text-sm); color: var(--text-faint); margin-top: 8px;">Sin tarjeta de crédito</div>
-                        </div>
-                        <a href="{{ route('auth.google') }}" class="btn btn-success btn-full" style="margin-top: auto;">
-                            <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="white" fill-opacity=".85"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="white" fill-opacity=".95"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="white" fill-opacity=".75"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="white" fill-opacity=".85"/></svg>
-                            Comenzar gratis
-                        </a>
-                        <div style="font-size: 13px; color: var(--text-faint); text-align: center; margin-top: 12px;">Configúralo en 60 segundos</div>
-                    </div>
+            <div class="lw-plan-gratis lw-reveal before">
+                <div class="lw-plan-gratis__texto">
+                    <h3 class="lw-plan__nombre">Gratuito <span class="lw-plan-gratis__precio">$0 para siempre</span></h3>
+                    <p>3 meses con todo incluido. Después, LegalWeb sigue vigilando <strong>3 procesos</strong>: los consulta cada día y le avisa de cada actuación nueva en la Rama Judicial. Solo usted, 5 consultas de IA al mes y sin tarjeta.</p>
                 </div>
-
-                <div class="plan">
-                    <div class="recommended">
-                        <span class="badge badge-info-solid">Recomendado</span>
-                    </div>
-                    <div class="plan-card featured">
-                        <div class="eyebrow" style="align-self: flex-start; margin-bottom: 16px;">Suscripción</div>
-                        <h3 style="font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; color: var(--brand-navy); margin: 0 0 6px;">Profesional</h3>
-                        <p style="font-size: var(--text-sm); color: var(--text-muted); margin: 0 0 22px; line-height: 1.5;">Casos ilimitados y hasta 3 usuarios. Cuando termine tu prueba, sigue con todo igual.</p>
-                        <div style="margin-bottom: 22px; min-height: 70px;">
-                            <div style="display: flex; align-items: baseline; gap: 8px;">
-                                <span class="price paid">$120.000</span>
-                                <span class="price-suffix">COP / mes</span>
-                            </div>
-                            <div style="font-size: var(--text-sm); color: var(--text-faint); margin-top: 8px;">o $600.000 por 6 meses · cancela cuando quieras</div>
-                        </div>
-                        <a href="{{ route('auth.google') }}" class="btn btn-primary btn-full" style="margin-top: auto;">Suscribirme</a>
-                        <div style="font-size: 13px; color: var(--text-faint); text-align: center; margin-top: 12px;">Mismas funciones que la prueba</div>
-                    </div>
-                </div>
-
-                <div class="plan">
-                    <div class="plan-card">
-                        <div class="eyebrow" style="align-self: flex-start; margin-bottom: 16px;">Para equipos</div>
-                        <h3 style="font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; color: var(--brand-navy); margin: 0 0 6px;">Firma</h3>
-                        <p style="font-size: var(--text-sm); color: var(--text-muted); margin: 0 0 22px; line-height: 1.5;">Todo lo del plan Profesional para firmas de hasta 10 usuarios.</p>
-                        <div style="margin-bottom: 22px; min-height: 70px;">
-                            <div style="display: flex; align-items: baseline; gap: 8px;">
-                                <span class="price paid">$250.000</span>
-                                <span class="price-suffix">COP / mes</span>
-                            </div>
-                            <div style="font-size: var(--text-sm); color: var(--text-faint); margin-top: 8px;">o $1.250.000 por 6 meses</div>
-                        </div>
-                        <a href="{{ route('auth.google') }}" class="btn btn-primary btn-full" style="margin-top: auto;">Empezar con mi equipo</a>
-                        <div style="font-size: 13px; color: var(--text-faint); text-align: center; margin-top: 12px;">Permisos por caso para cada abogado</div>
-                    </div>
-                </div>
+                <a href="{{ route('auth.google') }}" class="lw-plan__cta lw-plan__cta--solido lw-plan-gratis__cta">{!! $googleIcon !!} Comenzar gratis</a>
             </div>
 
-            <div class="incluye-panel">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
-                    <svg width="20" height="20" fill="none" stroke="var(--brand-blue)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    <h3 style="font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; color: var(--brand-navy); margin: 0;">La prueba, Profesional y Firma incluyen todo</h3>
+            <p class="lw-planes-explica">
+                <strong>¿Qué es un proceso vigilado?</strong> Uno que LegalWeb consulta cada madrugada: en la Rama Judicial le avisa por correo de cada actuación nueva; en SAMAI revisa los datos generales (ponente, despacho, si se archiva). Si tiene más procesos de los que cubre su plan, no se borra ninguno: los demás se guardan completos, solo que sin vigilancia, y usted elige cuáles vigilar.
+            </p>
+
+            <div class="lw-planes lw-reveal before lw-stagger">
+                @foreach($planes as $plan)
+                    <article @class(['lw-plan', 'lw-plan--destacado' => $plan['destacado']])>
+                        @if($plan['destacado'])
+                            <p class="lw-plan__sello">Recomendado</p>
+                        @endif
+                        <h3 class="lw-plan__nombre">{{ $plan['nombre'] }}</h3>
+                        <p class="lw-plan__para">{{ $plan['para'] }}</p>
+
+                        <p class="lw-plan__precio">
+                            <span class="lw-plan__monto">{{ $plan['precio'] }}</span>
+                            <span class="lw-plan__periodo">COP al mes</span>
+                        </p>
+                        <p class="lw-plan__nota">{{ $plan['nota'] }}</p>
+
+                        <ul class="lw-plan__incluye">
+                            @foreach($plan['incluye'] as $item)
+                                <li>{!! $checkIcon !!}<span>{{ $item }}</span></li>
+                            @endforeach
+                        </ul>
+
+                        <a href="{{ route('auth.google') }}" @class(['lw-plan__cta', 'lw-plan__cta--solido' => $plan['destacado']])>{{ $plan['cta'] }}</a>
+                    </article>
+                @endforeach
+            </div>
+
+            <div class="lw-plan-firma">
+                <div>
+                    <h3 class="lw-plan__nombre">Firma <span class="lw-plan-firma__precio">$250.000 COP al mes · o $1.250.000 por 6 meses</span></h3>
+                    <p>Para equipos: todo lo del plan Profesional para usted y hasta 9 abogados colaboradores, con permisos por caso para cada uno.</p>
                 </div>
-                <ul class="incluye-grid lw-reveal before lw-stagger" style="list-style: none; padding: 0; margin: 0;">
+                <a href="{{ route('auth.google') }}" class="lw-plan__cta lw-plan-firma__cta">Empezar con mi equipo</a>
+            </div>
+
+            <div class="lw-planes-todos">
+                <p class="lw-planes-todos__titulo">En todos los planes</p>
+                <ul>
                     @foreach([
-                        'Casos y clientes ilimitados',
-                        'Importación y vigilancia de la Rama Judicial',
-                        'Alertas de actuaciones por correo',
-                        'Vigilancia de clientes por cédula o NIT',
+                        'Importación desde la Rama Judicial y SAMAI',
+                        'Avisos de actuaciones por correo',
                         'Calculadora de términos en días hábiles',
-                        'Asistente IA jurídico',
-                        'Portal del cliente y reportes PDF',
-                        '21 flujos procesales + facturación por caso',
-                        'Equipo de trabajo con permisos por caso',
-                    ] as $feat)
-                        <li>
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                            <span>{{ $feat }}</span>
-                        </li>
+                        'Vigilancia de clientes: le avisamos si aparecen en un proceso nuevo',
+                        '21 flujos procesales y facturación por caso',
+                        'Informe de los lunes con la última consulta de cada proceso',
+                        'Sus datos se conservan aunque cambie de plan',
+                    ] as $item)
+                        <li>{{ $item }}</li>
                     @endforeach
                 </ul>
             </div>
 
-            <p style="text-align: center; font-size: var(--text-sm); color: var(--text-faint); margin-top: 28px;">
-                Precios en pesos colombianos. El plan Gratuito incluye hasta 5 casos activos, 1 usuario, 10 consultas de IA al mes y sincronización semanal; no incluye la vigilancia de clientes por cédula o NIT.
+            <p class="lw-planes-pie">
+                Precios en pesos colombianos. Puede cambiar de plan o cancelar cuando quiera.
             </p>
         </div>
     </section>
@@ -1131,11 +1149,11 @@
             <div class="trust-grid lw-reveal before lw-stagger">
                 <div class="item">
                     <div class="k">Ley 1581</div>
-                    <div class="d">Cumplimiento en protección de datos personales</div>
+                    <div class="d">Autorización de datos registrada y baja de correos con un clic</div>
                 </div>
                 <div class="item">
                     <div class="k">Art. 74 C.P.</div>
-                    <div class="d">Secreto profesional garantizado en cada acceso</div>
+                    <div class="d">Pensado para el secreto profesional: cada firma ve solo sus casos</div>
                 </div>
                 <div class="item">
                     <div class="k">CGP · Ley 906</div>
@@ -1149,8 +1167,8 @@
     <section class="std close-cta">
         <div class="container inner">
             <img src="/images/logo-square.svg" alt="LegalWeb" style="width: 76px; height: 76px; margin: 0 auto 24px; display: block;">
-            <h2>Deja que la Rama Judicial te avise a ti</h2>
-            <p>Únete a los abogados colombianos que ya gestionan sus procesos con vigilancia automática y alertas por correo.</p>
+            <h2>Deje que la Rama Judicial le avise a usted</h2>
+            <p>Únase a los abogados colombianos que ya gestionan sus procesos con vigilancia automática y alertas por correo.</p>
             <div style="display: flex; justify-content: center;">
                 <a href="{{ route('auth.google') }}" class="btn btn-primary btn-lg">
                     <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="white" fill-opacity=".85"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="white" fill-opacity=".95"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="white" fill-opacity=".75"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="white" fill-opacity=".85"/></svg>
@@ -1167,7 +1185,7 @@
             <div class="foot-grid">
                 <div>
                     <img src="/images/logo.svg" alt="LegalWeb" style="height: 34px; margin-bottom: 14px;">
-                    <p style="font-size: var(--text-sm); color: var(--text-muted); line-height: 1.6; max-width: 280px; margin: 0;">Control inteligente de tus procesos legales. Conectado con la Rama Judicial de Colombia.</p>
+                    <p style="font-size: var(--text-sm); color: var(--text-muted); line-height: 1.6; max-width: 280px; margin: 0;">Control inteligente de sus procesos legales. Conectado con la Rama Judicial de Colombia.</p>
                 </div>
                 <div>
                     <h4>Producto</h4>
@@ -1181,6 +1199,8 @@
                 <div>
                     <h4>Recursos</h4>
                     <ul>
+                        <li><a href="{{ route('marketing.guides') }}">Guías para abogados</a></li>
+                        <li><a href="{{ route('marketing.calculator') }}">Calculadora de términos</a></li>
                         <li><a href="#vigilancia">Cómo funciona</a></li>
                         <li><a href="mailto:legalwebco@gmail.com">Centro de ayuda</a></li>
                     </ul>
@@ -1280,44 +1300,7 @@
                 setTimeout(() => cta.classList.add('lw-attract'), 2600);
             }
 
-            /* Number ticker en trust-grid (los 3 numeros de credibilidad) */
-            function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
-            function parseNum(s) {
-                const m = (s || '').match(/[\d.,]+/);
-                if (!m) return null;
-                return parseInt(m[0].replace(/[^\d]/g, ''), 10) || 0;
-            }
-            document.querySelectorAll('.trust-grid .k').forEach((el) => {
-                const original = el.textContent.trim();
-                const num = parseNum(original);
-                if (!num || num < 2) return;
-                el.dataset.lwOriginal = original;
-                el.dataset.lwTarget = num;
-                el.textContent = original.replace(/[\d.,]+/, '0');
-            });
-            const trust = document.querySelector('.trust-grid');
-            if (trust && 'IntersectionObserver' in window) {
-                const io2 = new IntersectionObserver((entries) => {
-                    entries.forEach((entry) => {
-                        if (!entry.isIntersecting) return;
-                        io2.unobserve(entry.target);
-                        entry.target.querySelectorAll('.k[data-lw-target]').forEach((el, i) => {
-                            const target = parseInt(el.dataset.lwTarget, 10);
-                            const original = el.dataset.lwOriginal;
-                            const start = performance.now();
-                            const duration = 1400 + i * 150;
-                            function frame(now) {
-                                const t = Math.min(1, (now - start) / duration);
-                                const v = Math.round(target * easeOutExpo(t));
-                                el.textContent = original.replace(/[\d.,]+/, v.toLocaleString('es-CO'));
-                                if (t < 1) requestAnimationFrame(frame);
-                            }
-                            requestAnimationFrame(frame);
-                        });
-                    });
-                }, { threshold: 0.4 });
-                io2.observe(trust);
-            }
+            /* Las referencias legales (Ley 1581, Ley 906) se muestran tal cual: no se animan. */
         })();
     </script>
 

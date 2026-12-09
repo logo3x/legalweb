@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use Database\Factories\BillingEntryFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BillingEntry extends Model
 {
+    /** @use HasFactory<BillingEntryFactory> */
+    use HasFactory;
+
     protected $fillable = [
         'legal_case_id',
         'user_id',
@@ -18,6 +23,7 @@ class BillingEntry extends Model
         'entry_date',
         'is_billable',
         'is_billed',
+        'collection_account_id',
     ];
 
     protected function casts(): array
@@ -40,5 +46,10 @@ class BillingEntry extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function collectionAccount(): BelongsTo
+    {
+        return $this->belongsTo(CollectionAccount::class);
     }
 }

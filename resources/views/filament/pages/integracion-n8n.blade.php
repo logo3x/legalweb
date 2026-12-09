@@ -7,7 +7,7 @@
         $variables = [
             'webhook_url' => ['N8N_WEBHOOK_URL', 'URL del webhook de n8n que recibe los eventos'],
             'webhook_secret' => ['N8N_WEBHOOK_SECRET', 'Firma cada envio (cabecera X-LegalWeb-Signature)'],
-            'api_token' => ['N8N_API_TOKEN', 'Permite a n8n consultar /n8n/firmas'],
+            'api_token' => ['N8N_API_TOKEN', 'Permite a n8n consultar /n8n/firmas y /n8n/contactos, y crear imágenes con /n8n/publicaciones/imagen'],
         ];
     @endphp
 

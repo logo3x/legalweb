@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CaseMonitoring;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +15,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'discount_code_id',
     'original_amount',
     'discount_amount',
+    'is_referral_discount',
     'status',
+    'is_auto_renewal',
     'starts_at',
     'ends_at',
     'trial_ends_at',
@@ -28,11 +31,23 @@ class Subscription extends Model
     {
         return [
             'amount_in_cents' => 'integer',
+            'is_auto_renewal' => 'boolean',
+            'is_referral_discount' => 'boolean',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'trial_ends_at' => 'datetime',
             'wompi_metadata' => 'array',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Al cambiar de plan (o vencer) se reajustan los procesos vigilados y los usuarios activos.
+        static::saved(function (Subscription $subscription): void {
+            if ($subscription->firm_id && ($firm = Firm::find($subscription->firm_id))) {
+                CaseMonitoring::for($firm)->rebalance();
+            }
+        });
     }
 
     public function firm(): BelongsTo

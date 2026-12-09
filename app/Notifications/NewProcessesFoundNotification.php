@@ -36,7 +36,7 @@ class NewProcessesFoundNotification extends Notification implements ShouldQueue
     {
         return FilamentNotification::make()
             ->title(count($this->processes).' proceso(s) nuevo(s) de '.$this->client->full_name)
-            ->body('La vigilancia por documento encontro procesos que aun no estan en LegalWeb.')
+            ->body('La vigilancia de clientes encontró procesos que aún no están en LegalWeb.')
             ->icon('heroicon-o-shield-exclamation')
             ->iconColor('warning')
             ->actions([
@@ -53,21 +53,25 @@ class NewProcessesFoundNotification extends Notification implements ShouldQueue
         $mail = (new MailMessage)
             ->subject('Procesos nuevos de su cliente '.$this->client->full_name)
             ->greeting("Dr(a). {$notifiable->name}")
-            ->line('La vigilancia de LegalWeb encontro en la Rama Judicial **'.count($this->processes).' proceso(s)** donde aparece su cliente **'.$this->client->full_name.'** y que aun no estan en su cuenta:');
+            ->line('La vigilancia de LegalWeb encontró en la Rama Judicial **'.count($this->processes).' proceso(s)** donde aparece su cliente **'.$this->client->full_name.'** y que aún no están en su cuenta:');
 
         foreach (array_slice($this->processes, 0, 8) as $process) {
             $mail->line('- '.$process['radicado'].' · '.($process['despacho'] ?? '').(! empty($process['fecha']) ? ' (radicado el '.$process['fecha'].')' : ''));
         }
 
         if (count($this->processes) > 8) {
-            $mail->line('- y '.(count($this->processes) - 8).' mas.');
+            $mail->line('- y '.(count($this->processes) - 8).' más.');
         }
 
         return $mail
-            ->line('Revise si corresponden a su cliente antes de importarlos: la busqueda se hace por numero de documento en la consulta publica de la Rama Judicial.')
+            ->line('Revise si corresponden a su cliente antes de importarlos: la búsqueda se hace por su nombre en la consulta pública de la Rama Judicial, y puede haber homónimos.')
+            ->line('Si no quiere recibir estos avisos de este cliente, desactive «Vigilar procesos nuevos de este cliente» en su ficha.')
             ->action('Revisar e importar', $this->searchUrl())
             ->salutation('LegalWeb - Control inteligente de sus procesos legales')
-            ->with($this->client->user?->firm?->emailBrand() ?? []);
+            // Datos para la plantilla (logo y nombre de la firma); with() los agregaria como lineas del texto.
+            ->when(true, function (MailMessage $mail): void {
+                $mail->viewData = $this->client->user?->firm?->emailBrand() ?? [];
+            });
     }
 
     public function toWhatsApp(object $notifiable): WhatsAppMessage

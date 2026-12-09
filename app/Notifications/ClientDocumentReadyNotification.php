@@ -31,8 +31,8 @@ class ClientDocumentReadyNotification extends Notification implements ShouldQueu
     public function toDatabase(object $notifiable): array
     {
         $title = $this->action === 'uploaded'
-            ? "Cliente subio documento: {$this->document->name}"
-            : "Cliente tiene listo documento: {$this->document->name}";
+            ? "Su cliente envió el enlace de: {$this->document->name}"
+            : "Su cliente tiene listo: {$this->document->name}";
 
         $color = $this->action === 'uploaded' ? 'success' : 'info';
 
@@ -54,11 +54,11 @@ class ClientDocumentReadyNotification extends Notification implements ShouldQueu
     {
         $client = $this->case->client;
         $subject = $this->action === 'uploaded'
-            ? "Cliente subio documento - {$this->case->case_number}"
-            : "Cliente tiene listo documento - {$this->case->case_number}";
+            ? "Su cliente envió el enlace de un documento - {$this->case->case_number}"
+            : "Su cliente tiene listo un documento - {$this->case->case_number}";
 
         $line1 = $this->action === 'uploaded'
-            ? "El cliente **{$client->full_name}** subio el siguiente documento:"
+            ? "El cliente **{$client->full_name}** envió desde el portal el enlace de este documento:"
             : "El cliente **{$client->full_name}** indica que tiene listo el siguiente documento:";
 
         return (new MailMessage)
@@ -69,14 +69,17 @@ class ClientDocumentReadyNotification extends Notification implements ShouldQueu
             ->line("Caso: {$this->case->title} ({$this->case->case_number})")
             ->action('Ver caso', url("/admin/legal-cases/{$this->case->id}"))
             ->salutation('LegalWeb - Control inteligente de sus procesos legales')
-            ->with($this->case->user?->firm?->emailBrand() ?? []);
+            // Datos para la plantilla (logo y nombre de la firma); with() los agregaria como lineas del texto.
+            ->when(true, function (MailMessage $mail): void {
+                $mail->viewData = $this->case->user?->firm?->emailBrand() ?? [];
+            });
     }
 
     public function toWhatsApp(object $notifiable): WhatsAppMessage
     {
         $url = url("/admin/legal-cases/{$this->case->id}");
         $client = $this->case->client->full_name;
-        $verb = $this->action === 'uploaded' ? 'envio el enlace de' : 'tiene listo';
+        $verb = $this->action === 'uploaded' ? 'envió el enlace de' : 'tiene listo';
 
         return new WhatsAppMessage(
             template: 'document.received.lawyer',

@@ -146,7 +146,7 @@ class CaseSpreadsheetImporter
         $status = $this->status($values['estado'] ?? null);
 
         if (in_array($status, FirmPlan::ACTIVE_STATUSES, true) && ! $firm->planLimits()->canAddActiveCase()) {
-            return $fail('Alcanzo el limite de casos activos de su plan.', 'limite');
+            return $fail('Alcanzó el límite de casos activos de su plan.', 'limite');
         }
 
         $client = $this->resolveClient($values, $firm);
@@ -185,7 +185,7 @@ class CaseSpreadsheetImporter
         return [
             'radicado' => $label,
             'status' => 'ok',
-            'msg' => $radicado !== '' ? 'Creado. Las actuaciones llegan en la proxima sincronizacion.' : 'Creado sin radicado.',
+            'msg' => $radicado !== '' ? 'Creado. Las actuaciones llegan en la próxima sincronización.' : 'Creado sin radicado.',
             'case_number' => $case->case_number,
             'case_id' => $case->id,
         ];
