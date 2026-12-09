@@ -142,4 +142,39 @@ class DeadlinesAndAgendaUxTest extends TestCase
             ->assertDontSee('Acerca de los recordatorios')
             ->assertTableColumnStateSet('priority', null, $overdue);
     }
+
+    public function test_reminder_can_be_completed_and_reopened_from_the_agenda(): void
+    {
+        $reminder = $this->reminder('Audiencia inicial', 'audiencia', 2);
+        $this->actingAs($this->admin);
+
+        Livewire::test(ListReminders::class)
+            ->assertTableActionHidden('reopen', $reminder)
+            ->callTableAction('complete', $reminder)
+            ->assertNotified('Recordatorio completado');
+
+        $reminder->refresh();
+        $this->assertTrue($reminder->is_completed);
+        $this->assertNotNull($reminder->completed_at);
+
+        Livewire::test(ListReminders::class)
+            ->filterTable('is_completed', true)
+            ->assertSee('Completado')
+            ->assertTableActionHidden('complete', $reminder)
+            ->callTableAction('reopen', $reminder)
+            ->assertNotified('Recordatorio pendiente otra vez');
+
+        $reminder->refresh();
+        $this->assertFalse($reminder->is_completed);
+        $this->assertNull($reminder->completed_at);
+    }
+
+    public function test_agenda_quick_filters_have_accents(): void
+    {
+        $this->actingAs($this->admin);
+
+        Livewire::test(ListReminders::class)
+            ->assertSee('Próximos 7 días')
+            ->assertDontSee('Proximos 7 dias');
+    }
 }

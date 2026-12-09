@@ -10,6 +10,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -65,6 +66,19 @@ class RemindersTable
             ])
             ->defaultSort('due_date', 'asc')
             ->filters([
+                // Los atajos del dia a dia van primero: en el celular el panel de filtros es corto.
+                Filter::make('vencidos')
+                    ->label('Solo vencidos')
+                    ->toggle()
+                    ->query(fn ($query) => $query->where('is_completed', false)
+                        ->whereNotNull('due_date')
+                        ->where('due_date', '<', now())),
+                Filter::make('proximos_7')
+                    ->label('Próximos 7 días')
+                    ->toggle()
+                    ->query(fn ($query) => $query->where('is_completed', false)
+                        ->whereNotNull('due_date')
+                        ->whereBetween('due_date', [now(), now()->addDays(7)])),
                 TernaryFilter::make('is_completed')
                     ->label('Estado')
                     ->placeholder('Todos')
@@ -94,18 +108,6 @@ class RemindersTable
                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->case_number} - ".str($record->title)->limit(40))
                     ->searchable()
                     ->preload(),
-                Filter::make('vencidos')
-                    ->label('Solo vencidos')
-                    ->toggle()
-                    ->query(fn ($query) => $query->where('is_completed', false)
-                        ->whereNotNull('due_date')
-                        ->where('due_date', '<', now())),
-                Filter::make('proximos_7')
-                    ->label('Proximos 7 dias')
-                    ->toggle()
-                    ->query(fn ($query) => $query->where('is_completed', false)
-                        ->whereNotNull('due_date')
-                        ->whereBetween('due_date', [now(), now()->addDays(7)])),
                 Filter::make('due_date')
                     ->label('Rango de fechas')
                     ->schema([
@@ -136,10 +138,27 @@ class RemindersTable
                     ->label('Completar')
                     ->icon('heroicon-o-check')
                     ->color('gray')
-                    ->action(fn ($record) => $record->update(['is_completed' => true, 'completed_at' => now()]))
-                    ->visible(fn ($record) => ! $record->is_completed)
-                    ->authorize(fn ($record): bool => ReminderResource::canEdit($record))
-                    ->requiresConfirmation(),
+                    ->requiresConfirmation()
+                    ->modalHeading('Marcar como completado')
+                    ->modalDescription('Sale de los pendientes y ya no le enviamos avisos. Lo encuentra en el filtro Estado → Completados y puede reabrirlo.')
+                    ->modalSubmitActionLabel('Completar')
+                    ->action(function (Reminder $record): void {
+                        $record->update(['is_completed' => true, 'completed_at' => now()]);
+                        Notification::make()->title('Recordatorio completado')->success()->send();
+                    })
+                    ->visible(fn (Reminder $record): bool => ! $record->is_completed)
+                    ->authorize(fn (Reminder $record): bool => ReminderResource::canEdit($record)),
+                // Deshace un "Completar" por error: el formulario de edicion no tiene este campo.
+                Action::make('reopen')
+                    ->label('Reabrir')
+                    ->icon('heroicon-o-arrow-uturn-left')
+                    ->color('gray')
+                    ->action(function (Reminder $record): void {
+                        $record->update(['is_completed' => false, 'completed_at' => null]);
+                        Notification::make()->title('Recordatorio pendiente otra vez')->success()->send();
+                    })
+                    ->visible(fn (Reminder $record): bool => (bool) $record->is_completed)
+                    ->authorize(fn (Reminder $record): bool => ReminderResource::canEdit($record)),
                 EditAction::make()
                     ->iconButton()
                     ->tooltip('Editar'),
