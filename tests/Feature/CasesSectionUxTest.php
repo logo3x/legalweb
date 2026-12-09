@@ -115,6 +115,27 @@ class CasesSectionUxTest extends TestCase
             ->assertDontSee('Detalle importado');
     }
 
+    public function test_official_source_links_search_the_case_number(): void
+    {
+        Livewire::test(ViewLegalCase::class, ['record' => $this->case->getRouteKey()])
+            ->assertActionHasUrl('open_corte_constitucional', 'https://www.corteconstitucional.gov.co/secretaria/consulta-y-tramite-de-procesos/tutela/buscador/expediente23Digitos/2015-01-01/2026-11-23/11001310300120260012300/0/0')
+            ->assertActionHasUrl('open_official_source', 'https://consultaprocesos.ramajudicial.gov.co/Procesos/NumeroRadicacion')
+            ->assertActionVisible('open_siugj')
+            ->assertActionHasLabel('open_official_source', 'Abrir en la Rama Judicial')
+            ->assertActionHasLabel('open_corte_constitucional', 'Buscar tutela en la Corte')
+            ->assertActionHasLabel('open_siugj', 'Abrir SIUGJ (laborales)');
+    }
+
+    public function test_official_source_links_are_hidden_without_case_number(): void
+    {
+        $this->case->update(['external_case_number' => null]);
+
+        Livewire::test(ViewLegalCase::class, ['record' => $this->case->getRouteKey()])
+            ->assertActionHidden('open_corte_constitucional')
+            ->assertActionHidden('open_official_source')
+            ->assertActionHidden('open_siugj');
+    }
+
     public function test_portal_tab_only_appears_when_the_case_uses_the_portal(): void
     {
         $this->assertFalse(PortalAccessLogsRelationManager::canViewForRecord($this->case, ViewLegalCase::class));

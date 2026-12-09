@@ -58,10 +58,10 @@ class ViewLegalCase extends ViewRecord
             ActionGroup::make([
                 Action::make('ai_summary')
                     ->authorize(fn (): bool => $this->userCanUseAiOnCase())
-                    ->label('Resumen del Caso')
+                    ->label('Resumen del caso')
                     ->icon('heroicon-o-document-text')
                     ->modalWidth('2xl')
-                    ->modalHeading('Resumen del Caso (IA)')
+                    ->modalHeading('Resumen del caso (IA)')
                     ->modalDescription('Borrador orientativo basado en los datos del caso. NO sustituye el criterio profesional. Verifique antes de actuar.')
                     ->modalCancelActionLabel('Cerrar')
                     ->modalSubmitActionLabel('Copiar al portapapeles')
@@ -72,10 +72,10 @@ class ViewLegalCase extends ViewRecord
                     }),
                 Action::make('ai_next_step')
                     ->authorize(fn (): bool => $this->userCanUseAiOnCase())
-                    ->label('Sugerir Siguiente Paso')
+                    ->label('Sugerir siguiente paso')
                     ->icon('heroicon-o-light-bulb')
                     ->modalWidth('2xl')
-                    ->modalHeading('Siguiente Paso Sugerido (IA)')
+                    ->modalHeading('Siguiente paso sugerido (IA)')
                     ->modalDescription('Sugerencia basada en la etapa actual y actuaciones del caso. Solo orientativa. Verifique plazos y normativa antes de actuar.')
                     ->modalCancelActionLabel('Cerrar')
                     ->modalSubmitActionLabel('Copiar al portapapeles')
@@ -86,12 +86,12 @@ class ViewLegalCase extends ViewRecord
                     }),
                 Action::make('ai_draft')
                     ->authorize(fn (): bool => $this->userCanUseAiOnCase())
-                    ->label('Generar Borrador Word')
+                    ->label('Generar borrador Word')
                     ->icon('heroicon-o-pencil-square')
                     ->modalDescription('Genera un borrador inicial en Word con placeholders <<<COMPLETAR>>> donde falten datos. Usted debe revisar, completar, verificar normas citadas y firmar antes de presentar. La IA puede equivocarse - usted es responsable del documento final.')
                     ->form([
                         Select::make('document_type')
-                            ->label('Tipo de Documento')
+                            ->label('Tipo de documento')
                             ->options([
                                 'Demanda' => 'Demanda',
                                 'Contestacion de demanda' => 'Contestacion de demanda',
@@ -175,7 +175,7 @@ class ViewLegalCase extends ViewRecord
                 Action::make('download_report')
                     // El reporte incluye actuaciones y vencimientos: exige el mismo permiso que esas pestanas.
                     ->authorize(fn (): bool => $this->userCanOnCase('events.view'))
-                    ->label('Descargar Reporte PDF')
+                    ->label('Descargar reporte PDF')
                     ->icon('heroicon-o-document-arrow-down')
                     ->action(function () {
                         try {
@@ -242,7 +242,7 @@ class ViewLegalCase extends ViewRecord
                             ->send();
                     }),
                 Action::make('open_official_source')
-                    ->label(fn (): string => $this->record->isSamai() ? 'Ver actuaciones en SAMAI' : 'Abrir consulta de la Rama Judicial')
+                    ->label(fn (): string => $this->record->isSamai() ? 'Ver actuaciones en SAMAI' : 'Abrir en la Rama Judicial')
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->visible(fn (): bool => (bool) $this->record->external_case_number)
                     ->url(fn (): string => $this->record->isSamai()
@@ -250,14 +250,16 @@ class ViewLegalCase extends ViewRecord
                         : 'https://consultaprocesos.ramajudicial.gov.co/Procesos/NumeroRadicacion')
                     ->openUrlInNewTab(),
                 Action::make('open_corte_constitucional')
-                    ->label('Buscar tutela en la Corte Constitucional')
+                    ->label('Buscar tutela en la Corte')
+                    ->tooltip('Abre el buscador de tutelas de la Corte Constitucional con el radicado de primera instancia.')
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->visible(fn (): bool => (bool) $this->record->external_case_number)
-                    ->url(fn (): string => 'https://www.corteconstitucional.gov.co/secretaria/consulta-y-tramite-de-procesos/tutela/buscador/expediente/'
+                    ->url(fn (): string => 'https://www.corteconstitucional.gov.co/secretaria/consulta-y-tramite-de-procesos/tutela/buscador/expediente23Digitos/'
                         .'2015-01-01/'.now()->toDateString().'/'.rawurlencode((string) $this->record->external_case_number).'/0/0')
                     ->openUrlInNewTab(),
                 Action::make('open_siugj')
-                    ->label('Consultar en SIUGJ (laboral)')
+                    ->label('Abrir SIUGJ (laborales)')
+                    ->tooltip('Algunos procesos laborales están en el SIUGJ y no en la consulta de la Rama.')
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->visible(fn (): bool => (bool) $this->record->external_case_number && ! $this->record->isSamai())
                     ->url('https://siugj.ramajudicial.gov.co/principalPortal/consultarProceso.php')
@@ -270,10 +272,10 @@ class ViewLegalCase extends ViewRecord
             ActionGroup::make([
                 Action::make('compartir')
                     ->authorize(fn (): bool => $this->userCanOnCase('portal.share'))
-                    ->label('Compartir con Cliente')
+                    ->label('Compartir con el cliente')
                     ->icon('heroicon-o-share')
                     ->modalWidth('lg')
-                    ->modalHeading('Compartir Portal con Cliente')
+                    ->modalHeading('Compartir el portal con el cliente')
                     ->modalSubmitActionLabel('Copiar enlace')
                     ->modalCancelActionLabel('Cerrar')
                     ->form(function () {
@@ -324,7 +326,7 @@ class ViewLegalCase extends ViewRecord
                     }),
                 Action::make('toggle_portal')
                     ->authorize(fn (): bool => $this->userCanOnCase('portal.share'))
-                    ->label(fn () => $this->record->portal_enabled ? 'Desactivar Portal' : 'Activar Portal')
+                    ->label(fn () => $this->record->portal_enabled ? 'Desactivar portal' : 'Activar portal')
                     ->icon(fn () => $this->record->portal_enabled ? 'heroicon-o-eye-slash' : 'heroicon-o-eye')
                     ->color(fn () => $this->record->portal_enabled ? 'danger' : 'success')
                     ->requiresConfirmation()
@@ -347,7 +349,7 @@ class ViewLegalCase extends ViewRecord
                     }),
                 Action::make('toggle_auto_report')
                     ->authorize(fn (): bool => $this->userCanOnCase('case.edit'))
-                    ->label(fn () => $this->record->auto_report_enabled ? 'Desactivar Reporte Mensual' : 'Activar Reporte Mensual')
+                    ->label(fn () => $this->record->auto_report_enabled ? 'Desactivar reporte mensual' : 'Activar reporte mensual')
                     ->icon(fn () => $this->record->auto_report_enabled ? 'heroicon-o-envelope-open' : 'heroicon-o-envelope')
                     ->color(fn () => $this->record->auto_report_enabled ? 'danger' : 'success')
                     ->requiresConfirmation()
