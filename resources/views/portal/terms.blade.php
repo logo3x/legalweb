@@ -5,7 +5,8 @@
 @section('content')
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 prose prose-gray max-w-none">
         <h1>Terminos y Condiciones de Uso</h1>
-        <p class="text-sm text-gray-500">Ultima actualizacion: 28 de noviembre de 2026 | Version 3.4 | Los cambios de la seccion 14 sobre procesos vigilados aplican desde el 1 de febrero de 2027</p>
+        <p class="text-sm text-gray-500">Version 3.5 | Publicada el 21 de diciembre de 2026 | Vigente desde el 12 de enero de 2027 | Los cambios de la seccion 14 sobre procesos vigilados aplican desde el 1 de febrero de 2027</p>
+        <p class="text-sm text-gray-500">Hasta el 11 de enero de 2027 rige la version 3.4. Cambios de la version 3.5: identificacion del proveedor (seccion 20), precio final y derecho de retracto (seccion 14), como cancelar el plan y eliminar la cuenta (seccion 15) y contacto con horarios (seccion 20).</p>
 
         <h2>1. Objeto y Naturaleza del Servicio</h2>
         <p>LegalWeb (en adelante "la Plataforma") es una herramienta tecnologica de gestion juridica de tipo Software como Servicio (SaaS) que permite a abogados y firmas de abogados administrar casos, documentos, actuaciones, flujos procesales y comunicaciones con sus clientes.</p>
@@ -150,9 +151,12 @@
             <li>En el plan Gratuito, el usuario puede cambiar un proceso vigilado por otro una (1) vez cada siete (7) dias. En los planes de pago puede hacerlo sin restriccion.</li>
             <li>Si la cuenta tiene mas usuarios de los que permite su plan, los usuarios que excedan el limite quedan en pausa, sin perder su informacion, y el administrador de la firma conserva el acceso. Al mejorar el plan se reactivan.</li>
             <li>Al contratar o mejorar un plan, los procesos sin vigilancia que quepan en el nuevo plan vuelven a vigilarse y se consultan en cuanto se confirma el pago.</li>
+            <li><strong>Precio final.</strong> Los precios publicados estan en pesos colombianos y son el valor total que paga el usuario por el periodo contratado, sin cargos adicionales de LegalWeb. Los costos que cobre su banco o el medio de pago, si los hay, no dependen de LegalWeb.</li>
+            <li>Los planes de pago se pagan por adelantado por el periodo elegido. LegalWeb <strong>no realiza cobros automaticos</strong> salvo que el usuario registre una tarjeta y autorice expresamente el pago automatico de la renovacion, autorizacion que puede retirar en cualquier momento desde Mi Plan.</li>
             <li>Los pagos se realizan a traves de la pasarela Wompi y se rigen por sus terminos de servicio.</li>
+            <li><strong>Derecho de retracto.</strong> Conforme al articulo 47 de la Ley 1480 de 2011, el usuario puede retractarse de la compra de un plan dentro de los <strong>cinco (5) dias habiles</strong> siguientes al pago, escribiendo al correo de contacto de la seccion 20 con el nombre de la firma y la fecha del pago. LegalWeb devolvera la totalidad del dinero pagado dentro de los treinta (30) dias calendario siguientes, por el mismo medio de pago o por transferencia, y la cuenta volvera al plan Gratuito sin perder su informacion.</li>
             <li>El incumplimiento en el pago podra resultar en la suspension o degradacion del plan.</li>
-            <li>No se realizan reembolsos por periodos parciales de uso, salvo disposicion legal en contrario.</li>
+            <li>Fuera del derecho de retracto y de los demas casos previstos en la ley, no se realizan reembolsos por periodos parciales de uso.</li>
             <li>LegalWeb se reserva el derecho de modificar los precios con <strong>treinta (30) dias</strong> de preaviso.</li>
         </ul>
 
@@ -165,7 +169,11 @@
             <li>Se comprometa la seguridad de la Plataforma o de datos de otros usuarios.</li>
             <li>Se utilice la Plataforma para actividades ilicitas o contrarias a la etica profesional.</li>
         </ul>
-        <p>El Usuario puede cancelar su cuenta en cualquier momento. Aplica la clausula de retencion de datos del numeral 8.</p>
+        <p>El Usuario puede cancelar en cualquier momento, sin penalidad:</p>
+        <ul>
+            <li><strong>Cancelar el plan de pago:</strong> basta con no renovarlo. Si registro una tarjeta para el pago automatico, puede quitarla en Mi Plan. El plan sigue activo hasta la fecha de vencimiento ya pagada y luego la cuenta pasa al plan Gratuito, sin perder informacion.</li>
+            <li><strong>Eliminar la cuenta:</strong> el administrador de la firma puede pedirlo escribiendo, desde el correo con el que inicia sesion, al correo de contacto de la seccion 20. LegalWeb confirma la solicitud y la atiende dentro de los quince (15) dias habiles siguientes. Aplica la clausula de retencion de datos del numeral 8.</li>
+        </ul>
 
         <h2>16. Disponibilidad y Mantenimiento</h2>
         <ul>
@@ -192,8 +200,18 @@
             <li>Estos terminos constituyen el acuerdo completo entre las partes respecto al uso de la Plataforma.</li>
         </ul>
 
-        <h2>20. Contacto</h2>
-        <p>Para consultas sobre estos terminos: <strong>legalwebco@gmail.com</strong></p>
-        <p>Para solicitudes de datos personales: <strong>legalwebco@gmail.com</strong></p>
+        <h2>20. Identificacion del Proveedor y Contacto</h2>
+        @php $legal = config('services.legal'); @endphp
+        <ul>
+            @if(filled($legal['owner_name']))
+                <li><strong>Proveedor:</strong> {{ $legal['owner_name'] }}@if(filled($legal['owner_id'])), {{ $legal['owner_id'] }}@endif, persona natural que presta el servicio LegalWeb.</li>
+            @endif
+            <li><strong>Domicilio:</strong> {{ trim(implode(', ', array_filter([$legal['address'], $legal['city']]))) }}</li>
+            @if(filled($legal['phone']))
+                <li><strong>Telefono:</strong> {{ $legal['phone'] }}</li>
+            @endif
+            <li><strong>Correo para consultas, peticiones, quejas, reclamos, retracto y datos personales:</strong> {{ $legal['email'] }}</li>
+            <li><strong>Horario de atencion:</strong> lunes a viernes de 8:00 a. m. a 5:00 p. m. (hora de Colombia), excepto festivos. Los mensajes recibidos fuera de ese horario se responden el siguiente dia habil.</li>
+        </ul>
     </div>
 @endsection

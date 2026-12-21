@@ -125,6 +125,17 @@ return [
         ],
     ],
 
+    'legal' => [
+        // Identificacion del proveedor (art. 50 Ley 1480) y del Responsable del Tratamiento (Ley 1581).
+        // Se muestran en el pie de la landing, en los terminos y en la politica de privacidad.
+        'owner_name' => env('LEGAL_OWNER_NAME'),
+        'owner_id' => env('LEGAL_OWNER_ID'),
+        'address' => env('LEGAL_ADDRESS'),
+        'city' => env('LEGAL_CITY', 'Barrancabermeja, Santander, Colombia'),
+        'phone' => env('LEGAL_PHONE'),
+        'email' => env('LEGAL_CONTACT_EMAIL', 'legalwebco@gmail.com'),
+    ],
+
     'marketing' => [
         // Google Analytics 4 de la landing, las guias y el panel.
         'ga_id' => env('GA_MEASUREMENT_ID', 'G-2Q7KJTB5MT'),

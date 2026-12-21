@@ -4,6 +4,7 @@ namespace App\Filament\Resources\MassEmailCampaigns\Tables;
 
 use App\Jobs\SendMassEmailCampaign;
 use App\Models\MassEmailCampaign;
+use App\Services\CommercialContactWindow;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -84,6 +85,16 @@ class MassEmailCampaignsTable
                     ->modalSubmitActionLabel('Si, enviar ahora')
                     ->visible(fn ($record) => in_array($record->status, ['borrador', 'programado', 'fallido']))
                     ->action(function ($record) {
+                        if (! app(CommercialContactWindow::class)->isOpen()) {
+                            Notification::make()
+                                ->title('Fuera del horario permitido')
+                                ->body('La Ley 2300 solo permite enviar correos comerciales '.CommercialContactWindow::DESCRIPTION.'. Programe el envío para ese horario.')
+                                ->warning()
+                                ->send();
+
+                            return;
+                        }
+
                         $count = $record->resolveRecipients()->count();
                         $record->update(['recipients_count' => $count, 'status' => 'programado']);
                         SendMassEmailCampaign::dispatch($record->id);

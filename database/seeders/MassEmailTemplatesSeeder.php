@@ -39,7 +39,7 @@ class MassEmailTemplatesSeeder extends Seeder
      *   .lw-pill [.success .warning .brand]
      *   .lw-divider
      */
-    private function templates(): array
+    public function templates(): array
     {
         return [
             // ============================================================
@@ -103,6 +103,7 @@ HTML,
             [
                 'category' => 'retencion',
                 'name' => 'Fin de prueba gratuita - oferta especial',
+                'is_active' => false, // Oferta o datos que no existen: no usar sin reescribirla.
                 'subject' => 'Su prueba esta por terminar - 20% de descuento',
                 'body' => <<<'HTML'
 <p><span class="lw-pill warning">Su prueba termina pronto</span></p>
@@ -257,6 +258,7 @@ HTML,
             [
                 'category' => 'reactivacion',
                 'name' => 'Inactivo 90 dias - antes de archivar',
+                'is_active' => false, // Oferta o datos que no existen: no usar sin reescribirla.
                 'subject' => 'Su cuenta sigue ahi — una ultima invitacion',
                 'body' => <<<'HTML'
 <p><span class="lw-pill warning">Ultima oportunidad</span></p>
@@ -296,11 +298,11 @@ HTML,
             [
                 'category' => 'general',
                 'name' => 'Tip - como nunca perder un termino procesal',
-                'subject' => '3 trucos para nunca volver a perder un termino',
+                'subject' => '3 practicas para controlar mejor sus terminos',
                 'body' => <<<'HTML'
 <p><span class="lw-pill">Tip del experto</span></p>
-<h2>Los terminos procesales pierden mas casos que el desconocimiento juridico.</h2>
-<p>Tres practicas sencillas que separan a los abogados que pierden terminos de los que nunca lo hacen:</p>
+<h2>Tres practicas sencillas para controlar sus terminos.</h2>
+<p>Ningun sistema reemplaza la revision del expediente, pero estas tres costumbres reducen mucho el riesgo de que un termino se le pase:</p>
 
 <ol class="lw-num-list">
     <li><strong>Recordatorios con 2 dias de anticipacion</strong>, no uno. Asi tiene margen si el dia anterior surge una urgencia.</li>
@@ -309,7 +311,7 @@ HTML,
 </ol>
 
 <div class="lw-callout success">
-    En LegalWeb las tres cosas pasan automaticamente. Si todavia hace alguna a mano, esta perdiendo tiempo.
+    LegalWeb le ayuda con las tres: recordatorios, calendario judicial y consulta diaria de sus procesos. Aun asi, confirme siempre los terminos en el expediente.
 </div>
 
 <p style="text-align:center;margin:24px 0;">
@@ -320,7 +322,7 @@ HTML,
             [
                 'category' => 'general',
                 'name' => 'Tip - portal del cliente reduce llamadas',
-                'subject' => 'Como bajar 70% las llamadas de clientes',
+                'subject' => 'Menos llamadas de "Doctor, como va mi caso?"',
                 'body' => <<<'HTML'
 <h2>"Doctor, como va mi caso?"</h2>
 <p>Si esta pregunta le roba media hora cada manana, hay un atajo: <strong>el portal del cliente</strong>.</p>
@@ -333,10 +335,8 @@ HTML,
     <li>Avance del flujo procesal</li>
 </ul>
 
-<div class="lw-stat-row">
-    <div class="lw-stat"><span class="lw-stat-num">70%</span><span class="lw-stat-lbl">menos llamadas</span></div>
-    <div class="lw-stat"><span class="lw-stat-num">5 seg</span><span class="lw-stat-lbl">generar enlace</span></div>
-    <div class="lw-stat"><span class="lw-stat-num">0</span><span class="lw-stat-lbl">password para el cliente</span></div>
+<div class="lw-callout brand">
+    El cliente entra con un enlace, sin crear usuario ni contrasena, y usted puede desactivarlo cuando quiera.
 </div>
 
 <p style="text-align:center;margin:24px 0;">
@@ -583,6 +583,7 @@ HTML,
             [
                 'category' => 'promo',
                 'name' => 'Suscripcion anual con descuento',
+                'is_active' => false, // Oferta o datos que no existen: no usar sin reescribirla.
                 'subject' => 'Suscripcion anual: 2 meses gratis',
                 'body' => <<<'HTML'
 <p><span class="lw-pill success">Plan anual</span></p>
@@ -607,31 +608,32 @@ HTML,
             [
                 'category' => 'promo',
                 'name' => 'Programa de referidos',
-                'subject' => 'Recomiende LegalWeb y los dos ganan un mes gratis',
+                'subject' => 'Invite a un colega: el ahorra 10% y usted gana un mes gratis',
                 'body' => <<<'HTML'
 <p><span class="lw-pill">Programa de referidos</span></p>
 <h2>Si LegalWeb le sirvio, ayudenos a llegar a mas colegas.</h2>
-<p>Por cada abogado que se suscriba con su recomendacion, ambos reciben <strong>un mes gratis</strong> automaticamente.</p>
+<p>Cuando un colega se registra con su enlace y paga su primer plan, el recibe <strong>10% de descuento en ese primer pago</strong> y usted recibe <strong>un mes gratis</strong> de su plan.</p>
 
 <h3>Como funciona:</h3>
 <ol class="lw-num-list">
-    <li>Envie a su colega el enlace <a href="{{site_url}}">legalweb.com.co</a> con el codigo que aparecera en su panel.</li>
-    <li>Su colega se registra usando ese codigo.</li>
-    <li>Cuando active suscripcion paga, los dos reciben <strong>un mes adicional gratis</strong> en su siguiente cobro.</li>
+    <li>En su panel, entre a <strong>Invitar colegas</strong> y copie su enlace.</li>
+    <li>Su colega crea su cuenta con ese enlace.</li>
+    <li>Cuando su colega paga su primer plan y el pago se aprueba, usted recibe un mes gratis.</li>
 </ol>
 
 <div class="lw-callout success">
-    No hay limite. Si recomienda a 10 colegas y todos activan, son <strong>10 meses gratis</strong> para usted. Es como si pagara la suscripcion anual pero la usara casi dos anos.
+    Puede ganar hasta <strong>12 meses gratis al ano</strong> con sus invitaciones.
 </div>
 
 <p style="text-align:center;margin:28px 0;">
-    <a href="{{login_url}}" class="lw-btn-primary">Ver mi codigo de referido</a>
+    <a href="{{login_url}}" class="lw-btn-primary">Ver mi enlace de invitacion</a>
 </p>
 HTML,
             ],
             [
                 'category' => 'promo',
                 'name' => 'Black Friday - oferta limitada',
+                'is_active' => false, // Oferta o datos que no existen: no usar sin reescribirla.
                 'subject' => 'Black Friday LegalWeb: 50% de descuento',
                 'body' => <<<'HTML'
 <p><span class="lw-pill warning">Solo por 72 horas</span></p>
@@ -659,6 +661,7 @@ HTML,
             [
                 'category' => 'promo',
                 'name' => 'Caso de exito - cliente real',
+                'is_active' => false, // Oferta o datos que no existen: no usar sin reescribirla.
                 'subject' => 'Como Dr. Ramirez recupero 14 horas a la semana',
                 'body' => <<<'HTML'
 <p><span class="lw-pill">Caso real</span></p>
@@ -685,6 +688,7 @@ HTML,
             [
                 'category' => 'promo',
                 'name' => 'Webinar gratuito - IA juridica',
+                'is_active' => false, // Oferta o datos que no existen: no usar sin reescribirla.
                 'subject' => 'Webinar gratuito: IA juridica aplicada al dia a dia',
                 'body' => <<<'HTML'
 <p><span class="lw-pill brand">Evento gratuito</span></p>
@@ -754,6 +758,7 @@ HTML,
             [
                 'category' => 'estacional',
                 'name' => 'Cumple de LegalWeb',
+                'is_active' => false, // Oferta o datos que no existen: no usar sin reescribirla.
                 'subject' => 'LegalWeb cumple un ano — gracias por estar',
                 'body' => <<<'HTML'
 <p><span class="lw-pill brand">Aniversario</span></p>

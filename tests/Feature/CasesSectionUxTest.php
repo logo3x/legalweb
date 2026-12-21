@@ -152,6 +152,7 @@ class CasesSectionUxTest extends TestCase
             'user_id' => $this->admin->id,
             'client_id' => $this->case->client_id,
             'is_demo' => false,
+            'status' => 'abierto',
             'external_case_number' => '05001310500120260004500',
             'sync_failed_at' => now(),
             'sync_error' => 'Error de prueba',

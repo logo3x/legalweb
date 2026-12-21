@@ -250,11 +250,29 @@ class MarketingPagesTest extends TestCase
         session()->flash('lw_signup', true);
         $html = view('filament.analytics-head')->render();
 
-        $this->assertStringContainsString('gtag("event","sign_up",{method:"google"})', $html);
+        $this->assertStringContainsString("gtag('event', 'sign_up', { method: 'google' })", $html);
         $this->assertStringNotContainsString('CompleteRegistration', $html);
 
         config(['services.marketing.meta_pixel_id' => '1234567890']);
-        $this->assertStringContainsString("fbq('track','CompleteRegistration')", view('filament.analytics-head')->render());
+        $this->assertStringContainsString("fbq('track', 'CompleteRegistration')", view('filament.analytics-head')->render());
+    }
+
+    public function test_tracking_waits_for_cookie_consent(): void
+    {
+        config(['services.marketing.meta_pixel_id' => '1234567890']);
+
+        foreach (['/', route('marketing.guides')] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+
+            $this->assertStringContainsString('window.lwLoadTracking = function', $html);
+            $this->assertStringContainsString("var KEY = 'lw_cookies'", $html);
+            $this->assertStringContainsString('Solo las necesarias', $html);
+            $this->assertStringNotContainsString('<script async src="https://www.googletagmanager.com', $html);
+        }
+
+        $panelHead = view('filament.analytics-head')->render();
+        $this->assertStringContainsString('window.lwLoadTracking = function', $panelHead);
+        $this->assertStringContainsString("var KEY = 'lw_cookies'", $panelHead);
     }
 
     public function test_meta_pixel_is_only_loaded_when_configured(): void

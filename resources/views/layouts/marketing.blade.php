@@ -115,6 +115,7 @@
                 <a href="{{ route('marketing.calculator') }}">Calculadora de términos</a>
                 <a href="/portal/terminos">Términos</a>
                 <a href="/portal/privacidad">Privacidad</a>
+                <a href="#" data-cookie-settings>Cookies</a>
             </nav>
         </div>
     </footer>

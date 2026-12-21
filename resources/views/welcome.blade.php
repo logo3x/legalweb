@@ -702,7 +702,7 @@
                         <span class="lw-ping" style="position: absolute; inset: 0; border-radius: 50%; background: var(--green-500);"></span>
                         <span style="position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--green-500);"></span>
                     </span>
-                    Conectado con la Rama Judicial y SAMAI
+                    Consulta la Rama Judicial y SAMAI
                 </div>
                 <h1 class="lw-hero-h1">
                     El día que su proceso<br>
@@ -727,6 +727,7 @@
                     <svg width="15" height="15" fill="none" stroke="var(--green-600)" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                     3 meses gratis · sin tarjeta · configúrelo en 60 segundos
                 </p>
+                <p style="font-size: 13px; color: var(--text-muted); margin: 8px 0 0;">Al crear su cuenta acepta los <a href="/portal/terminos" style="color: inherit; text-decoration: underline;">Términos</a> y la <a href="/portal/privacidad" style="color: inherit; text-decoration: underline;">Política de privacidad</a>.</p>
             </div>
 
             <div class="visual lw-hero-visual lw-parallax" style="position: relative;">
@@ -853,7 +854,8 @@
             </div>
             <div style="text-align: center; margin-top: 36px;">
                 <a href="{{ route('auth.google') }}" class="btn btn-primary btn-lg">Probar gratis 3 meses</a>
-                <p style="font-size: 13px; color: var(--text-faint); margin: 12px 0 0;">Sin tarjeta de crédito · sus datos se conservan siempre</p>
+                <p style="font-size: 13px; color: var(--text-faint); margin: 12px 0 0;">Sin tarjeta de crédito · si no paga un plan, la cuenta pasa al plan Gratuito sin borrar sus procesos</p>
+                <p style="font-size: 13px; color: var(--text-muted); margin: 6px 0 0;">Al crear su cuenta acepta los <a href="/portal/terminos" style="color: inherit; text-decoration: underline;">Términos</a> y la <a href="/portal/privacidad" style="color: inherit; text-decoration: underline;">Política de privacidad</a>.</p>
             </div>
         </div>
     </section>
@@ -990,7 +992,7 @@
             { name: 'Detalle del caso', img: '/images/screenshots/detalle-caso.webp', desc: 'Datos del proceso y de la Rama Judicial, partes, despacho, juez, actuaciones, documentos, facturación y accesos al portal.' },
             { name: 'Vencimientos', img: '/images/screenshots/vencimientos.webp', desc: 'Todos sus términos en días hábiles, ordenados por urgencia: vencidos, hoy, mañana y próximos 30 días.' },
             { name: 'Analítica de despachos', img: '/images/screenshots/analitica.webp', desc: 'Cuánto se demora cada despacho entre actuaciones en sus procesos, cuál es el más lento y qué casos llevan más de 60 días sin movimiento.' },
-            { name: 'Flujo de proceso', img: '/images/screenshots/flujo-proceso.webp', desc: '21 flujos precargados según la legislación colombiana (CGP, CPT, Ley 906, CPACA), con plazos en días hábiles y totalmente editables.' },
+            { name: 'Flujo de proceso', img: '/images/screenshots/flujo-proceso.webp', desc: '21 flujos precargados según la legislación colombiana (CGP, CPT, Ley 906, CPACA), con plazos en días hábiles, que usted asigna a cada caso y ajusta según la etapa.' },
             { name: 'Equipo de trabajo', img: '/images/screenshots/equipo.webp', desc: 'Invite colaboradores y asigne casos con permisos individuales; usted mantiene el acceso total.' }
         ]
     }">
@@ -1138,7 +1140,7 @@
             </div>
 
             <p class="lw-planes-pie">
-                Precios en pesos colombianos. Puede cambiar de plan o cancelar cuando quiera.
+                Precios finales en pesos colombianos, sin cargos adicionales. Solo hay cobro automático si usted lo activa; puede cambiar de plan o dejar de renovar cuando quiera, y tiene 5 días hábiles de retracto con devolución total.
             </p>
         </div>
     </section>
@@ -1149,7 +1151,7 @@
             <div class="trust-grid lw-reveal before lw-stagger">
                 <div class="item">
                     <div class="k">Ley 1581</div>
-                    <div class="d">Autorización de datos registrada y baja de correos con un clic</div>
+                    <div class="d">Política de tratamiento de datos publicada y baja de correos con un clic</div>
                 </div>
                 <div class="item">
                     <div class="k">Art. 74 C.P.</div>
@@ -1175,7 +1177,8 @@
                     Comenzar con Google — Es gratis
                 </a>
             </div>
-            <p style="font-size: 13px; color: rgba(255,255,255,.5); margin-top: 16px;">Sin tarjeta de crédito · configuración en 60 segundos</p>
+            <p style="font-size: 13px; color: rgba(255,255,255,.8); margin-top: 16px;">Sin tarjeta de crédito · configuración en 60 segundos</p>
+            <p style="font-size: 13px; color: rgba(255,255,255,.8); margin-top: 6px;">Al crear su cuenta acepta los <a href="/portal/terminos" style="color: inherit; text-decoration: underline;">Términos</a> y la <a href="/portal/privacidad" style="color: inherit; text-decoration: underline;">Política de privacidad</a>.</p>
         </div>
     </section>
 
@@ -1185,7 +1188,7 @@
             <div class="foot-grid">
                 <div>
                     <img src="/images/logo.svg" alt="LegalWeb" style="height: 34px; margin-bottom: 14px;">
-                    <p style="font-size: var(--text-sm); color: var(--text-muted); line-height: 1.6; max-width: 280px; margin: 0;">Control inteligente de sus procesos legales. Conectado con la Rama Judicial de Colombia.</p>
+                    <p style="font-size: var(--text-sm); color: var(--text-muted); line-height: 1.6; max-width: 280px; margin: 0;">Control inteligente de sus procesos legales con la información pública de la Rama Judicial de Colombia.</p>
                 </div>
                 <div>
                     <h4>Producto</h4>
@@ -1202,7 +1205,7 @@
                         <li><a href="{{ route('marketing.guides') }}">Guías para abogados</a></li>
                         <li><a href="{{ route('marketing.calculator') }}">Calculadora de términos</a></li>
                         <li><a href="#vigilancia">Cómo funciona</a></li>
-                        <li><a href="mailto:legalwebco@gmail.com">Centro de ayuda</a></li>
+                        <li><a href="mailto:{{ config('services.legal.email') }}">Centro de ayuda</a></li>
                     </ul>
                 </div>
                 <div>
@@ -1210,6 +1213,7 @@
                     <ul>
                         <li><a href="/portal/terminos">Términos y condiciones</a></li>
                         <li><a href="/portal/privacidad">Política de privacidad</a></li>
+                        <li><a href="#" data-cookie-settings>Cookies</a></li>
                     </ul>
                 </div>
             </div>

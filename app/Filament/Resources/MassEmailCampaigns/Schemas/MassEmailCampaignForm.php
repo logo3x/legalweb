@@ -7,6 +7,7 @@ use App\Models\MassEmailCampaign;
 use App\Models\MassEmailTemplate;
 use App\Models\Plan;
 use App\Models\User;
+use App\Services\CommercialContactWindow;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -14,6 +15,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Carbon;
 
 class MassEmailCampaignForm
 {
@@ -113,6 +115,12 @@ class MassEmailCampaignForm
                             ->label('Fecha y hora de envio')
                             ->seconds(false)
                             ->minDate(now())
+                            ->helperText('Ley 2300: '.CommercialContactWindow::DESCRIPTION.' (hora de Colombia).')
+                            ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail): void {
+                                if (filled($value) && ! app(CommercialContactWindow::class)->isOpen(Carbon::parse($value, 'America/Bogota'))) {
+                                    $fail('Elija un horario permitido por la Ley 2300: '.CommercialContactWindow::DESCRIPTION.'.');
+                                }
+                            })
                             ->visible(fn ($get) => $get('schedule_send')),
                     ]),
             ]);

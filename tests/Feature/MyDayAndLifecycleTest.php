@@ -18,6 +18,7 @@ use App\Notifications\MassEmailNotification;
 use Database\Seeders\MassEmailTemplatesSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -39,6 +40,7 @@ class MyDayAndLifecycleTest extends TestCase
 
         Filament::setCurrentPanel('admin');
         Http::fake();
+        $this->travelTo(Carbon::parse('2026-12-01 10:00', 'America/Bogota')); // martes habil, dentro del horario de la Ley 2300
 
         $this->firm = Firm::factory()->create();
         $this->admin = User::factory()->create(['firm_id' => $this->firm->id, 'role' => 'admin', 'name' => 'Andrea Gomez', 'email' => 'andrea@firmagomez.co']);
@@ -115,17 +117,33 @@ class MyDayAndLifecycleTest extends TestCase
         $this->artisan('app:send-lifecycle-emails')->assertSuccessful();
         Notification::assertSentToTimes($this->admin, MassEmailNotification::class, 1);
 
-        // Dia 4 sin procesos: "importe su primer proceso".
+        // Dia 4 (sabado 10 a. m.) sin procesos: "importe su primer proceso".
         $this->travel(4)->days();
         $this->admin->update(['last_login_at' => now()]);
         $this->artisan('app:send-lifecycle-emails')->assertSuccessful();
         Notification::assertSentTo($this->admin, MassEmailNotification::class, fn ($n) => $n->campaign->subject === 'Su primer proceso en LegalWeb toma 1 minuto');
 
-        // Una semana sin entrar: aviso de inactividad.
-        $this->travel(8)->days();
+        // Una semana sin entrar (sabado siguiente): aviso de inactividad.
+        $this->travel(7)->days();
         $this->artisan('app:send-lifecycle-emails')->assertSuccessful();
         Notification::assertSentTo($this->admin, MassEmailNotification::class, fn ($n) => $n->campaign->subject === 'No deje sus casos solos esta semana');
         Notification::assertSentToTimes($this->admin, MassEmailNotification::class, 3);
+    }
+
+    public function test_lifecycle_emails_are_not_sent_outside_the_ley_2300_hours(): void
+    {
+        Notification::fake();
+        $this->seed(MassEmailTemplatesSeeder::class);
+
+        foreach (['2026-12-06 10:00', '2026-12-08 10:00', '2026-12-01 19:30', '2026-12-05 15:30'] as $closed) { // domingo, festivo, noche, sabado tarde
+            $this->travelTo(Carbon::parse($closed, 'America/Bogota'));
+            $this->artisan('app:send-lifecycle-emails')->assertSuccessful();
+        }
+        Notification::assertNothingSentTo($this->admin);
+
+        $this->travelTo(Carbon::parse('2026-12-09 07:00', 'America/Bogota'));
+        $this->artisan('app:send-lifecycle-emails')->assertSuccessful();
+        Notification::assertSentToTimes($this->admin, MassEmailNotification::class, 1);
     }
 
     public function test_lifecycle_emails_respect_unsubscribe(): void

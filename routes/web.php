@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Notifications\ReminderDueNotification;
 use App\Services\AIModelHealth;
 use App\Services\AIModelRegistry;
+use App\Services\CommercialContactWindow;
 use App\Services\GeneratedFileStore;
 use App\Services\ReferralProgram;
 use Illuminate\Http\Request;
@@ -478,7 +479,10 @@ Route::get('/cron/{token}/{task?}', function (string $token, ?string $task = nul
     }
 
     // Tarea: mass-emails (cada 5 min, despacha campañas programadas que llegaron a su hora)
-    if (! $task || $task === 'mass-emails') {
+    // Ley 2300: si la hora programada cae fuera del horario permitido, la campania espera a que abra.
+    if ((! $task || $task === 'mass-emails') && ! app(CommercialContactWindow::class)->isOpen()) {
+        $results[] = 'mass-emails: fuera del horario de la Ley 2300, las campanias programadas esperan';
+    } elseif (! $task || $task === 'mass-emails') {
         $pending = MassEmailCampaign::where('status', 'programado')
             ->whereNotNull('scheduled_at')
             ->where('scheduled_at', '<=', now())

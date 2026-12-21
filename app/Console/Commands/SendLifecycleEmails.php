@@ -7,6 +7,7 @@ use App\Models\MassEmailCampaign;
 use App\Models\MassEmailTemplate;
 use App\Models\User;
 use App\Notifications\MassEmailNotification;
+use App\Services\CommercialContactWindow;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -33,8 +34,14 @@ class SendLifecycleEmails extends Command
      */
     private const REARMABLE = ['inactivo_7d', 'inactivo_30d'];
 
-    public function handle(): int
+    public function handle(CommercialContactWindow $window): int
     {
+        if (! $window->isOpen()) {
+            $this->info('Fuera del horario permitido por la Ley 2300 ('.CommercialContactWindow::DESCRIPTION.'): no se envian correos hoy.');
+
+            return self::SUCCESS;
+        }
+
         $templates = MassEmailTemplate::whereIn('name', self::TEMPLATES)->where('is_active', true)->get()->keyBy('name');
         $sent = 0;
         $limit = max(1, (int) $this->option('limit'));
