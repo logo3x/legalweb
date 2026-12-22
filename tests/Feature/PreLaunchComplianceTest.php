@@ -73,8 +73,8 @@ class PreLaunchComplianceTest extends TestCase
             ->assertSee('Contactos profesionales')
             ->assertSee('Wompi')
             ->assertSee('solo si el visitante lo acepta', false)
-            ->assertSee('Carrera 7 No. 31A-36, Bogota D.C.')
-            ->assertSee('contactenos@sic.gov.co');
+            ->assertSee('Calle 24 No. 7-43, Bogota D.C.')
+            ->assertSee('01 8000 910165');
     }
 
     public function test_landing_tells_the_visitor_what_they_accept_and_avoids_unbacked_claims(): void

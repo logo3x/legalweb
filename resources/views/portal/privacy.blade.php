@@ -175,9 +175,9 @@
         <h2>13. Autoridad de Control</h2>
         <p>La <strong>Superintendencia de Industria y Comercio (SIC)</strong> es la autoridad encargada de vigilar el cumplimiento de la normatividad de proteccion de datos personales en Colombia.</p>
         <table class="text-sm">
-            <tr><td class="font-semibold pr-4">Direccion</td><td>Carrera 7 No. 31A-36, Bogota D.C.</td></tr>
-            <tr><td class="font-semibold pr-4">Correo</td><td>contactenos@sic.gov.co</td></tr>
+            <tr><td class="font-semibold pr-4">Direccion</td><td>Calle 24 No. 7-43, Bogota D.C.</td></tr>
             <tr><td class="font-semibold pr-4">Linea gratuita</td><td>01 8000 910165</td></tr>
+            <tr><td class="font-semibold pr-4">Conmutador</td><td>(601) 587 0000</td></tr>
             <tr><td class="font-semibold pr-4">Sitio web</td><td>www.sic.gov.co</td></tr>
         </table>
     </div>
