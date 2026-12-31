@@ -2,31 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Filament\Resources\PaymentTests\PaymentTestResource;
 use App\Models\DiscountCode;
+use App\Models\PaymentTest;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Services\ReferralProgram;
 use App\Services\SubscriptionActivator;
+use App\Services\WompiCheckout;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class WompiController extends Controller
 {
-    private function baseUrl(): string
+    private function wompi(): WompiCheckout
     {
-        return config('services.wompi.base_url');
-    }
-
-    /**
-     * Web Checkout de Wompi: la misma URL para pruebas y produccion; el ambiente lo define
-     * la llave publica (pub_test_ o pub_prod_).
-     */
-    private function checkoutUrl(): string
-    {
-        return 'https://checkout.wompi.co/p/';
+        return app(WompiCheckout::class);
     }
 
     /**
@@ -35,32 +28,15 @@ class WompiController extends Controller
      */
     private function originPrefix(): string
     {
-        return strtoupper(config('services.wompi.origin', 'legalweb')).'-';
+        return $this->wompi()->originPrefix();
     }
 
     /**
-     * Consulta la transaccion directamente en la API de Wompi: es la unica fuente confiable
-     * de referencia, monto y estado (los datos del navegador o del evento pueden alterarse).
-     *
      * @return array<string, mixed>|null
      */
     private function fetchTransaction(string $transactionId): ?array
     {
-        if (! preg_match('/^[A-Za-z0-9\-]{1,80}$/', $transactionId)) {
-            return null;
-        }
-
-        try {
-            $response = Http::timeout(15)->get($this->baseUrl().'/transactions/'.$transactionId);
-        } catch (\Throwable $e) {
-            Log::warning('Wompi: no se pudo consultar la transaccion', ['id' => $transactionId, 'error' => $e->getMessage()]);
-
-            return null;
-        }
-
-        $transaction = $response->successful() ? $response->json('data') : null;
-
-        return is_array($transaction) && ($transaction['id'] ?? null) === $transactionId ? $transaction : null;
+        return $this->wompi()->fetchTransaction($transactionId);
     }
 
     /**
@@ -135,10 +111,9 @@ class WompiController extends Controller
         $hasDiscount = $discountCode !== null || $isReferralDiscount;
 
         $finalAmount = max(0, $originalAmount - $discountAmount);
-        $amountInCents = $finalAmount * 100;
+        $amountInCents = (int) ($finalAmount * 100);
         // Sufijo aleatorio: dos checkouts en el mismo segundo (doble clic) no deben compartir referencia.
         $reference = $this->originPrefix().$firm->id.'-'.$plan->slug.'-'.now()->timestamp.'-'.Str::lower(Str::random(6));
-        $currency = 'COP';
 
         // Crear suscripcion pendiente
         Subscription::create([
@@ -161,25 +136,7 @@ class WompiController extends Controller
         // El canje del codigo se registra en SubscriptionActivator cuando el pago se aprueba,
         // para que abrir el checkout sin pagar no consuma usos del codigo.
 
-        // Generar firma de integridad
-        $integritySecret = config('services.wompi.integrity_secret');
-        $signatureString = $reference.$amountInCents.$currency.$integritySecret;
-        $signature = hash('sha256', $signatureString);
-
-        // Redirect al checkout de Wompi
-        $publicKey = config('services.wompi.public_key');
-        $redirectUrl = route('wompi.callback');
-
-        $checkoutParams = http_build_query([
-            'public-key' => $publicKey,
-            'currency' => $currency,
-            'amount-in-cents' => $amountInCents,
-            'reference' => $reference,
-            'redirect-url' => $redirectUrl,
-            'signature:integrity' => $signature,
-        ]);
-
-        return redirect($this->checkoutUrl().'?'.$checkoutParams);
+        return redirect($this->wompi()->checkoutUrl($reference, $amountInCents, route('wompi.callback')));
     }
 
     /**
@@ -194,6 +151,10 @@ class WompiController extends Controller
         }
 
         $transaction = $this->fetchTransaction($transactionId);
+
+        if ($transaction && $this->wompi()->isTestReference((string) ($transaction['reference'] ?? ''))) {
+            return $this->finishPaymentTest($transaction);
+        }
 
         if ($transaction) {
             $status = $transaction['status'] ?? 'UNKNOWN';
@@ -271,7 +232,8 @@ class WompiController extends Controller
         $event = $request->json('event');
         $status = $data['status'] ?? '';
 
-        if ($event === 'transaction.updated' && $status === 'APPROVED') {
+        // Los pagos de prueba registran cualquier resultado; los de planes solo se activan si se aprueban.
+        if ($event === 'transaction.updated' && ($status === 'APPROVED' || $this->wompi()->isTestReference($reference))) {
             // La firma solo cubre las propiedades listadas (id, estado, monto): la referencia y la
             // moneda del evento no van firmadas. Por eso se activa con la transaccion consultada
             // en la API de Wompi a partir del id firmado, nunca con los datos del evento.
@@ -288,6 +250,12 @@ class WompiController extends Controller
                 return response()->json(['status' => 'unverified'], 503);
             }
 
+            if ($this->wompi()->isTestReference((string) ($transaction['reference'] ?? ''))) {
+                PaymentTest::where('reference', $transaction['reference'])->first()?->applyTransaction($transaction);
+
+                return response()->json(['status' => 'ok']);
+            }
+
             $subscription = Subscription::where('wompi_reference', (string) ($transaction['reference'] ?? ''))->first();
 
             if ($subscription) {
@@ -296,5 +264,22 @@ class WompiController extends Controller
         }
 
         return response()->json(['status' => 'ok']);
+    }
+
+    /**
+     * Regreso de un pago de prueba del superadmin: solo registra el resultado, nunca activa planes.
+     *
+     * @param  array<string, mixed>  $transaction
+     */
+    private function finishPaymentTest(array $transaction)
+    {
+        $test = PaymentTest::where('reference', (string) $transaction['reference'])->first();
+        $target = PaymentTestResource::getUrl('index');
+
+        if (! $test || ! $test->applyTransaction($transaction)) {
+            return redirect($target)->with('error', 'La transacción no coincide con ninguna prueba de pago.');
+        }
+
+        return redirect($target)->with('info', 'Prueba de pago: '.PaymentTest::STATUSES[$test->status].'.');
     }
 }

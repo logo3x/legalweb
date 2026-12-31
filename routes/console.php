@@ -36,3 +36,6 @@ Schedule::command('app:charge-auto-renewals')->dailyAt('08:55');
 Schedule::command('app:notify-plan-limits')->dailyAt('09:05');
 
 Schedule::command('app:send-lifecycle-emails')->dailyAt('10:00');
+
+// Pagos que quedaron pendientes (no llego el regreso ni el evento de Wompi): se consultan en Wompi.
+Schedule::command('app:verify-pending-payments')->everyFifteenMinutes();

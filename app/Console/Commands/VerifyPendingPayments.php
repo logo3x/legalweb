@@ -2,12 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Models\PaymentTest;
 use App\Models\Subscription;
 use App\Services\SubscriptionActivator;
+use App\Services\WompiCheckout;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 #[Signature('app:verify-pending-payments')]
@@ -30,23 +31,13 @@ class VerifyPendingPayments extends Command
 
         foreach ($pendings as $sub) {
             try {
-                $baseUrl = config('services.wompi.base_url');
-                $response = Http::timeout(15)
-                    ->get("{$baseUrl}/transactions", [
-                        'reference' => $sub->wompi_reference,
-                    ]);
+                // La busqueda por referencia exige la llave privada de Wompi.
+                $tx = app(WompiCheckout::class)->fetchByReference($sub->wompi_reference);
 
-                if (! $response->successful()) {
+                if (! $tx) {
                     continue;
                 }
 
-                $transactions = $response->json('data', []);
-
-                if (empty($transactions)) {
-                    continue;
-                }
-
-                $tx = $transactions[0];
                 $status = $tx['status'] ?? 'PENDING';
 
                 if ($status === 'APPROVED') {
@@ -66,5 +57,17 @@ class VerifyPendingPayments extends Command
         }
 
         $this->info("Total verificadas: {$verified}");
+
+        // Pagos de prueba de la pasarela (Super Admin): solo se actualiza su estado.
+        PaymentTest::where('status', 'pending')
+            ->where('created_at', '>=', now()->subDays(2))
+            ->get()
+            ->each(function (PaymentTest $test): void {
+                $tx = app(WompiCheckout::class)->fetchByReference($test->reference);
+
+                if ($tx) {
+                    $test->applyTransaction($tx);
+                }
+            });
     }
 }
